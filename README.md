@@ -5,7 +5,7 @@
 [![GitHub Pages](https://img.shields.io/badge/Try%20it-GitHub%20Pages-5c6a2b?style=flat-square)](https://mightytonylun.github.io/stewrd-heritage-copilot/)&nbsp;
 [![Release](https://img.shields.io/github/v/release/mightytonylun/stewrd-heritage-copilot?style=flat-square&color=8b3a2f&label=Release)](https://github.com/mightytonylun/stewrd-heritage-copilot/releases)&nbsp;
 ![Status](https://img.shields.io/badge/Status-Early%20access-c0a882?style=flat-square)&nbsp;
-![Licence](https://img.shields.io/badge/Licence-MIT-6b6b6b?style=flat-square)&nbsp;
+[![Licence](https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-6b6b6b?style=flat-square)](LICENSE.md)&nbsp;
 ![ICOMOS GA 2026](https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-1f4e79?style=flat-square)
 
 **A management copilot for non-professional heritage custodians.**
@@ -108,7 +108,7 @@ A guided ten-section on-site form for structured condition recording. Saves and 
 | **A3** | **Maintenance Planner** | Prioritises the repair schedule from A1 and A2 output, ranked by urgency, cost tier and consequence of inaction. | Planned · [in the demo](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) |
 | **A4** | **Archive Organiser** | Structures accumulated assessment data into a discoverable, publishable archive. | Planned |
 
-*Agent 0 runs today as `heritage-brief`, part of the open [heritage-copilot skill pack](https://github.com/mightytonylun/heritage-copilot-skill) for Claude. Bringing it inside the app is planned.*
+*Agent 0 runs today as `heritage-brief`, part of the free [heritage-copilot skill pack](https://github.com/mightytonylun/heritage-copilot-skill) for Claude. Bringing it inside the app is planned.*
 
 <details>
 <summary><b>Condition levels used by Agent 1</b></summary>
@@ -180,6 +180,19 @@ If you use or discuss STEWRD in research, please cite the repository. GitHub's *
 
 Developed by **Yilun Zhu**, heritage consultant, Melbourne, as an independent research project.
 
+## Use with care
+
+STEWRD is a copilot, not a conservator.
+
+- **Draft guidance only.** Every output is a draft for a person to review. AI can misread a photo or a document, so check what it tells you.
+- **Call a professional.** For significant fabric, safety or structural concerns, or anything that may need a heritage permit, consult a qualified heritage practitioner before acting.
+- **Your data stays with you.** Records and API keys are stored in your own browser. Photos you assess are sent only to the AI provider you choose, under that provider's terms.
+- **No warranty.** The tools are provided as is, and you use them at your own risk. See the licence for the full terms.
+
 ## Licence
 
-Code is released under the MIT licence; see [LICENSE](LICENSE). Material drawn from the National Trust of Australia (Victoria) Property Condition Report 2026 in the demo remains the National Trust's and is not covered by that licence.
+STEWRD is **free for non-commercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Volunteers, community groups, charities, schools and research organisations can use, share and adapt it. Commercial use, such as a consultancy using it in paid work or building it into a product, needs a separate licence: [contact the author](https://github.com/mightytonylun).
+
+- **Earlier versions.** Versions up to and including v1.1 were released under the MIT License, and those copies remain under MIT.
+- **Names.** "STEWRD" and "NRRT" are names reserved by the author. Adapted versions must not use them or suggest endorsement.
+- **Third-party material.** Material drawn from the National Trust of Australia (Victoria) Property Condition Report 2026 in the demo remains the National Trust's and is not covered by this licence.

@@ -232,4 +232,28 @@ $('cancelDiff').onclick=()=>show(3);
 document.querySelectorAll('.choice').forEach(c=>c.onclick=()=>{$('savedLine').textContent='Check-up 1 · '+c.dataset.c+' · your rating';toast('Saved with your rating ✓');setTimeout(()=>show(4),700);});
 $('doneBtn').onclick=()=>{const p=$('piRoom12');p.classList.remove('hl');p.classList.add('done');p.querySelector('.bx').textContent='✓';$('goRoom12').textContent='Room 12 recorded ✓';show(0);};
 $('restart').onclick=()=>{document.querySelectorAll('.pi').forEach((p,k)=>{p.classList.toggle('done',k===0);p.classList.remove('hl');p.querySelector('.bx').textContent=k===0?'✓':'';});$('goRoom12').textContent='Record Room 12';show(0);};
-</script></body></html>
+</script><!-- STEWRD use-with-care notice -->
+<div id="stw-notice" role="note" aria-label="Use with care" hidden>
+  <div class="stw-n-body">
+    <strong>Draft guidance, not professional advice.</strong>
+    STEWRD's AI outputs can be wrong. Check them, and for significant fabric, safety or structural concerns, consult a qualified heritage practitioner before acting. You use these tools at your own risk.
+    <span class="stw-n-links"><a href="https://github.com/mightytonylun/stewrd-heritage-copilot#use-with-care" target="_blank" rel="noopener">Terms of use</a></span>
+  </div>
+  <button type="button" class="stw-n-ok">Understood</button>
+</div>
+<style>
+#stw-notice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;width:min(640px,calc(100% - 24px));display:flex;gap:14px;align-items:center;background:#2a2016;color:#f7f1e4;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:400 13.5px/1.5 "Inter",ui-sans-serif,-apple-system,system-ui,sans-serif}
+#stw-notice[hidden]{display:none}
+#stw-notice strong{font-weight:600;color:#fffaf0}
+#stw-notice a{color:#d9c9a3;text-decoration:underline;text-underline-offset:2px}
+#stw-notice .stw-n-links{margin-left:4px}
+#stw-notice .stw-n-ok{flex-shrink:0;font:600 13px "Inter",ui-sans-serif,system-ui,sans-serif;background:#5c6a2b;color:#fffaf0;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+#stw-notice .stw-n-ok:hover{background:#4f5c24}
+#stw-notice .stw-n-ok:focus-visible{outline:3px solid rgba(217,201,163,.7);outline-offset:2px}
+@media (max-width:520px){#stw-notice{flex-direction:column;align-items:stretch;bottom:10px}}
+@media print{#stw-notice{display:none!important}}
+</style>
+<script>
+(function(){var k='stewrd_notice_ok_v1',n=document.getElementById('stw-notice');if(!n)return;var seen=false;try{seen=localStorage.getItem(k)==='1'}catch(e){}if(!seen)n.hidden=false;n.querySelector('.stw-n-ok').addEventListener('click',function(){n.hidden=true;try{localStorage.setItem(k,'1')}catch(e){}});})();
+</script>
+</body></html>
