@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="theme-color" content="#f7f1e4"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="theme-color" content="#f7f1e4" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#1c1611" media="(prefers-color-scheme: dark)"/>
   <meta name="description" content="STEWRD Heritage Copilot: free AI tools that help volunteers, owner-custodians and small trusts notice, record and care for heritage places."/>
   <meta property="og:title" content="STEWRD Heritage Copilot"/>
   <meta property="og:description" content="Everyday care tools for the people who look after heritage places."/>
@@ -22,12 +24,28 @@
       --line:rgba(42,32,22,0.12); --line-strong:rgba(42,32,22,0.2);
       --shadow:0 4px 14px rgba(40,28,20,0.08),0 1px 2px rgba(40,28,20,0.04);
       --wrap: 1040px;
+      --on-action:#fffaf0; --topbar:rgba(247,241,228,.92); --live-ink:#434e1d;
+      --care-bg:#2a2016; --care-ink:#efe6d2; --care-ink-2:#cfc3aa; --care-head:#fffaf0; --care-eyebrow:#d9a28f;
+      --shot-shadow:0 24px 60px rgba(40,28,20,.16),0 2px 6px rgba(40,28,20,.06);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#1c1611; --surface:#262019; --sunk:#2e2720;
+        --ink:#f2ead9; --ink-2:#d6ccba; --ink-3:#a89c8a;
+        --brand:#d08a68; --action:#b3c27a; --action-hi:#c4d18e; --action-wash:rgba(179,194,122,.14);
+        --line:rgba(242,234,217,.10); --line-strong:rgba(242,234,217,.18);
+        --shadow:0 0 0 1px rgba(242,234,217,.05),0 8px 24px rgba(0,0,0,.4);
+        --on-action:#1c1611; --topbar:rgba(28,22,17,.88); --live-ink:#c4d18e;
+        --care-bg:#15100c; --care-ink:#d6ccba; --care-ink-2:#a89c8a; --care-head:#f2ead9; --care-eyebrow:#d08a68;
+        --shot-shadow:0 0 0 1px rgba(242,234,217,.08),0 24px 60px rgba(0,0,0,.55);
+      }
     }
     *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
     html { scroll-behavior:smooth; }
     body { font-family:var(--font-sans); background:var(--bg); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased; }
     a { color:inherit; }
-    img { max-width:100%; display:block; }
+    img { max-width:100%; height:auto; display:block; }
     .wrap { max-width:var(--wrap); margin:0 auto; padding:0 24px; }
     .eyebrow { font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--brand); }
     h1,h2,h3 { font-family:var(--font-serif); font-weight:500; letter-spacing:-.015em; line-height:1.15; }
@@ -38,7 +56,7 @@
     :focus-visible { outline:3px solid rgba(92,106,43,.45); outline-offset:2px; border-radius:6px; }
 
     /* topbar */
-    .topbar { position:sticky; top:0; z-index:10; background:rgba(247,241,228,.92); backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line); }
+    .topbar { position:sticky; top:0; z-index:10; background:var(--topbar); backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line); }
     .topbar .wrap { display:flex; align-items:center; gap:12px; height:64px; }
     .brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
     .brand-name { font-family:var(--font-serif); font-weight:500; font-size:17px; line-height:1; }
@@ -50,29 +68,27 @@
 
     /* buttons and chips */
     .btn { display:inline-flex; align-items:center; gap:6px; font:600 15px var(--font-sans); border-radius:10px; padding:12px 18px; text-decoration:none; transition:background 150ms,border-color 150ms; }
-    .btn.pri { background:var(--action); color:#fffaf0; }
+    .btn.pri { background:var(--action); color:var(--on-action); }
     .btn.pri:hover { background:var(--action-hi); }
     .btn.sec { background:var(--surface); color:var(--ink); border:1.5px solid var(--line-strong); }
     .btn.sec:hover { border-color:var(--action); }
     .chip { display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:500; color:var(--ink-2); background:var(--surface); border:1px solid var(--line-strong); border-radius:999px; padding:5px 12px; }
     .chip i { width:7px; height:7px; border-radius:50%; background:var(--brand); }
     .status { font-family:var(--font-sans); letter-spacing:.01em; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; border-radius:999px; padding:3px 10px; white-space:nowrap; }
-    .status.live { background:var(--action-wash); color:#434e1d; }
+    .status.live { background:var(--action-wash); color:var(--live-ink); }
     .status.live::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--action); }
     .status.planned { background:var(--sunk); color:var(--ink-3); }
 
     /* hero */
     .hero { padding:72px 0 64px; }
-    .hero .wrap { display:grid; grid-template-columns:1fr 1.15fr; gap:56px; align-items:center; }
+    .hero .wrap { display:grid; grid-template-columns:0.9fr 1.25fr; gap:48px; align-items:center; }
     .hero h1 { font-size:clamp(36px,5vw,56px); margin:14px 0 18px; }
     .hero h1 em { font-style:italic; color:var(--brand); }
     .hero p { font-size:17px; color:var(--ink-2); max-width:460px; margin-bottom:28px; }
     .hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
     .hero-shot { position:relative; }
-    .hero-shot a { display:block; border-radius:14px; overflow:hidden; border:1px solid var(--line-strong); box-shadow:0 18px 40px rgba(40,28,20,.14); transition:box-shadow 250ms; }
-    .hero-shot a:hover { box-shadow:0 22px 48px rgba(40,28,20,.18); }
-    .hero-shot::before { content:''; position:absolute; inset:18px -14px -14px 18px; background:var(--sunk); border-radius:16px; z-index:-1; }
-    @media (max-width:860px){ .hero .wrap { grid-template-columns:1fr; gap:40px; } .hero { padding-top:48px; } }
+    .hero-shot a { display:block; border-radius:14px; overflow:hidden; border:1px solid var(--line-strong); box-shadow:var(--shot-shadow); }
+        @media (max-width:860px){ .hero .wrap { grid-template-columns:1fr; gap:40px; } .hero { padding-top:48px; } }
 
     /* NRRT */
     .cycle { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:32px; border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--surface); }
@@ -90,12 +106,12 @@
     .demo-card { display:grid; grid-template-columns:1.3fr 1fr; background:var(--surface); border:1px solid var(--line-strong); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); margin-top:28px; }
     .demo-card { grid-template-columns:1fr 1.2fr; }
     .demo-phone { display:flex; align-items:flex-end; justify-content:center; background:var(--sunk); padding:36px 36px 0; border-right:1px solid var(--line); }
-    .demo-phone img { width:100%; max-width:300px; height:auto; border-radius:14px 14px 0 0; box-shadow:0 10px 30px rgba(40,28,20,.18); }
+    .demo-phone img { width:100%; max-width:300px; height:auto; border-radius:14px 14px 0 0; box-shadow:var(--shot-shadow); }
     .demo-body { padding:32px; display:flex; flex-direction:column; }
     .demo-body h3 { font-size:26px; margin:6px 0 10px; }
     .demo-body p { font-size:15px; color:var(--ink-2); margin-bottom:20px; }
     .demo-body .hero-actions { margin-bottom:0; }
-    .demo-note { margin-top:auto; padding-top:20px; font-size:12px; line-height:1.5; color:var(--ink-3); }
+    .demo-note { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; line-height:1.5; color:var(--ink-3); }
     @media (max-width:860px){ .demo-card { grid-template-columns:1fr; } .demo-phone { border-right:0; border-bottom:1px solid var(--line); max-height:360px; overflow:hidden; align-items:flex-start; } }
 
     /* tools */
@@ -103,7 +119,7 @@
     .tool { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; text-decoration:none; box-shadow:var(--shadow); transition:box-shadow 150ms,transform 150ms,border-color 150ms; }
     .tool:hover { transform:translateY(-2px); border-color:var(--action); box-shadow:0 10px 26px rgba(40,28,20,.12); }
     .tool-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-    .badge { width:40px; height:40px; border-radius:9px; background:var(--action); color:#fffaf0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; letter-spacing:.04em; }
+    .badge { width:40px; height:40px; border-radius:9px; background:var(--action); color:var(--on-action); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; letter-spacing:.04em; }
     .tool-label { font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); }
     .tool h3 { font-size:21px; margin:4px 0 8px; }
     .tool p { font-size:14px; color:var(--ink-3); flex:1; }
@@ -130,12 +146,12 @@
     @media (max-width:860px){ .research { grid-template-columns:1fr; } }
 
     /* care */
-    .care { background:var(--deep); color:#efe6d2; }
-    .care .eyebrow { color:#d9a28f; }
-    .care h2 { color:#fffaf0; }
+    .care { background:var(--care-bg); color:var(--care-ink); }
+    .care .eyebrow { color:var(--care-eyebrow); }
+    .care h2 { color:var(--care-head); }
     .care-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:24px; }
-    .care-grid h3 { font-size:18px; color:#fffaf0; margin-bottom:6px; }
-    .care-grid p { font-size:14px; color:#cfc3aa; }
+    .care-grid h3 { font-size:18px; color:var(--care-head); margin-bottom:6px; }
+    .care-grid p { font-size:14px; color:var(--care-ink-2); }
     @media (max-width:760px){ .care-grid { grid-template-columns:1fr; } }
 
     /* footer */
@@ -180,10 +196,13 @@
             <a class="btn pri" href="demo/">See the Waller House demo →</a>
             <a class="btn sec" href="#tools">Try the tools</a>
           </div>
-          <span class="chip"><i></i>Presented at the ICOMOS General Assembly 2026, Kuching</span>
+          <span class="chip"><i></i>Presented at ICOMOS GA 2026, Kuching</span>
         </div>
         <div class="hero-shot">
-          <a href="demo/"><img src="demo/preview.jpg" alt="The STEWRD care-cycle app showing a check-up of Napier Waller House" width="1200" height="750"/></a>
+          <a href="demo/"><picture>
+            <source srcset="docs/screenshots/demo-laptop-dark.jpg" media="(prefers-color-scheme: dark)"/>
+            <img src="docs/screenshots/demo-laptop.jpg" alt="The STEWRD care-cycle app showing a check-up of Napier Waller House" width="1440" height="900"/>
+          </picture></a>
         </div>
       </div>
     </div>
