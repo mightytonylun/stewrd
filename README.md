@@ -5,13 +5,16 @@
 [![GitHub Pages](https://img.shields.io/badge/Try%20it-GitHub%20Pages-5c6a2b?style=flat-square)](https://mightytonylun.github.io/stewrd-heritage-copilot/)&nbsp;
 [![Release](https://img.shields.io/github/v/release/mightytonylun/stewrd-heritage-copilot?style=flat-square&color=8b3a2f&label=Release)](https://github.com/mightytonylun/stewrd-heritage-copilot/releases)&nbsp;
 ![Status](https://img.shields.io/badge/Status-Early%20access-c0a882?style=flat-square)&nbsp;
-![Licence](https://img.shields.io/badge/Licence-MIT-6b6b6b?style=flat-square)
+![Licence](https://img.shields.io/badge/Licence-MIT-6b6b6b?style=flat-square)&nbsp;
+![ICOMOS GA 2026](https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-1f4e79?style=flat-square)
 
 **A management copilot for non-professional heritage custodians.**
 
 <a href="https://mightytonylun.github.io/stewrd-heritage-copilot/demo/"><img src="demo/preview.jpg" alt="STEWRD check-up of Napier Waller House" width="760"/></a>
 
 [Open the Waller House demo](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) · [phone version](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/phone.html)
+
+*Presented at the ICOMOS General Assembly 2026, Kuching, in "Everyday Care at the Waller House" (21 October 2026)*
 
 **[Try the tools](https://mightytonylun.github.io/stewrd-heritage-copilot/)** · [Releases](https://github.com/mightytonylun/stewrd-heritage-copilot/releases) · [Skill pack (Agent 0)](https://github.com/mightytonylun/heritage-copilot-skill)
 
@@ -63,7 +66,7 @@ Each agent handles one part of the cycle.
 <td width="55%">
 
 **Waller House check-up**<br/>
-One full check-up of Napier Waller House (Ivanhoe, Melbourne): the walk-round prompts, recording each element, the priority list and the care plan, with all the agents working together. Works on a laptop or a phone.<br/>
+One full check-up of Napier Waller House (Ivanhoe, Melbourne): the walk-round prompts, recording each element, the priority list and the care plan, with all the agents working together. Presented at the ICOMOS General Assembly 2026 in Kuching. Works on a laptop or a phone.<br/>
 [Laptop demo →](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) · [Phone demo →](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/phone.html)
 
 </td>
