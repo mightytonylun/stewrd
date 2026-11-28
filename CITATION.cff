@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or discuss STEWRD in research, please cite it as below."
+title: "STEWRD Heritage Copilot: a management copilot for non-professional heritage custodians"
+type: software
+authors:
+  - family-names: Zhu
+    given-names: Yilun
+repository-code: "https://github.com/mightytonylun/stewrd-heritage-copilot"
+url: "https://mightytonylun.github.io/stewrd-heritage-copilot/"
+license: MIT
+date-released: 2026-11-28
+keywords:
+  - heritage
+  - conservation
+  - condition assessment
+  - preventive conservation
+  - Burra Charter
+  - NRRT
