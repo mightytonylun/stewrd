@@ -9,7 +9,7 @@
   <meta name="description" content="STEWRD Heritage Copilot: free AI tools that help volunteers, owner-custodians and small trusts notice, record and care for heritage places."/>
   <meta property="og:title" content="STEWRD Heritage Copilot"/>
   <meta property="og:description" content="Everyday care tools for the people who look after heritage places."/>
-  <meta property="og:image" content="https://mightytonylun.github.io/stewrd-heritage-copilot/demo/preview.jpg"/>
+  <meta property="og:image" content="https://mightytonylun.github.io/stewrd/demo/preview.jpg"/>
   <title>STEWRD · Heritage Copilot</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -87,6 +87,7 @@
     .hero p { font-size:17px; color:var(--ink-2); max-width:460px; margin-bottom:28px; }
     .hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
     .hero-shot { position:relative; }
+    .hero-shot figcaption { margin-top:12px; font-size:12.5px; color:var(--ink-3); text-align:center; }
     .hero-shot a { display:block; border-radius:14px; overflow:hidden; border:1px solid var(--line-strong); box-shadow:var(--shot-shadow); }
         @media (max-width:860px){ .hero .wrap { grid-template-columns:1fr; gap:40px; } .hero { padding-top:48px; } }
 
@@ -124,13 +125,17 @@
     .tool h3 { font-size:21px; margin:4px 0 8px; }
     .tool p { font-size:14px; color:var(--ink-3); flex:1; }
     .tool-go { margin-top:18px; font-size:14px; font-weight:600; color:var(--action); }
-    .planned { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
-    .planned-item { border:1px dashed var(--line-strong); border-radius:14px; padding:18px 22px; display:flex; gap:14px; align-items:flex-start; }
-    .planned-item .badge { background:var(--sunk); color:var(--ink-3); }
-    .planned-item h4 { font-family:var(--font-serif); font-weight:500; font-size:17px; }
-    .planned-item .status { margin-top:10px; width:fit-content; }
-    .planned-item p { font-size:13.5px; color:var(--ink-3); margin-top:2px; }
-    @media (max-width:860px){ .tools { grid-template-columns:1fr; } .planned { grid-template-columns:1fr; } }
+    .board { display:grid; grid-template-columns:repeat(3,1fr); margin-top:16px; border:1px dashed var(--line-strong); border-radius:14px; overflow:hidden; }
+    .board > div { padding:20px 22px; }
+    .board > div + div { border-left:1px dashed var(--line-strong); }
+    .board h4 { font-family:var(--font-serif); font-weight:500; font-size:17px; margin:10px 0 8px; }
+    .board ul { list-style:none; font-size:13.5px; color:var(--ink-3); }
+    .board li + li { margin-top:6px; }
+    .board b { color:var(--ink-2); font-weight:600; }
+    .status.partial { background:rgba(192,168,130,.22); color:var(--ink-2); }
+    .board-note { margin-top:12px; font-size:13.5px; color:var(--ink-3); }
+    .board-note a { color:var(--action); font-weight:600; text-decoration:none; }
+    @media (max-width:860px){ .tools { grid-template-columns:1fr; } .board { grid-template-columns:1fr; } .board > div + div { border-left:0; border-top:1px dashed var(--line-strong); } }
 
     /* research */
     .research { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:28px; }
@@ -138,7 +143,7 @@
     .pub-meta { font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
     .pub h3 { font-size:20px; margin:4px 0 6px; }
     .pub p { font-size:14px; color:var(--ink-2); }
-    .cite { background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; }
+    .cite { align-self:start; background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; }
     .cite h3 { font-size:20px; margin-bottom:10px; }
     .cite-text { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.6; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:14px; color:var(--ink-2); word-break:break-word; }
     .cite-actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
@@ -179,7 +184,7 @@
         <a href="#demo">Demo</a>
         <a href="#tools">Tools</a>
         <a href="research.html">Research</a>
-        <a class="nav-gh" href="https://github.com/mightytonylun/stewrd-heritage-copilot" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="nav-gh" href="https://github.com/mightytonylun/stewrd" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
@@ -198,12 +203,13 @@
           </div>
           <span class="chip"><i></i>Presented at ICOMOS GA 2026, Kuching</span>
         </div>
-        <div class="hero-shot">
+        <figure class="hero-shot">
           <a href="demo/"><picture>
             <source srcset="docs/screenshots/demo-laptop-dark.jpg" media="(prefers-color-scheme: dark)"/>
             <img src="docs/screenshots/demo-laptop.jpg" alt="The STEWRD care-cycle app showing a check-up of the Waller House" width="1440" height="900"/>
           </picture></a>
-        </div>
+          <figcaption>The first check-up of the Waller House, Ivanhoe: its care cycle, elements and photos.</figcaption>
+        </figure>
       </div>
     </div>
 
@@ -248,12 +254,12 @@
         <h2>Each tool does one part of the cycle</h2>
         <p class="lede">Every tool is a single web page. No account, no install; your records and API key stay in your own browser.</p>
         <div class="tools">
-          <a class="tool" href="https://github.com/mightytonylun/heritage-copilot-skill" target="_blank" rel="noopener">
+          <a class="tool" href="https://github.com/mightytonylun/stewrd-skills" target="_blank" rel="noopener">
             <div class="tool-top"><div class="badge">A0</div><span class="status live">Live · skill</span></div>
             <div class="tool-label">Set up once</div>
             <h3>Heritage Document Analyser</h3>
             <p>Reads the CMPs, condition reports and significance statements a place already has, and drafts a plain-English Place Brief and the walk-round prompts.</p>
-            <div class="tool-go">Get the skill pack ↗</div>
+            <div class="tool-go">Get STEWRD Skills ↗</div>
           </a>
           <a class="tool" href="agent-1/">
             <div class="tool-top"><div class="badge">A1</div><span class="status live">Live</span></div>
@@ -270,10 +276,12 @@
             <div class="tool-go">Open Agent 2 →</div>
           </a>
         </div>
-        <div class="planned">
-          <div class="planned-item"><div class="badge">A3</div><div><h4>Maintenance Planner</h4><p>Ranks repairs by urgency, cost tier and consequence of inaction, with the reasons visible.</p><span class="status planned">Planned · shown in the demo</span></div></div>
-          <div class="planned-item"><div class="badge">A4</div><div><h4>Archive Organiser</h4><p>Structures accumulated records into a discoverable, publishable archive.</p><span class="status planned">Planned</span></div></div>
+        <div class="board" id="status" aria-label="Status">
+          <div><span class="status live">Works today</span><h4>Live and free to use</h4><ul><li><b>A0</b> Document Analyser, as a Claude Code skill</li><li><b>A1</b> Condition Assessor</li><li><b>A2</b> Condition Report Digitiser</li><li>The Waller House demo, laptop and phone</li></ul></div>
+          <div><span class="status partial">Partly there</span><h4>Shown in the demo</h4><ul><li><b>A3</b> Maintenance Planner: ranks repairs by urgency, cost tier and consequence of inaction. Its results in the demo are prepared in advance.</li></ul></div>
+          <div><span class="status planned">Next</span><h4>Planned</h4><ul><li><b>A4</b> Archive Organiser: turns accumulated records into a discoverable, publishable archive.</li><li>Bringing A0 inside the app.</li></ul></div>
         </div>
+        <p class="board-note">STEWRD is in early access, and feedback from real custodians shapes what comes next. <a href="https://github.com/mightytonylun/stewrd/issues" target="_blank" rel="noopener">Tell us what you find ↗</a></p>
       </div>
     </section>
 
@@ -290,17 +298,22 @@
               <p>ICOMOS General Assembly 2026, Kuching, Malaysia. Introduces the NRRT care cycle through a volunteer-led check-up of the Waller House, with STEWRD as its working toolset.</p>
             </div>
             <div class="pub">
-              <div class="pub-meta">Open method · v0.3</div>
-              <h3>heritage-copilot skill pack</h3>
-              <p>Five Burra Charter commands for reading a place's documents, assessing significance and condition, and planning conservation works. <a href="https://github.com/mightytonylun/heritage-copilot-skill" target="_blank" rel="noopener">View on GitHub ↗</a></p>
+              <div class="pub-meta">Paper · SAHANZ 2026, Melbourne</div>
+              <h3>Present but Unread</h3>
+              <p>Conservation Documentation and the Making of Architectural Absence. Accepted after peer review, to be presented in December 2026.</p>
+            </div>
+            <div class="pub">
+              <div class="pub-meta">Open method · Claude Code skills</div>
+              <h3>STEWRD Skills</h3>
+              <p>Five Burra Charter commands for reading a place's documents, assessing significance and condition, and planning conservation works. <a href="https://github.com/mightytonylun/stewrd-skills" target="_blank" rel="noopener">View on GitHub ↗</a></p>
             </div>
           </div>
           <div class="cite">
             <h3>How to cite</h3>
-            <div class="cite-text" id="cite-text">Zhu, Y. (2026). STEWRD Heritage Copilot: a management copilot for non-professional heritage custodians [Software]. https://github.com/mightytonylun/stewrd-heritage-copilot</div>
+            <div class="cite-text" id="cite-text">Zhu, Y. (2026). STEWRD Heritage Copilot: a management copilot for non-professional heritage custodians [Software]. https://github.com/mightytonylun/stewrd</div>
             <div class="cite-actions">
               <button class="btn sec" type="button" id="cite-copy">Copy citation</button>
-              <a class="btn sec" href="https://github.com/mightytonylun/stewrd-heritage-copilot/blob/main/CITATION.cff" target="_blank" rel="noopener">BibTeX and APA ↗</a>
+              <a class="btn sec" href="https://github.com/mightytonylun/stewrd/blob/main/CITATION.cff" target="_blank" rel="noopener">BibTeX and APA ↗</a>
             </div>
           </div>
         </div>
@@ -325,10 +338,11 @@
     <div class="wrap">
       <div>
         <p>© 2026 Yilun Zhu · STEWRD Heritage Copilot</p>
-        <p>Free for non-commercial use under the <a href="https://github.com/mightytonylun/stewrd-heritage-copilot/blob/main/LICENSE.md" target="_blank" rel="noopener">PolyForm Noncommercial licence</a>. For any other use, <a href="https://github.com/mightytonylun" target="_blank" rel="noopener">contact the author</a>.</p>
+        <p>Free for non-commercial use under the <a href="https://github.com/mightytonylun/stewrd/blob/main/LICENSE.md" target="_blank" rel="noopener">PolyForm Noncommercial licence</a>. For any other use, <a href="https://github.com/mightytonylun" target="_blank" rel="noopener">contact the author</a>.</p>
         <p>“STEWRD” and “NRRT” are names reserved by the author. Provided as is, without warranty.</p>
+        <p>Waller House material © National Trust of Australia (Victoria), shown with thanks. <a href="https://github.com/mightytonylun/stewrd/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener">Credits</a></p>
       </div>
-      <div><a href="https://github.com/mightytonylun/stewrd-heritage-copilot" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/mightytonylun/stewrd-heritage-copilot/issues" target="_blank" rel="noopener">Feedback</a></div>
+      <div><a href="https://github.com/mightytonylun/stewrd" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/mightytonylun/stewrd/issues" target="_blank" rel="noopener">Feedback</a></div>
     </div>
   </footer>
 

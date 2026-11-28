@@ -1,0 +1,55 @@
+# Attribution
+
+Material in STEWRD Heritage Copilot that is not Yilun Zhu's own work, item by item. It keeps its
+own terms and is not covered by STEWRD's licence ([LICENSE.md](LICENSE.md)). If you hold rights in
+anything here and something is wrong or missing, please
+[open an issue](https://github.com/mightytonylun/stewrd/issues).
+
+## Waller House material
+
+The Waller House demo is built on a real condition report, shown with thanks.
+
+| Where | What | Owner | Source | Terms |
+|---|---|---|---|---|
+| `demo/index.html`, `demo/phone.html` | Defects, works and photographs of the Waller House, and the element codes they use | National Trust of Australia (Victoria) | Property Condition Report 2026 (inspection 20 November 2025) | Remain the National Trust's; not licensed under STEWRD's terms |
+| `demo/preview.jpg`, `docs/screenshots/demo-laptop.jpg`, `docs/screenshots/demo-laptop-dark.jpg`, `docs/screenshots/demo-phone.png` | Screenshots of the demo that show the material above | National Trust of Australia (Victoria), for the material shown | As above | As above |
+
+The report gives no condition grades, so the grades and priorities in the demo are STEWRD's
+illustrations, not the National Trust's.
+
+## Fonts
+
+Loaded from [Google Fonts](https://fonts.google.com) when a page opens. No font files are included
+in this repository.
+
+| Font | Used for | Copyright | Licence |
+|---|---|---|---|
+| Fraunces | Headings | © The Fraunces Project Authors | SIL Open Font License 1.1 |
+| Inter | Body text | © The Inter Project Authors | SIL Open Font License 1.1 |
+| JetBrains Mono | Labels and codes (tools and demo) | © The JetBrains Mono Project Authors | SIL Open Font License 1.1 |
+
+## Libraries in the archive
+
+Loaded from public CDNs by the earlier Agent 2 builds in [`archive/`](archive/). Not included in
+this repository, and not used by the current tools.
+
+| Library | Licence |
+|---|---|
+| Tailwind CSS | MIT |
+| jsPDF 2.5.1 | MIT |
+| jsPDF-AutoTable 3.5.31 | MIT |
+
+## Sources referred to
+
+These are cited or drawn on, not reproduced.
+
+- **Condition levels (Agent 1):** built from ICOMOS condition state definitions and Heritage
+  Victoria guidelines.
+- **The Burra Charter:** *The Australia ICOMOS Charter for Places of Cultural Significance, 2013*,
+  © Australia ICOMOS Incorporated, through the
+  [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) (Agent 0).
+
+## AI providers
+
+The tools send what you choose to assess to the AI provider you pick, under that provider's
+terms. No provider's material is included in this repository.

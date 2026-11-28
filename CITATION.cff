@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Zhu
     given-names: Yilun
-repository-code: "https://github.com/mightytonylun/stewrd-heritage-copilot"
-url: "https://mightytonylun.github.io/stewrd-heritage-copilot/"
+repository-code: "https://github.com/mightytonylun/stewrd"
+url: "https://mightytonylun.github.io/stewrd/"
 license: PolyForm-Noncommercial-1.0.0
 date-released: 2026-11-28
 keywords:

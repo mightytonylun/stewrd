@@ -1,114 +1,130 @@
-<div align="center">
+<p align="center">
+  <a href="https://mightytonylun.github.io/stewrd/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/stewrd-mark-light.svg">
+      <img alt="STEWRD mark: an arched doorway" src="docs/brand/stewrd-mark-dark.svg" width="72" height="72">
+    </picture>
+  </a>
+</p>
 
-# STEWRD Heritage Copilot
+<h1 align="center">STEWRD Heritage Copilot</h1>
 
-[![GitHub Pages](https://img.shields.io/badge/Try%20it-GitHub%20Pages-5c6a2b?style=flat-square)](https://mightytonylun.github.io/stewrd-heritage-copilot/)&nbsp;
-[![Release](https://img.shields.io/github/v/release/mightytonylun/stewrd-heritage-copilot?style=flat-square&color=8b3a2f&label=Release)](https://github.com/mightytonylun/stewrd-heritage-copilot/releases)&nbsp;
-![Status](https://img.shields.io/badge/Status-Early%20access-c0a882?style=flat-square)&nbsp;
-[![Licence](https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-6b6b6b?style=flat-square)](LICENSE.md)&nbsp;
-![ICOMOS GA 2026](https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-1f4e79?style=flat-square)
+<p align="center">
+  <b>Everyday care for the places people love.</b><br>
+  Small AI tools that help volunteers, owner-custodians and community groups<br>
+  notice change at a heritage place, record it simply and know what to do next.
+</p>
 
-**A management copilot for non-professional heritage custodians.**
+<p align="center">
+  <a href="https://mightytonylun.github.io/stewrd/"><img alt="Try it on GitHub Pages" src="https://img.shields.io/badge/Try%20it-GitHub%20Pages-5c6a2b?style=flat-square"></a>
+  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=8b3a2f&label=Release"></a>
+  <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-c0a882?style=flat-square">
+  <a href="LICENSE.md"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-6b6b6b?style=flat-square"></a>
+  <img alt="Presented at ICOMOS GA 2026, Kuching" src="https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-1f4e79?style=flat-square">
+</p>
 
-<a href="https://mightytonylun.github.io/stewrd-heritage-copilot/demo/"><img src="demo/preview.jpg" alt="STEWRD check-up of the Waller House" width="760"/></a>
+<p align="center">
+  <a href="https://mightytonylun.github.io/stewrd/demo/"><b>Open the Waller House demo</b></a> ·
+  <a href="https://mightytonylun.github.io/stewrd/">Try the tools</a> ·
+  <a href="https://github.com/mightytonylun/stewrd-skills">STEWRD Skills</a>
+</p>
 
-[Open the Waller House demo](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) · [phone version](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/phone.html)
+<br>
 
-*Presented at the ICOMOS General Assembly 2026, Kuching, in "Everyday Care at the Waller House" (21 October 2026)*
+<p align="center">
+  <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="demo/preview.jpg" alt="The first STEWRD check-up of the Waller House: a photo of its east elevation, the Notice, Record, Read, Tend cycle and counts of buildings, elements and photos" width="100%"></a>
+  <br>
+  <sub>One check-up of the Waller House, Ivanhoe: the walk-round, each element recorded, the priority list and the care plan.</sub>
+</p>
 
-**[Try the tools](https://mightytonylun.github.io/stewrd-heritage-copilot/)** · [Releases](https://github.com/mightytonylun/stewrd-heritage-copilot/releases) · [Skill pack (Agent 0)](https://github.com/mightytonylun/heritage-copilot-skill)
+> [!NOTE]
+> **Made for the people who look after heritage places.** Volunteers who open a historic house
+> a couple of days a week, owners who inherited a listed home, and committees that keep up a local
+> landmark. You don't need conservation training to use it. **Try it on your place and
+> [tell us what you find](https://github.com/mightytonylun/stewrd/issues).**
 
-</div>
+<p align="center">
+  <a href="#the-care-cycle">The care cycle</a> ·
+  <a href="#a-check-up">A check-up</a> ·
+  <a href="#the-stewrd-family">The STEWRD family</a> ·
+  <a href="#why-stewrd">Why STEWRD</a> ·
+  <a href="#get-started">Get started</a> ·
+  <a href="#status">Status</a> ·
+  <a href="#research">Research</a> ·
+  <a href="#licence-and-credits">Licence</a>
+</p>
 
-STEWRD is an independent research project by Yilun Zhu: a set of small AI agents that help the people who look after heritage places,
-such as volunteers, owner-custodians and community groups, notice change, record it and
-decide what to do next. Each agent is a single web page that runs in the browser, with no
-account, no build step and no server.
+<br>
 
-> *"My research is grounded in conservation practice: it addresses a problem I encounter directly in fieldwork — the gap between the knowledge produced by professional conservation and the people who actually look after heritage places day to day."*
-> — Yilun Zhu
+## The care cycle
 
----
-
-## The problem
-
-Most small heritage sites have almost nothing to show people. No condition history that reads as a story, no professionally produced archive, no material that makes the place legible to someone who did not already care about it.
-
-The people looking after these places, whether volunteers running a heritage house a couple of days a week, owner-custodians who inherited a listed property, or community groups maintaining a local landmark, know their buildings matter. They just don't know what to do next.
-
-Conservation knowledge stays with professionals. Conservation Management Plans sit in filing cabinets. Every volunteer who takes over starts from scratch. The tools built for the sector assume training, resources and institutional continuity that most custodians simply don't have.
-
-**STEWRD bridges that gap.** It does not replace professionals; it makes their knowledge persistent and accessible without requiring expertise to receive it.
-
----
-
-## The framework: NRRT
-
-STEWRD puts into practice **NRRT** (Notice, Record, Read, Tend), an everyday care cycle designed for non-specialist custodians:
-
-| Step | What it means |
-|------|--------------|
-| **Notice** | Routine, attentive observation during regular visits: looking for change, not damage |
-| **Record** | Lightweight capture: dated photos and a short plain-English note |
-| **Read** | Comparing records across time to detect patterns. Where is the place stable, and where is it drifting? |
-| **Tend** | Small, incremental responses to what the reading reveals, or deliberate, documented non-action |
-
-> *"The most consequential heritage decisions are not the dramatic interventions but the small, repeated acts of attention that either happen or fail to happen between them."*
-
-Each agent handles one part of the cycle.
-
----
-
-## See it working
+STEWRD puts into practice **NRRT**, an everyday care cycle for custodians who are not specialists.
+Each tool handles one part of it.
 
 <table>
-<tr>
-<td width="55%">
-
-**Waller House check-up**<br/>
-One full check-up of the Waller House (Ivanhoe, Melbourne): the walk-round prompts, recording each element, the priority list and the care plan, with all the agents working together. Presented at the ICOMOS General Assembly 2026 in Kuching. Works on a laptop or a phone.<br/>
-[Laptop demo →](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) · [Phone demo →](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/phone.html)
-
-</td>
-<td><a href="https://mightytonylun.github.io/stewrd-heritage-copilot/demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="Phone walk-round" width="180"/></a></td>
-</tr>
-<tr>
-<td>
-
-**A1 · Condition Assessor**<br/>
-Photograph a building element and the AI rates it Good, Fair, Poor or Critical, with a plain-English next step. Works on a phone, supports five AI providers and remembers your API key in the browser.<br/>
-[Open Agent 1 →](https://mightytonylun.github.io/stewrd-heritage-copilot/agent-1/)
-
-</td>
-<td><a href="docs/screenshots/agent-1.png"><img src="docs/screenshots/agent-1.png" alt="Condition Assessor" width="300"/></a></td>
-</tr>
-<tr>
-<td>
-
-**A2 · Condition Report Digitiser**<br/>
-A guided ten-section on-site form for structured condition recording. Saves and restores sessions, works offline and exports to text.<br/>
-[Open Agent 2 →](https://mightytonylun.github.io/stewrd-heritage-copilot/agent-2/)
-
-</td>
-<td><a href="docs/screenshots/agent-2.png"><img src="docs/screenshots/agent-2.png" alt="Condition Report Digitiser" width="300"/></a></td>
-</tr>
+  <tr>
+    <td width="25%" valign="top">
+      <h3>👁️ Notice</h3>
+      Look for change, not damage, on each regular visit. Walk-round prompts say where to look.
+    </td>
+    <td width="25%" valign="top">
+      <h3>📷 Record</h3>
+      A dated photo and a short plain-English note. Agents 1 and 2 do this today.
+    </td>
+    <td width="25%" valign="top">
+      <h3>📖 Read</h3>
+      Compare records over time. Where is the place stable, and where is it drifting?
+    </td>
+    <td width="25%" valign="top">
+      <h3>🌿 Tend</h3>
+      Small, timely responses, or deliberate, documented non-action. Then back to Notice.
+    </td>
+  </tr>
 </table>
 
-*Defects, works and photos in the demo come from the National Trust of Australia (Victoria) Property Condition Report 2026. That report gives no condition grades, so the grades and priorities shown are illustrative, and assessor results were prepared in advance rather than run live.*
+> *"The most consequential heritage decisions are not the dramatic interventions but the small,
+> repeated acts of attention that either happen or fail to happen between them."*
 
----
+## A check-up
 
-## Agents
+The Waller House demo runs one full check-up, with all the tools working together:
 
-| | Agent | What it does | Status |
-|--|-------|-------------|--|
-| **A0** | **Heritage Document Analyser** | Reads a place's CMPs, condition reports and significance statements, and drafts a plain-English Place Brief plus the walk-round prompts for each check-up. Set up once, by a professional. | Live as a [skill →](https://github.com/mightytonylun/heritage-copilot-skill) |
-| **A1** | **Condition Assessor** | Rates a photographed element and gives the next step. | [Live →](https://mightytonylun.github.io/stewrd-heritage-copilot/agent-1/) |
-| **A2** | **Condition Report Digitiser** | Structured on-site condition recording. | [Live →](https://mightytonylun.github.io/stewrd-heritage-copilot/agent-2/) |
-| **A3** | **Maintenance Planner** | Prioritises the repair schedule from A1 and A2 output, ranked by urgency, cost tier and consequence of inaction. | Planned · [in the demo](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) |
-| **A4** | **Archive Organiser** | Structures accumulated assessment data into a discoverable, publishable archive. | Planned |
+1. **Prepare:** a professional reads the place's documents once and sets up a Place Brief and
+   walk-round prompts (Agent 0).
+2. **Walk round:** the custodian follows the prompts on a phone, ticking off each element.
+3. **Record:** each element is photographed and rated Good, Fair, Poor or Critical, with a plain
+   next step (Agents 1 and 2).
+4. **Plan:** the findings become a priority list and a care plan for the next visit (Agent 3,
+   shown in the demo).
 
-*Agent 0 runs today as `heritage-brief`, part of the free [heritage-copilot skill pack](https://github.com/mightytonylun/heritage-copilot-skill) for Claude. Bringing it inside the app is planned.*
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://mightytonylun.github.io/stewrd/demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="The phone walk-round for the Waller House: today's prompts, one ticked off, each with its element codes" width="100%"></a><br>
+      <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/phone.html">Phone demo →</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://mightytonylun.github.io/stewrd/agent-1/"><img src="docs/screenshots/agent-1.png" alt="Agent 1, the Condition Assessor: choose an AI provider, then upload a photo of one building element" width="100%"></a><br>
+      <sub><b>Record:</b> photograph one element and get its condition and a next step. <a href="https://mightytonylun.github.io/stewrd/agent-1/">Agent 1 →</a></sub>
+    </td>
+  </tr>
+</table>
+
+*Defects, works and photos in the demo come from the National Trust of Australia (Victoria)
+Property Condition Report 2026. That report gives no condition grades, so the grades and
+priorities shown are illustrative, and assessor results were prepared in advance rather than
+run live.*
+
+## The STEWRD family
+
+| | Part | What it's for | Status | Open |
+|:-:|---|---|---|---|
+| **A0** | **Heritage Document Analyser** | Reads a place's CMPs, condition reports and significance statements, and drafts a plain-English Place Brief and the walk-round prompts. Set up once, by a professional. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
+| **A1** | **Condition Assessor** | Photograph a building element and the AI rates it Good, Fair, Poor or Critical, with a plain-English next step. Works on a phone, supports five AI providers and remembers your API key in the browser. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
+| **A2** | **Condition Report Digitiser** | A guided ten-section on-site form for structured condition recording. Saves and restores sessions, works offline and exports to text. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
+| **A3** | **Maintenance Planner** | Ranks the repair schedule from A1 and A2 by urgency, cost tier and consequence of inaction. | Planned | [In the demo](https://mightytonylun.github.io/stewrd/demo/) |
+| **A4** | **Archive Organiser** | Structures accumulated records into a discoverable, publishable archive. | Planned | |
+| | **STEWRD Skills** | Five Burra Charter commands for Claude Code: read a place's documents, assess significance and condition, plan conservation works. Includes Agent 0. | Live | [GitHub](https://github.com/mightytonylun/stewrd-skills) |
 
 <details>
 <summary><b>Condition levels used by Agent 1</b></summary>
@@ -126,75 +142,113 @@ Built from ICOMOS condition state definitions and Heritage Victoria guidelines:
 
 </details>
 
----
+## Why STEWRD
 
-## Who this is for
+Most small heritage places have almost nothing to show people: no condition history that reads
+as a story, no archive, nothing that makes the place legible to someone who didn't already care
+about it. The people looking after them know their buildings matter. They just don't know what
+to do next.
 
-- Volunteer custodians managing heritage houses with no conservation background
-- Owner-custodians of heritage-listed properties who need to know what to do next
-- Small trusts and committees responsible for community heritage buildings
-- Local government officers managing heritage asset portfolios
-- Heritage professionals looking for a lightweight tool to leave with non-specialist clients
+Conservation knowledge stays with professionals. Conservation Management Plans sit in filing
+cabinets, and every volunteer who takes over starts from scratch. STEWRD doesn't replace
+professionals; it makes their knowledge last between visits, without needing expertise to use it.
 
----
+> *"My research is grounded in conservation practice: it addresses a problem I encounter directly
+> in fieldwork — the gap between the knowledge produced by professional conservation and the
+> people who actually look after heritage places day to day."*
+> — Yilun Zhu
+
+**Who it's for:** volunteer custodians of heritage houses; owner-custodians of listed
+properties; small trusts and committees; local government officers managing heritage assets;
+and heritage professionals who want a lightweight tool to leave with non-specialist clients.
 
 ## Get started
 
-Nothing to install. Open the [tools page](https://mightytonylun.github.io/stewrd-heritage-copilot/) in any modern browser, or download a single HTML file from [Releases](https://github.com/mightytonylun/stewrd-heritage-copilot/releases) and open it locally.
+Nothing to install. Open the [tools page](https://mightytonylun.github.io/stewrd/)
+in any modern browser, or download a single HTML file from
+[Releases](https://github.com/mightytonylun/stewrd/releases) and open it
+locally. Each tool is one web page, with no account, no build step and no server.
 
-**On iPhone or Android:** Agent 1 has a *Take photo* button that opens the rear camera directly. Agent 2 is designed for tablets. The demo works on phones too.
+- **On a phone:** Agent 1 has a *Take photo* button that opens the rear camera directly. The
+  demo works on phones too.
+- **On a tablet:** Agent 2 is designed for tablets on site.
+- **For the documents:** Agent 0 runs in Claude Code as part of
+  [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills).
 
-## Early access
+## Status
 
-These tools are shared as they're built, and feedback from real custodians shapes what comes next. Try them on your property and [open an issue](https://github.com/mightytonylun/stewrd-heritage-copilot/issues) with what you find.
+> [!IMPORTANT]
+> **Status:** STEWRD is in early access. What works today, what is partial and what's next:
+>
+> - **Works today:** Agent 1 (Condition Assessor) and Agent 2 (Condition Report Digitiser) on
+>   the web; the Waller House demo on laptop and phone; Agent 0 as `heritage-brief` in
+>   STEWRD Skills.
+> - **Partly there:** Agent 3 (Maintenance Planner) is shown in the demo with results prepared
+>   in advance; it isn't a tool of its own yet.
+> - **Next:** Agent 4 (Archive Organiser), and bringing Agent 0 inside the app.
+>
+> Feedback from real custodians shapes what comes next. Please
+> [open an issue](https://github.com/mightytonylun/stewrd/issues) with what you
+> find.
 
----
+**Use with care.** STEWRD is a copilot, not a conservator.
 
-## Links
+- **Draft guidance only.** Every output is a draft for a person to review. AI can misread a photo
+  or a document, so check what it tells you.
+- **Call a professional.** For significant fabric, safety or structural concerns, or anything that
+  may need a heritage permit, consult a qualified heritage practitioner before acting.
+- **Your data stays with you.** Records and API keys are stored in your own browser. Photos you
+  assess are sent only to the AI provider you choose, under that provider's terms.
+- **No warranty.** The tools are provided as is, and you use them at your own risk.
 
-- [Tools page](https://mightytonylun.github.io/stewrd-heritage-copilot/) and [Waller House demo](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/)
-- [Research](https://mightytonylun.github.io/stewrd-heritage-copilot/research.html): the ICOMOS GA 2026 presentation and the SAHANZ 2026 paper behind STEWRD
-- [heritage-copilot skill pack](https://github.com/mightytonylun/heritage-copilot-skill): Agent 0 and the Burra Charter assessment commands
-- [Releases](https://github.com/mightytonylun/stewrd-heritage-copilot/releases)
-- [Archive](archive/): earlier builds of Agent 2 and the development log
+## Research
+
+- **Everyday Care at the Waller House.** Oral presentation, ICOMOS General Assembly 2026,
+  Kuching, 21 October 2026. Introduces the NRRT care cycle through a volunteer-led check-up of
+  the Waller House, with STEWRD as its working toolset.
+- **Present but Unread: Conservation Documentation and the Making of Architectural Absence.**
+  Paper, SAHANZ 2026, Melbourne. Accepted after peer review, to be presented December 2026.
+
+More on the [research page](https://mightytonylun.github.io/stewrd/research.html).
+If you use or discuss STEWRD in research, please cite it: GitHub's **Cite this repository**
+button (from [`CITATION.cff`](CITATION.cff)) gives the reference in APA and BibTeX.
 
 <details>
 <summary><b>Repository layout</b></summary>
 
 ```text
-stewrd-heritage-copilot/
+stewrd/
 ├── index.html      tools page
 ├── research.html   research behind STEWRD
 ├── agent-1/        Condition Assessor
 ├── agent-2/        Condition Report Digitiser
 ├── demo/           Waller House walkthrough (laptop and phone)
-├── docs/           screenshots for this README
-└── archive/        earlier builds, kept for the record
+├── docs/           screenshots and the STEWRD mark
+└── archive/        earlier builds of Agent 2 and the development log
 ```
 
 </details>
 
-## Citing STEWRD
+---
 
-If you use or discuss STEWRD in research, please cite the repository. GitHub's **Cite this repository** button (from [`CITATION.cff`](CITATION.cff)) gives the reference in APA and BibTeX.
+## Licence and credits
 
-## Author
+STEWRD is free for non-commercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+Volunteers, community groups, charities, schools and research organisations can use, share and
+adapt it. Commercial use, such as paid consulting work or building it into a product, is not
+covered; for that, [contact the author](https://github.com/mightytonylun). Versions up to and
+including v1.1 were released under the MIT License, and those copies remain under MIT.
+Copyright (c) 2026 Yilun Zhu. Required notices are in [NOTICE](NOTICE).
 
-Developed by **Yilun Zhu**, heritage consultant, Melbourne, as an independent research project.
+Material that is not the author's keeps its own terms; each item is listed with its owner,
+source and terms in [ATTRIBUTION.md](ATTRIBUTION.md). The demo's defects, works and photographs
+come from the National Trust of Australia (Victoria) Property Condition Report 2026, shown with
+thanks; they remain the National Trust's and are not covered by this licence.
 
-## Use with care
+"STEWRD" and "NRRT" are names reserved by the author and are not covered by the licence. Adapted
+versions must not use them or suggest endorsement.
 
-STEWRD is a copilot, not a conservator.
-
-- **Draft guidance only.** Every output is a draft for a person to review. AI can misread a photo or a document, so check what it tells you.
-- **Call a professional.** For significant fabric, safety or structural concerns, or anything that may need a heritage permit, consult a qualified heritage practitioner before acting.
-- **Your data stays with you.** Records and API keys are stored in your own browser. Photos you assess are sent only to the AI provider you choose, under that provider's terms.
-- **No warranty.** The tools are provided as is, and you use them at your own risk. See the licence for the full terms.
-
-## Licence
-
-STEWRD is **free for non-commercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Volunteers, community groups, charities, schools and research organisations can use, share and adapt it. Commercial use, such as paid consulting work or building it into a product, is not covered. For any use outside these terms, [contact the author](https://github.com/mightytonylun).
-
-- **Earlier versions.** Versions up to and including v1.1 were released under the MIT License, and those copies remain under MIT.
-- **Names.** "STEWRD" and "NRRT" are names reserved by the author. Adapted versions must not use them or suggest endorsement.
-- **Third-party material.** Material drawn from the National Trust of Australia (Victoria) Property Condition Report 2026 in the demo remains the National Trust's and is not covered by this licence.
+<p align="center">
+  <a href="https://mightytonylun.github.io/stewrd/"><img alt="STEWRD" src="docs/brand/stewrd-mark-dark.svg" width="28"></a><br>
+  <sub>An independent research project by <a href="https://github.com/mightytonylun">Yilun Zhu</a>, heritage consultant, Melbourne. Not a product of the author's employer.</sub>
+</p>

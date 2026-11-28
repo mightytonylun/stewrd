@@ -1,0 +1,24 @@
+STEWRD Heritage Copilot
+Copyright (c) 2026 Yilun Zhu (https://github.com/mightytonylun)
+Licensed under the PolyForm Noncommercial License 1.0.0 (LICENSE.md).
+Versions up to and including v1.1 were released under the MIT License, and copies of those
+versions remain available under those terms.
+
+Names
+
+"STEWRD" and "NRRT" are names used by Yilun Zhu for this project. They are not covered by the
+licence above, and changed or new works must not be presented under those names or in a way
+that suggests endorsement.
+
+Third-party material
+
+This repository includes or uses material that is not the author's. It keeps its own terms and
+is not covered by the licence above. The item-by-item list (owner, source, terms) is in
+ATTRIBUTION.md.
+
+- National Trust of Australia (Victoria), Property Condition Report 2026: defects, works and
+  photographs of the Waller House, in demo/ and in the demo screenshots in docs/screenshots/.
+- Fraunces, Inter and JetBrains Mono: SIL Open Font License 1.1, loaded from Google Fonts at
+  run time (not included in this repository).
+- Tailwind CSS (MIT) and jsPDF with jsPDF-AutoTable (MIT): loaded from public CDNs by the
+  earlier builds in archive/ (not included in this repository).
