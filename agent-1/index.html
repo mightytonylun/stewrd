@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="color-scheme" content="only light"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>STEWRD — Condition Assessor</title>
+  <title>Condition Assessor · STEWRD Heritage Copilot</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@300;400;500;510;590;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
@@ -45,6 +45,30 @@
   --cond-poor-bg:var(--cond-poor-fill); --cond-poor-fg:var(--cond-poor-ink);
   --cond-crit-bg:var(--cond-crit-fill); --cond-crit-fg:var(--cond-crit-ink);
 }
+
+/* STEWRD dark theme: follows the system setting, same palette as the demo */
+@media screen and (prefers-color-scheme: dark) {
+  .theme-custodian {
+    --bg:#1c1611; --bg-sunk:#15100c;
+    --surface:#262019; --surface-2:#2e2720; --surface-3:#37302a;
+    --ink:#f2ead9; --ink-2:#d6ccba; --ink-3:#a89c8a; --ink-4:#a89c8a;
+    --accent:#b3c27a; --brand:#d08a68; --accent-hi:#c4d18e; --accent-lo:#c4d18e;
+    --accent-wash:rgba(179,194,122,0.12);
+    --moss:#b3c27a; --moss-wash:rgba(179,194,122,0.12);
+    --line:rgba(242,234,217,0.10); --line-strong:rgba(242,234,217,0.18); --line-soft:rgba(242,234,217,0.05);
+    --shadow-sm:0 0 0 1px rgba(242,234,217,0.05);
+    --shadow-md:0 0 0 1px rgba(242,234,217,0.06),0 8px 24px rgba(0,0,0,0.45);
+    --shadow-lg:0 0 0 1px rgba(242,234,217,0.08),0 18px 50px rgba(0,0,0,0.6);
+    --focus-ring:0 0 0 3px rgba(179,194,122,0.35);
+    --cond-good-ink:#8fcfc6; --cond-good-fill:#1d302d;
+    --cond-fair-ink:#d6b36a; --cond-fair-fill:#2e2718;
+    --cond-poor-ink:#e09870; --cond-poor-fill:#2e2114;
+    --cond-crit-ink:#e57a6a; --cond-crit-fill:#2d1815;
+    --on-accent:#1c1611;
+    color-scheme: dark;
+  }
+}
+
 
 /* ── Reset ─────────────────────────────────────────────────────────── */
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
@@ -302,7 +326,7 @@ button,input,textarea,select { font-family:inherit; }
 }
 .drop-mobile-btn input[type=file] { display:none; }
 .drop-mobile-btn-camera {
-  background:var(--accent); color:#fffaf0;
+  background:var(--accent); color:var(--on-accent,#fffaf0);
   box-shadow:var(--shadow-sm);
 }
 .drop-mobile-btn-camera:active { background:var(--accent-hi); }
@@ -1180,6 +1204,7 @@ window.addEventListener('DOMContentLoaded', initKey);
 #stw-notice .stw-n-ok:focus-visible{outline:3px solid rgba(217,201,163,.7);outline-offset:2px}
 @media (max-width:520px){#stw-notice{flex-direction:column;align-items:stretch;bottom:10px}}
 @media print{#stw-notice{display:none!important}}
+@media (prefers-color-scheme:dark){#stw-notice{background:#37302a;border:1px solid rgba(242,234,217,.14)}}
 </style>
 <script>
 (function(){var k='stewrd_notice_ok_v1',n=document.getElementById('stw-notice');if(!n)return;var seen=false;try{seen=localStorage.getItem(k)==='1'}catch(e){}if(!seen)n.hidden=false;n.querySelector('.stw-n-ok').addEventListener('click',function(){n.hidden=true;try{localStorage.setItem(k,'1')}catch(e){}});})();

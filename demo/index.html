@@ -685,6 +685,7 @@ renderPlace(); renderNotice(); renderRecord(); drawLoop('place'); renderTend();
 #stw-notice .stw-n-ok:focus-visible{outline:3px solid rgba(217,201,163,.7);outline-offset:2px}
 @media (max-width:520px){#stw-notice{flex-direction:column;align-items:stretch;bottom:10px}}
 @media print{#stw-notice{display:none!important}}
+@media (prefers-color-scheme:dark){#stw-notice{background:#37302a;border:1px solid rgba(242,234,217,.14)}}
 </style>
 <script>
 (function(){var k='stewrd_notice_ok_v1',n=document.getElementById('stw-notice');if(!n)return;var seen=false;try{seen=localStorage.getItem(k)==='1'}catch(e){}if(!seen)n.hidden=false;n.querySelector('.stw-n-ok').addEventListener('click',function(){n.hidden=true;try{localStorage.setItem(k,'1')}catch(e){}});})();
