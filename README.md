@@ -1,12 +1,3 @@
-<p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/stewrd-mark-light.svg">
-      <img alt="STEWRD mark: an arched doorway" src="docs/brand/stewrd-mark-dark.svg" width="72" height="72">
-    </picture>
-  </a>
-</p>
-
 <h1 align="center">STEWRD Heritage Copilot</h1>
 
 <p align="center">
@@ -110,8 +101,8 @@ The Waller House demo runs one full check-up, with all the tools working togethe
   </tr>
 </table>
 
-*Defects, works and photos in the demo come from the National Trust of Australia (Victoria)
-Property Condition Report 2026. That report gives no condition grades, so the grades and
+*Defects and works in the demo come from the National Trust of Australia (Victoria) Property
+Condition Report 2026; the photographs are the author's own, taken for that report. The report gives no condition grades, so the grades and
 priorities shown are illustrative, and assessor results were prepared in advance rather than
 run live.*
 
@@ -223,7 +214,7 @@ stewrd/
 ├── agent-1/        Condition Assessor
 ├── agent-2/        Condition Report Digitiser
 ├── demo/           Waller House walkthrough (laptop and phone)
-├── docs/           screenshots and the STEWRD mark
+├── docs/           screenshots for this README
 └── archive/        earlier builds of Agent 2 and the development log
 ```
 
@@ -241,14 +232,14 @@ including v1.1 were released under the MIT License, and those copies remain unde
 Copyright (c) 2026 Yilun Zhu. Required notices are in [NOTICE](NOTICE).
 
 Material that is not the author's keeps its own terms; each item is listed with its owner,
-source and terms in [ATTRIBUTION.md](ATTRIBUTION.md). The demo's defects, works and photographs
-come from the National Trust of Australia (Victoria) Property Condition Report 2026, shown with
-thanks; they remain the National Trust's and are not covered by this licence.
+source and terms in [ATTRIBUTION.md](ATTRIBUTION.md). The demo's defects and works come
+from the National Trust of Australia (Victoria) Property Condition Report 2026, shown with thanks;
+they remain the National Trust's and are not covered by this licence. The photographs are the
+author's own, taken for that report.
 
 "STEWRD" and "NRRT" are names reserved by the author and are not covered by the licence. Adapted
 versions must not use them or suggest endorsement.
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/"><img alt="STEWRD" src="docs/brand/stewrd-mark-dark.svg" width="28"></a><br>
   <sub>An independent research project by <a href="https://github.com/mightytonylun">Yilun Zhu</a>, heritage consultant, Melbourne. Not a product of the author's employer.</sub>
 </p>

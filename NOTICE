@@ -16,8 +16,9 @@ This repository includes or uses material that is not the author's. It keeps its
 is not covered by the licence above. The item-by-item list (owner, source, terms) is in
 ATTRIBUTION.md.
 
-- National Trust of Australia (Victoria), Property Condition Report 2026: defects, works and
-  photographs of the Waller House, in demo/ and in the demo screenshots in docs/screenshots/.
+- National Trust of Australia (Victoria), Property Condition Report 2026: the defects and works
+  recorded for the Waller House, and their element codes, in demo/ and in the demo screenshots
+  in docs/screenshots/. The photographs in the demo are Yilun Zhu's own, taken for that report.
 - Fraunces, Inter and JetBrains Mono: SIL Open Font License 1.1, loaded from Google Fonts at
   run time (not included in this repository).
 - Tailwind CSS (MIT) and jsPDF with jsPDF-AutoTable (MIT): loaded from public CDNs by the

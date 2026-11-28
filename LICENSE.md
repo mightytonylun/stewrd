@@ -4,7 +4,7 @@ Versions of STEWRD Heritage Copilot released before 28 November 2026 (up to and 
 
 "STEWRD" and "NRRT" are names used by Yilun Zhu for this project. This licence does not grant any right to use them, and changed or new works based on this software must not be presented under those names or in a way that suggests endorsement.
 
-This licence covers Yilun Zhu's own work only. Defects, works and photographs in demo/ drawn from the National Trust of Australia (Victoria) Property Condition Report 2026 remain the National Trust's and are not licensed under these terms.
+This licence covers Yilun Zhu's own work only. Defects and works in demo/ drawn from the National Trust of Australia (Victoria) Property Condition Report 2026 remain the National Trust's and are not licensed under these terms.
 
 For any use not covered by this licence, contact Yilun Zhu via https://github.com/mightytonylun.
 
