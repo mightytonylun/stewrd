@@ -10,7 +10,7 @@
 
 **A management copilot for non-professional heritage custodians.**
 
-<a href="https://mightytonylun.github.io/stewrd-heritage-copilot/demo/"><img src="demo/preview.jpg" alt="STEWRD check-up of Napier Waller House" width="760"/></a>
+<a href="https://mightytonylun.github.io/stewrd-heritage-copilot/demo/"><img src="demo/preview.jpg" alt="STEWRD check-up of the Waller House" width="760"/></a>
 
 [Open the Waller House demo](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) · [phone version](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/phone.html)
 
@@ -66,7 +66,7 @@ Each agent handles one part of the cycle.
 <td width="55%">
 
 **Waller House check-up**<br/>
-One full check-up of Napier Waller House (Ivanhoe, Melbourne): the walk-round prompts, recording each element, the priority list and the care plan, with all the agents working together. Presented at the ICOMOS General Assembly 2026 in Kuching. Works on a laptop or a phone.<br/>
+One full check-up of the Waller House (Ivanhoe, Melbourne): the walk-round prompts, recording each element, the priority list and the care plan, with all the agents working together. Presented at the ICOMOS General Assembly 2026 in Kuching. Works on a laptop or a phone.<br/>
 [Laptop demo →](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/) · [Phone demo →](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/phone.html)
 
 </td>
@@ -153,6 +153,7 @@ These tools are shared as they're built, and feedback from real custodians shape
 ## Links
 
 - [Tools page](https://mightytonylun.github.io/stewrd-heritage-copilot/) and [Waller House demo](https://mightytonylun.github.io/stewrd-heritage-copilot/demo/)
+- [Research](https://mightytonylun.github.io/stewrd-heritage-copilot/research.html): the ICOMOS GA 2026 presentation and the SAHANZ 2026 paper behind STEWRD
 - [heritage-copilot skill pack](https://github.com/mightytonylun/heritage-copilot-skill): Agent 0 and the Burra Charter assessment commands
 - [Releases](https://github.com/mightytonylun/stewrd-heritage-copilot/releases)
 - [Archive](archive/): earlier builds of Agent 2 and the development log
@@ -163,6 +164,7 @@ These tools are shared as they're built, and feedback from real custodians shape
 ```text
 stewrd-heritage-copilot/
 ├── index.html      tools page
+├── research.html   research behind STEWRD
 ├── agent-1/        Condition Assessor
 ├── agent-2/        Condition Report Digitiser
 ├── demo/           Waller House walkthrough (laptop and phone)
