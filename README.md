@@ -20,7 +20,7 @@
 
 </div>
 
-STEWRD is a set of small AI agents that help the people who look after heritage places,
+STEWRD is an independent research project by Yilun Zhu: a set of small AI agents that help the people who look after heritage places,
 such as volunteers, owner-custodians and community groups, notice change, record it and
 decide what to do next. Each agent is a single web page that runs in the browser, with no
 account, no build step and no server.
@@ -191,7 +191,7 @@ STEWRD is a copilot, not a conservator.
 
 ## Licence
 
-STEWRD is **free for non-commercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Volunteers, community groups, charities, schools and research organisations can use, share and adapt it. Commercial use, such as a consultancy using it in paid work or building it into a product, needs a separate licence: [contact the author](https://github.com/mightytonylun).
+STEWRD is **free for non-commercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Volunteers, community groups, charities, schools and research organisations can use, share and adapt it. Commercial use, such as paid consulting work or building it into a product, is not covered. For any use outside these terms, [contact the author](https://github.com/mightytonylun).
 
 - **Earlier versions.** Versions up to and including v1.1 were released under the MIT License, and those copies remain under MIT.
 - **Names.** "STEWRD" and "NRRT" are names reserved by the author. Adapted versions must not use them or suggest endorsement.
