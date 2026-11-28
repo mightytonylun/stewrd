@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="theme-color" content="#f7f1e4" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#1c1611" media="(prefers-color-scheme: dark)"/>
+  <meta name="description" content="The research behind STEWRD: why heritage documentation goes unread, and everyday care as preventive conservation at the Waller House."/>
+  <meta property="og:title" content="Everyday care at the Waller House · STEWRD research"/>
+  <meta property="og:description" content="Everyday care tools for the people who look after heritage places."/>
+  <meta property="og:image" content="https://mightytonylun.github.io/stewrd-heritage-copilot/demo/preview.jpg"/>
+  <title>Research · STEWRD Heritage Copilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --font-serif: "Fraunces","Source Serif 4",ui-serif,Georgia,serif;
+      --font-sans:  "Inter",ui-sans-serif,-apple-system,system-ui,sans-serif;
+      --bg:#f7f1e4; --surface:#fffaf0; --sunk:#ece4d3; --deep:#2a2016;
+      --ink:#2a2016; --ink-2:#4a4036; --ink-3:#6a5d4f;
+      --brand:#8b3a2f; --action:#5c6a2b; --action-hi:#4f5c24; --action-wash:#e6ead3;
+      --line:rgba(42,32,22,0.12); --line-strong:rgba(42,32,22,0.2);
+      --shadow:0 4px 14px rgba(40,28,20,0.08),0 1px 2px rgba(40,28,20,0.04);
+      --wrap: 1040px;
+      --on-action:#fffaf0; --topbar:rgba(247,241,228,.92); --live-ink:#434e1d;
+      --care-bg:#2a2016; --care-ink:#efe6d2; --care-ink-2:#cfc3aa; --care-head:#fffaf0; --care-eyebrow:#d9a28f;
+      --shot-shadow:0 24px 60px rgba(40,28,20,.16),0 2px 6px rgba(40,28,20,.06);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#1c1611; --surface:#262019; --sunk:#2e2720;
+        --ink:#f2ead9; --ink-2:#d6ccba; --ink-3:#a89c8a;
+        --brand:#d08a68; --action:#b3c27a; --action-hi:#c4d18e; --action-wash:rgba(179,194,122,.14);
+        --line:rgba(242,234,217,.10); --line-strong:rgba(242,234,217,.18);
+        --shadow:0 0 0 1px rgba(242,234,217,.05),0 8px 24px rgba(0,0,0,.4);
+        --on-action:#1c1611; --topbar:rgba(28,22,17,.88); --live-ink:#c4d18e;
+        --care-bg:#15100c; --care-ink:#d6ccba; --care-ink-2:#a89c8a; --care-head:#f2ead9; --care-eyebrow:#d08a68;
+        --shot-shadow:0 0 0 1px rgba(242,234,217,.08),0 24px 60px rgba(0,0,0,.55);
+      }
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { font-family:var(--font-sans); background:var(--bg); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    img { max-width:100%; height:auto; display:block; }
+    .wrap { max-width:var(--wrap); margin:0 auto; padding:0 24px; }
+    .eyebrow { font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--brand); }
+    h1,h2,h3 { font-family:var(--font-serif); font-weight:500; letter-spacing:-.015em; line-height:1.15; }
+    h2 { font-size:clamp(26px,3.4vw,34px); margin:8px 0 12px; }
+    .lede { color:var(--ink-3); font-size:16px; max-width:560px; }
+    section { padding:72px 0; }
+    section + section { border-top:1px solid var(--line); }
+    :focus-visible { outline:3px solid rgba(92,106,43,.45); outline-offset:2px; border-radius:6px; }
+
+    /* topbar */
+    .topbar { position:sticky; top:0; z-index:10; background:var(--topbar); backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line); }
+    .topbar .wrap { display:flex; align-items:center; gap:12px; height:64px; }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .brand-name { font-family:var(--font-serif); font-weight:500; font-size:17px; line-height:1; }
+    .brand-name span { display:block; font-family:var(--font-sans); font-weight:500; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin-top:3px; }
+    nav { margin-left:auto; display:flex; gap:22px; font-size:14px; font-weight:500; }
+    nav a { text-decoration:none; color:var(--ink-2); }
+    nav a:hover { color:var(--action); }
+    @media (max-width:640px){ nav a:not(.nav-gh){ display:none; } }
+
+    /* buttons and chips */
+    .btn { display:inline-flex; align-items:center; gap:6px; font:600 15px var(--font-sans); border-radius:10px; padding:12px 18px; text-decoration:none; transition:background 150ms,border-color 150ms; }
+    .btn.pri { background:var(--action); color:var(--on-action); }
+    .btn.pri:hover { background:var(--action-hi); }
+    .btn.sec { background:var(--surface); color:var(--ink); border:1.5px solid var(--line-strong); }
+    .btn.sec:hover { border-color:var(--action); }
+    .chip { display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:500; color:var(--ink-2); background:var(--surface); border:1px solid var(--line-strong); border-radius:999px; padding:5px 12px; }
+    .chip i { width:7px; height:7px; border-radius:50%; background:var(--brand); }
+    .status { font-family:var(--font-sans); letter-spacing:.01em; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+    .status.live { background:var(--action-wash); color:var(--live-ink); }
+    .status.live::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--action); }
+    .status.planned { background:var(--sunk); color:var(--ink-3); }
+
+    /* hero */
+    .hero { padding:72px 0 64px; }
+    .hero .wrap { display:grid; grid-template-columns:0.9fr 1.25fr; gap:48px; align-items:center; }
+    .hero h1 { font-size:clamp(36px,5vw,56px); margin:14px 0 18px; }
+    .hero h1 em { font-style:italic; color:var(--brand); }
+    .hero p { font-size:17px; color:var(--ink-2); max-width:460px; margin-bottom:28px; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
+    .hero-shot { position:relative; }
+    .hero-shot a { display:block; border-radius:14px; overflow:hidden; border:1px solid var(--line-strong); box-shadow:var(--shot-shadow); }
+        @media (max-width:860px){ .hero .wrap { grid-template-columns:1fr; gap:40px; } .hero { padding-top:48px; } }
+
+    /* NRRT */
+    .cycle { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:32px; border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--surface); }
+    .step { padding:24px 22px; position:relative; }
+    .step + .step { border-left:1px solid var(--line); }
+    .step-n { font-family:var(--font-serif); font-style:italic; font-size:15px; color:var(--brand); }
+    .step h3 { font-size:24px; margin:2px 0 8px; }
+    .step p { font-size:14px; color:var(--ink-3); }
+    .step .by { margin-top:14px; font-size:12px; font-weight:600; color:var(--ink-2); }
+    .step:not(:last-child)::after { content:'→'; position:absolute; right:-9px; top:26px; width:18px; height:18px; background:var(--surface); color:var(--ink-3); font-size:13px; text-align:center; line-height:18px; z-index:1; }
+    .cycle-note { margin-top:14px; font-size:13.5px; color:var(--ink-3); }
+    @media (max-width:760px){ .cycle { grid-template-columns:1fr 1fr; } .step:nth-child(3){ border-left:0; } .step:nth-child(n+3){ border-top:1px solid var(--line); } .step::after{ display:none; } }
+
+    /* demo */
+    .demo-card { display:grid; grid-template-columns:1.3fr 1fr; background:var(--surface); border:1px solid var(--line-strong); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); margin-top:28px; }
+    .demo-card { grid-template-columns:1fr 1.2fr; }
+    .demo-phone { display:flex; align-items:flex-end; justify-content:center; background:var(--sunk); padding:36px 36px 0; border-right:1px solid var(--line); }
+    .demo-phone img { width:100%; max-width:300px; height:auto; border-radius:14px 14px 0 0; box-shadow:var(--shot-shadow); }
+    .demo-body { padding:32px; display:flex; flex-direction:column; }
+    .demo-body h3 { font-size:26px; margin:6px 0 10px; }
+    .demo-body p { font-size:15px; color:var(--ink-2); margin-bottom:20px; }
+    .demo-body .hero-actions { margin-bottom:0; }
+    .demo-note { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; line-height:1.5; color:var(--ink-3); }
+    @media (max-width:860px){ .demo-card { grid-template-columns:1fr; } .demo-phone { border-right:0; border-bottom:1px solid var(--line); max-height:360px; overflow:hidden; align-items:flex-start; } }
+
+    /* tools */
+    .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px; }
+    .tool { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; text-decoration:none; box-shadow:var(--shadow); transition:box-shadow 150ms,transform 150ms,border-color 150ms; }
+    .tool:hover { transform:translateY(-2px); border-color:var(--action); box-shadow:0 10px 26px rgba(40,28,20,.12); }
+    .tool-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+    .badge { width:40px; height:40px; border-radius:9px; background:var(--action); color:var(--on-action); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; letter-spacing:.04em; }
+    .tool-label { font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); }
+    .tool h3 { font-size:21px; margin:4px 0 8px; }
+    .tool p { font-size:14px; color:var(--ink-3); flex:1; }
+    .tool-go { margin-top:18px; font-size:14px; font-weight:600; color:var(--action); }
+    .planned { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+    .planned-item { border:1px dashed var(--line-strong); border-radius:14px; padding:18px 22px; display:flex; gap:14px; align-items:flex-start; }
+    .planned-item .badge { background:var(--sunk); color:var(--ink-3); }
+    .planned-item h4 { font-family:var(--font-serif); font-weight:500; font-size:17px; }
+    .planned-item .status { margin-top:10px; width:fit-content; }
+    .planned-item p { font-size:13.5px; color:var(--ink-3); margin-top:2px; }
+    @media (max-width:860px){ .tools { grid-template-columns:1fr; } .planned { grid-template-columns:1fr; } }
+
+    /* research */
+    .research { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:28px; }
+    .pub { border-left:3px solid var(--brand); padding:4px 0 4px 18px; margin-bottom:22px; }
+    .pub-meta { font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
+    .pub h3 { font-size:20px; margin:4px 0 6px; }
+    .pub p { font-size:14px; color:var(--ink-2); }
+    .cite { background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; }
+    .cite h3 { font-size:20px; margin-bottom:10px; }
+    .cite-text { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.6; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:14px; color:var(--ink-2); word-break:break-word; }
+    .cite-actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+    .cite-actions .btn { padding:9px 14px; font-size:14px; }
+    @media (max-width:860px){ .research { grid-template-columns:1fr; } }
+
+    /* care */
+    .care { background:var(--care-bg); color:var(--care-ink); }
+    .care .eyebrow { color:var(--care-eyebrow); }
+    .care h2 { color:var(--care-head); }
+    .care-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:24px; }
+    .care-grid h3 { font-size:18px; color:var(--care-head); margin-bottom:6px; }
+    .care-grid p { font-size:14px; color:var(--care-ink-2); }
+    @media (max-width:760px){ .care-grid { grid-template-columns:1fr; } }
+
+    /* footer */
+    footer { padding:36px 0 48px; font-size:13px; color:var(--ink-3); }
+    footer .wrap { display:flex; flex-wrap:wrap; gap:12px 28px; justify-content:space-between; }
+    footer a { color:var(--ink-2); }
+    footer a:hover { color:var(--action); }
+    footer p + p { margin-top:4px; }
+      /* research page */
+    .page-hero { padding:72px 0 56px; }
+    .page-hero h1 { font-size:clamp(36px,5vw,54px); margin:14px 0 18px; max-width:760px; }
+    .page-hero h1 em { font-style:italic; color:var(--brand); }
+    .page-hero p { font-size:17px; color:var(--ink-2); max-width:640px; }
+    .chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+    .chip.ok i { background:var(--action); }
+    .flow { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px; }
+    .flow-card { background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; box-shadow:var(--shadow); position:relative; }
+    .flow-card .step-n { font-family:var(--font-serif); font-style:italic; color:var(--brand); font-size:15px; }
+    .flow-card h3 { font-size:22px; margin:4px 0 8px; }
+    .flow-card p { font-size:14px; color:var(--ink-3); }
+    .flow-card .tag { margin-top:16px; font-size:12px; font-weight:600; color:var(--ink-2); }
+    .flow-card:not(:last-child)::after { content:'→'; position:absolute; right:-14px; top:28px; width:20px; text-align:center; color:var(--ink-3); z-index:1; }
+    @media (max-width:860px){ .flow { grid-template-columns:1fr; } .flow-card::after { display:none; } }
+    .prose { max-width:680px; }
+    .prose p { font-size:16px; color:var(--ink-2); margin-top:14px; }
+    .prose p:first-child { margin-top:0; }
+    .two { display:grid; grid-template-columns:1.1fr 1fr; gap:48px; margin-top:28px; align-items:start; }
+    @media (max-width:860px){ .two { grid-template-columns:1fr; gap:28px; } }
+    .modes { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--surface); }
+    .mode { padding:18px 22px; }
+    .mode + .mode { border-top:1px solid var(--line); }
+    .mode h4 { font-family:var(--font-serif); font-weight:500; font-size:19px; }
+    .mode h4 span { font-style:italic; color:var(--brand); }
+    .mode p { font-size:14px; color:var(--ink-3); margin-top:4px; }
+    .figs { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:32px; }
+    @media (max-width:860px){ .figs { grid-template-columns:1fr; } }
+    figure { background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:20px 20px 16px; }
+    figure svg { width:100%; height:auto; display:block; color:var(--ink-3); }
+    figcaption { font-size:13px; color:var(--ink-3); margin-top:12px; line-height:1.5; }
+    figcaption b { color:var(--ink); font-weight:600; }
+    .svg-ink { fill:var(--ink); } .svg-ink-3 { fill:var(--ink-3); } .svg-brand { fill:var(--brand); } .svg-action { fill:var(--action); }
+    .svg-line { stroke:var(--line-strong); } .svg-stroke-brand { stroke:var(--brand); } .svg-stroke-action { stroke:var(--action); } .svg-stroke-ink3 { stroke:var(--ink-3); }
+    .svg-surface { fill:var(--surface); } .svg-sunk { fill:var(--sunk); }
+    .lineage { list-style:none; margin-top:8px; }
+    .lineage li { padding:14px 0; border-top:1px solid var(--line); font-size:14.5px; color:var(--ink-2); }
+    .lineage li:first-child { border-top:0; padding-top:0; }
+    .lineage b { color:var(--ink); font-weight:600; }
+    .quote { font-family:var(--font-serif); font-style:italic; font-size:clamp(20px,2.4vw,26px); line-height:1.4; color:var(--ink); max-width:760px; border-left:3px solid var(--brand); padding-left:22px; margin-top:28px; }
+    .quote small { display:block; font-family:var(--font-sans); font-style:normal; font-size:13px; color:var(--ink-3); margin-top:10px; }
+    .map { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:28px; border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--surface); }
+    .map div { padding:20px; } .map div + div { border-left:1px solid var(--line); }
+    .map h4 { font-family:var(--font-serif); font-weight:500; font-size:20px; }
+    .map p { font-size:13.5px; color:var(--ink-3); margin-top:6px; }
+    .map a { font-size:13.5px; font-weight:600; color:var(--action); text-decoration:none; display:inline-block; margin-top:10px; }
+    @media (max-width:760px){ .map { grid-template-columns:1fr 1fr; } .map div:nth-child(3){ border-left:0; } .map div:nth-child(n+3){ border-top:1px solid var(--line); } }
+    .pubs { margin-top:28px; }
+    .pub-row { display:grid; grid-template-columns:160px 1fr auto; gap:20px; padding:22px 0; border-top:1px solid var(--line); align-items:start; }
+    .pub-row:last-child { border-bottom:1px solid var(--line); }
+    .pub-date { font-size:13px; font-weight:600; color:var(--ink-3); }
+    .pub-row h3 { font-size:20px; margin-bottom:6px; }
+    .pub-row p { font-size:14px; color:var(--ink-2); }
+    .pub-row .ref { font-size:13px; color:var(--ink-3); margin-top:8px; }
+    .status.accepted { background:var(--sunk); color:var(--ink-2); }
+    @media (max-width:760px){ .pub-row { grid-template-columns:1fr; gap:6px; } }
+    .thanks { font-size:14px; color:var(--ink-3); max-width:680px; margin-top:12px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="STEWRD home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M6 28 V16 a10 10 0 0 1 20 0 V28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 28 V19 a2 2 0 0 1 4 0 V28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="14" r="1.4" fill="currentColor"/>
+        </svg>
+        <div class="brand-name">STEWRD<span>Heritage Copilot</span></div>
+      </a>
+      <nav aria-label="Sections">
+        <a href="./#cycle">Care cycle</a>
+        <a href="./#demo">Demo</a>
+        <a href="./#tools">Tools</a>
+        <a href="research.html" aria-current="page" style="color:var(--ink)">Research</a>
+        <a class="nav-gh" href="https://github.com/mightytonylun/stewrd-heritage-copilot" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="page-hero">
+      <div class="wrap">
+        <div class="eyebrow">Research · Independent project</div>
+        <h1>Everyday care at the <em>Waller House</em></h1>
+        <p>STEWRD rests on two pieces of research. The first asks why heritage places that are documented at length can still go uncared for. The second proposes a response: a simple cycle of everyday care that volunteer custodians can keep between professional visits, developed and tested at the Waller House in Ivanhoe, Melbourne.</p>
+        <div class="chips">
+          <span class="chip ok"><i></i>ICOMOS GA 2026 · Presented</span>
+          <span class="chip"><i></i>SAHANZ 2026 · Accepted, peer reviewed</span>
+        </div>
+      </div>
+    </div>
+
+    <section id="argument">
+      <div class="wrap">
+        <div class="eyebrow">The argument</div>
+        <h2>One problem, one response, one toolset</h2>
+        <div class="flow">
+          <div class="flow-card">
+            <div class="step-n">01 · Diagnosis</div>
+            <h3>Present but unread</h3>
+            <p>Conservation documentation often exists in abundance yet fails to reach the people who need to act on it.</p>
+            <div class="tag">SAHANZ 2026 paper</div>
+          </div>
+          <div class="flow-card">
+            <div class="step-n">02 · Response</div>
+            <h3>Everyday care</h3>
+            <p>Routine acts of noticing and tending, kept by custodians between professional inspections, are themselves conservation.</p>
+            <div class="tag">ICOMOS GA 2026 presentation</div>
+          </div>
+          <div class="flow-card">
+            <div class="step-n">03 · Practice</div>
+            <h3>STEWRD</h3>
+            <p>Small tools that put the care cycle into the hands of volunteers, owner-custodians and community groups.</p>
+            <div class="tag"><a href="./#tools" style="color:var(--action);text-decoration:none">Try the tools →</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gap">
+      <div class="wrap">
+        <div class="eyebrow">The gap · SAHANZ 2026</div>
+        <h2>Documented at length, and still unread</h2>
+        <div class="two">
+          <div class="prose">
+            <p>Heritage places in Victoria are often exhaustively documented. Conservation Management Plans set out what is significant, what is vulnerable and what should be done. Yet that documentation is frequently inaccessible or inert by the time it matters, and it rarely reaches the custodians who look after a place from week to week.</p>
+            <p>The paper calls the result a kind of architectural absence: the place is present in the archive, but unread in practice. Drawing on Conservation Management Plans from the 1990s to the present, it traces three ways documentation fails, each through a Victorian case.</p>
+            <p>One finding frames everything that follows. Where works do happen, they tend to follow the calendar of available capacity rather than the urgency a report identifies. Documentation alone does not produce care.</p>
+          </div>
+          <div class="modes" aria-label="Three modes of documentary failure">
+            <div class="mode"><h4>Present but <span>unretrievable</span></h4><p>The plan exists, but finding and consulting it is a research task in itself.</p></div>
+            <div class="mode"><h4>Present but <span>inert</span></h4><p>The plan is available, but its priorities do not set the pace of the works that follow.</p></div>
+            <div class="mode"><h4>Present but <span>procedural</span></h4><p>The plan is used, but within formal processes rather than as guidance for day-to-day care.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="response">
+      <div class="wrap">
+        <div class="eyebrow">The response · ICOMOS GA 2026</div>
+        <h2>Everyday care as preventive conservation</h2>
+        <div class="two">
+          <div class="prose">
+            <p>Heritage care is usually imagined as expert intervention: costly, occasional and out of reach for most custodians. The talk reframes it as an everyday, distributed practice. Small acts of attention, kept up between professional inspections, decide much of what happens to a place.</p>
+            <p>That idea is formalised as <b>NRRT</b>, a four-step cycle designed for non-specialist custodians. <b>Notice</b> change on each regular visit. <b>Record</b> it lightly, with a dated photo and a short note. <b>Read</b> the records over time to see where the place is stable and where it is drifting. <b>Tend</b> with small, timely responses, including deliberate and documented non-action.</p>
+            <p>The talk followed one case end to end: a ceiling leak at the Waller House, traced through each step of the cycle, alongside the place itself and the artists Napier and Christian Waller who made it.</p>
+          </div>
+          <div>
+            <div class="eyebrow" style="margin-bottom:6px">Standing on a long tradition</div>
+            <ul class="lineage">
+              <li><b>Monumentenwacht</b> (the Netherlands, 1973, then Flanders): membership-based periodic inspection and owner-facing advice as a knowledge system.</li>
+              <li><b>PRECOM³OS</b> (KU Leuven): preventive and planned conservation, and the costs of a curative-only cycle.</li>
+              <li><b>Planned conservation</b> (Della Torre) and the <b>ICCROM/CCI ABC method</b> for risk.</li>
+              <li><b>ICOMOS ISCARSAH</b>: anamnesis, diagnosis, therapy and control.</li>
+              <li>NRRT's contribution is to translate this professional tradition for volunteer custodians who work without specialist training or support.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="figs">
+          <figure>
+            <svg viewBox="0 0 300 170" role="img" aria-label="Schematic: reactive care costs stay low then spike; everyday care costs stay small and steady">
+              <line x1="30" y1="140" x2="290" y2="140" class="svg-line" stroke-width="1.2"/>
+              <line x1="30" y1="20" x2="30" y2="140" class="svg-line" stroke-width="1.2"/>
+              <path d="M30 132 L120 130 L170 126 L200 112 L225 80 L245 34" fill="none" class="svg-stroke-brand" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M30 118 L290 112" fill="none" class="svg-stroke-action" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round"/>
+              <text x="250" y="34" class="svg-brand" font-size="11" font-family="Inter,sans-serif">Reactive</text>
+              <text x="60" y="108" class="svg-action" font-size="11" font-family="Inter,sans-serif">Everyday care</text>
+              <text x="34" y="158" class="svg-ink-3" font-size="10" font-family="Inter,sans-serif">Time</text>
+              <text x="36" y="28" class="svg-ink-3" font-size="10" font-family="Inter,sans-serif">Cost of care</text>
+            </svg>
+            <figcaption><b>Reactive versus everyday care.</b> Deferred care looks cheap until it is not. Schematic, not to scale.</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 300 170" role="img" aria-label="Timeline: professional condition reports every few years, with many small NRRT check-ups between them">
+              <line x1="16" y1="90" x2="284" y2="90" class="svg-line" stroke-width="1.5"/>
+              <rect x="20" y="62" width="16" height="56" rx="4" class="svg-brand"/>
+              <rect x="264" y="62" width="16" height="56" rx="4" class="svg-brand"/>
+              <g class="svg-action">
+                <circle cx="62" cy="90" r="6"/><circle cx="92" cy="90" r="6"/><circle cx="122" cy="90" r="6"/><circle cx="152" cy="90" r="6"/><circle cx="182" cy="90" r="6"/><circle cx="212" cy="90" r="6"/><circle cx="242" cy="90" r="6"/>
+              </g>
+              <text x="12" y="52" class="svg-brand" font-size="10" font-family="Inter,sans-serif">Professional report</text>
+              <text x="120" y="122" class="svg-action" font-size="10" font-family="Inter,sans-serif">NRRT check-ups</text>
+              <text x="236" y="140" class="svg-brand" font-size="10" font-family="Inter,sans-serif">Next report</text>
+            </svg>
+            <figcaption><b>Care between reports.</b> Everyday check-ups fill the years between professional condition reports, and feed the next one.</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 300 170" role="img" aria-label="Decision: after noticing a change, act if it is within the custodian's threshold, otherwise call a professional">
+              <rect x="10" y="68" width="74" height="34" rx="8" class="svg-sunk"/>
+              <text x="47" y="89" text-anchor="middle" class="svg-ink" font-size="11" font-family="Inter,sans-serif">Notice</text>
+              <line x1="84" y1="85" x2="120" y2="85" class="svg-stroke-ink3" stroke-width="1.5"/>
+              <rect x="120" y="60" width="64" height="50" rx="8" class="svg-surface" stroke="currentColor" stroke-width="1.2"/>
+              <text x="152" y="82" text-anchor="middle" class="svg-ink" font-size="10.5" font-family="Inter,sans-serif">Within</text>
+              <text x="152" y="96" text-anchor="middle" class="svg-ink" font-size="10.5" font-family="Inter,sans-serif">threshold?</text>
+              <path d="M184 76 L220 44" class="svg-stroke-action" stroke-width="1.5" fill="none"/>
+              <path d="M184 94 L220 126" class="svg-stroke-brand" stroke-width="1.5" fill="none"/>
+              <rect x="220" y="26" width="72" height="34" rx="8" class="svg-action"/>
+              <text x="256" y="47" text-anchor="middle" fill="var(--on-action)" font-size="11" font-weight="600" font-family="Inter,sans-serif">Act</text>
+              <rect x="220" y="110" width="72" height="34" rx="8" class="svg-brand"/>
+              <text x="256" y="131" text-anchor="middle" fill="var(--bg)" font-size="11" font-weight="600" font-family="Inter,sans-serif">Call</text>
+              <text x="196" y="52" class="svg-action" font-size="9.5" font-family="Inter,sans-serif">yes</text>
+              <text x="196" y="128" class="svg-brand" font-size="9.5" font-family="Inter,sans-serif">no</text>
+            </svg>
+            <figcaption><b>Act or call.</b> Custodians tend what is safely within their reach, and know when to bring in a tradesperson or specialist.</figcaption>
+          </figure>
+        </div>
+
+        <p class="quote">Respect, in this sense, means understanding a place every day and caring for it as something living. The process matters, not only the actions.<small>On the General Assembly sub-theme, Respect</small></p>
+      </div>
+    </section>
+
+    <section id="practice">
+      <div class="wrap">
+        <div class="eyebrow">Into practice</div>
+        <h2>Each step of the cycle has a tool</h2>
+        <p class="lede">STEWRD turns NRRT into something a volunteer can pick up. Some agents are live; others are shown working in the Waller House demo.</p>
+        <div class="map">
+          <div><h4>Notice</h4><p>Walk-round prompts drawn once from a place's own documents.</p><a href="https://github.com/mightytonylun/heritage-copilot-skill" target="_blank" rel="noopener">Agent 0 ↗</a></div>
+          <div><h4>Record</h4><p>A photo rated with a plain next step, and a structured on-site record.</p><a href="agent-1/">Agent 1</a> · <a href="agent-2/">Agent 2</a></div>
+          <div><h4>Read</h4><p>Records compared over time and ranked by urgency.</p><a href="demo/">In the demo →</a></div>
+          <div><h4>Tend</h4><p>A care plan of small works, or deliberate non-action.</p><a href="demo/">In the demo →</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="outputs">
+      <div class="wrap">
+        <div class="eyebrow">Papers and presentations</div>
+        <h2>Outputs</h2>
+        <div class="pubs">
+          <div class="pub-row">
+            <div class="pub-date">21 October 2026</div>
+            <div>
+              <h3>Everyday Care at the Waller House</h3>
+              <p>Oral presentation, 22nd ICOMOS General Assembly and Scientific Symposium, Kuching, Malaysia. Sub-theme: Respect. Attended as a recipient of the Australia ICOMOS Young and Emerging Professional Bursary.</p>
+              <p class="ref">Abstract: “Everyday Care, Living Heritage: A Preventive Conservation Cycle for the Waller House.”</p>
+            </div>
+            <span class="status live">Presented</span>
+          </div>
+          <div class="pub-row">
+            <div class="pub-date">7–9 December 2026</div>
+            <div>
+              <h3>Present but Unread: Conservation Documentation and the Making of Architectural Absence</h3>
+              <p>Paper, SAHANZ and AUHPH 2026 conference, Melbourne. Accepted after peer review.</p>
+            </div>
+            <span class="status accepted">Accepted · to be presented</span>
+          </div>
+        </div>
+
+        <div class="research" style="margin-top:40px">
+          <div>
+            <h3 style="font-size:20px;margin-bottom:8px">With thanks</h3>
+            <p class="thanks">To Australia ICOMOS, for the Young and Emerging Professional Bursary that made attending the General Assembly possible, and to the National Trust of Australia (Victoria), whose staff and volunteers care for the Waller House.</p>
+          </div>
+          <div class="cite">
+            <h3>How to cite STEWRD</h3>
+            <div class="cite-text" id="cite-text">Zhu, Yilun. STEWRD Heritage Copilot: A Management Copilot for Non-Professional Heritage Custodians. Software. 2026. https://github.com/mightytonylun/stewrd-heritage-copilot.</div>
+            <div class="cite-actions">
+              <button class="btn sec" type="button" id="cite-copy">Copy citation</button>
+              <a class="btn sec" href="https://github.com/mightytonylun/stewrd-heritage-copilot/blob/main/CITATION.cff" target="_blank" rel="noopener">BibTeX and APA ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <p>© 2026 Yilun Zhu · STEWRD Heritage Copilot</p>
+        <p>Free for non-commercial use under the <a href="https://github.com/mightytonylun/stewrd-heritage-copilot/blob/main/LICENSE.md" target="_blank" rel="noopener">PolyForm Noncommercial licence</a>. For any other use, <a href="https://github.com/mightytonylun" target="_blank" rel="noopener">contact the author</a>.</p>
+        <p>“STEWRD” and “NRRT” are names reserved by the author. Provided as is, without warranty.</p>
+      </div>
+      <div><a href="https://github.com/mightytonylun/stewrd-heritage-copilot" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/mightytonylun/stewrd-heritage-copilot/issues" target="_blank" rel="noopener">Feedback</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      var b=document.getElementById('cite-copy'); if(!b) return;
+      b.addEventListener('click',function(){
+        var t=document.getElementById('cite-text').textContent;
+        var done=function(){ b.textContent='Copied'; setTimeout(function(){ b.textContent='Copy citation'; },1600); };
+        if(navigator.clipboard){ navigator.clipboard.writeText(t).then(done,function(){}); }
+      });
+    })();
+  </script>
+</body>
+</html>
