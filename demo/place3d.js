@@ -29,9 +29,27 @@ function planarUV(geo, m, s) { const p = geo.attributes.position, uv = new Float
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); uv[i * 2] = v.x / s; uv[i * 2 + 1] = v.z / s; }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
 
+/* Load the glTF without the loader fetching its embedded data: URI (some hosts block that):
+   read the JSON, decode the buffer, and hand the loader one in-memory GLB. */
+async function loadModel(url) {
+  const res = await fetch(url); if (!res.ok) throw new Error('model ' + res.status);
+  const j = await res.json(), b64 = j.buffers[0].uri.split(',')[1], bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  delete j.buffers[0].uri; j.buffers[0].byteLength = bin.length;
+  let js = new TextEncoder().encode(JSON.stringify(j)); const jl = (js.length + 3) & ~3, bl = (bin.length + 3) & ~3;
+  const out = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); out.fill(0x20, 20, 20 + jl); out.set(js, 20);
+  const o = 20 + jl; dv.setUint32(o, bl, true); dv.setUint32(o + 4, 0x004E4942, true); out.set(bin, o + 8);
+  return new Promise((ok, no) => new GLTFLoader().parse(out.buffer, '', ok, no));
+}
+export function still(host) {
+  const st = host.querySelector('.p3-stage'), l = host.querySelector('.p3-load'); host.classList.add('is-still');
+  if (st && !st.querySelector('img')) st.insertAdjacentHTML('beforeend', '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with tiled floors and room pins">');
+  if (l) l.textContent = '';
+}
 export function mount(host, D) {
   const stage = host.querySelector('.p3-stage'), pinsEl = host.querySelector('.p3-pins');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { still(host); return null; } renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true;
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
@@ -52,7 +70,7 @@ export function mount(host, D) {
   for (const r of Object.values(ROOFS)) { const pos = []; for (const f of r.f) for (let k = 1; k < f.length - 1; k++) for (const i of [f[0], f[k], f[k + 1]]) { const v = V(...r.v[i]); pos.push(v.x, v.y, v.z); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, MAT.roof); m.castShadow = true; roofG.add(m); }
-  new GLTFLoader().load(D.model, g => {
+  loadModel(D.model).then(g => {
     g.scene.updateMatrixWorld(true);
     g.scene.traverse(o => { if (!o.isMesh) return; const n = o.name;
       if (/Floor/.test(n)) { o.geometry = o.geometry.clone(); planarUV(o.geometry, o.matrixWorld, 2.4); o.material = MAT.floor; }
@@ -60,7 +78,7 @@ export function mount(host, D) {
       o.castShadow = !/Window|Floor/.test(n); o.receiveShadow = true;
       if (!/Window|Floor/.test(n)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 25), MAT.edge)); });
     house.add(g.scene); host.querySelector('.p3-load').hidden = true;
-  }, undefined, () => { host.querySelector('.p3-load').textContent = 'The model could not be loaded here.'; });
+  }).catch(() => { still(host); });
 
   /* pins: one per room or wall, worst condition and count */
   const pins = D.pins.map(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'p3-pin' + (p.worst ? ' ' + p.worst : '') + (p.route ? ' rt' : '');

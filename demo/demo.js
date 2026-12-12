@@ -196,8 +196,8 @@ function roomPane() { var r = TROOMS.filter(function (t) { return t.n === roomSe
     (r.lv === 'GF' ? 'Ground floor' : r.lv === 'LG' ? 'Lower ground' : 'Separate building') + (nums.length ? '. Report Room ' + nums.join(' and ') + (nums.every(function (k) { return RSURE[k]; }) ? '' : ' (to confirm)') : '') + '</p>' + (r.note ? '<p class="mute" style="font-size:15px;margin-top:4px">' + r.note + '</p>' : '') +
     (L2.length ? '<ul class="mini" style="margin-top:8px">' + L2.map(function (e) { return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(e.element) + ' <span class="mute" style="font-weight:400">' + esc(e.ref) + '</span><small>' + esc(e.defect) + '</small></span>' + mark(e.condition) + '</button></li>'; }).join('') + '</ul>' : '<p class="mute" style="margin-top:8px">No parts recorded here yet.</p>') + '</aside>'; }
 function mountPlace() { var host = document.getElementById('p3'); if (!host) return;
-  import('./place3d.js').then(function (m) { if (!document.body.contains(host)) return; P3 = m.mount(host, placeData()); P3.apply(p3opt); if (roomSel) { P3.select(roomSel); P3.fly(roomSel); } })
-    .catch(function () { var l = host.querySelector('.p3-load'); if (l) l.textContent = 'The model needs a newer browser.'; }); }
+  import('./place3d.js').then(function (m) { if (!document.body.contains(host)) return; P3 = m.mount(host, placeData()); if (!P3) return; P3.apply(p3opt); if (roomSel) { P3.select(roomSel); P3.fly(roomSel); } })
+    .catch(function () { var l = host.querySelector('.p3-load'); if (l) l.textContent = ''; host.classList.add('is-still'); var st = host.querySelector('.p3-stage'); if (st) st.innerHTML = '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with tiled floors and room pins">'; }); }
 
 /* ---------- areas ---------- */
 var V = {};
