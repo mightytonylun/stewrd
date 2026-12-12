@@ -192,7 +192,7 @@ var TROOMS = [
 ];
 /* rooms follow the condition report's own numbers (House Room 01 to 16). The report has no plan, so a room is placed on the model only
    where Yilun's model names it by that number (RM03, RM14); the others are listed by number until they are placed */
-function placed(n) { return TROOMS.some(function (r) { return r.n === n; }); }
+function placed(n) { return TROOMS.some(function (r) { return r.n === n && r.lv !== 'ST'; }); }
 function unplaced() { var o = {}; EL.forEach(function (e) { var r = roomOf(e); if (!placed(r)) o[r] = (o[r] || 0) + 1; }); return Object.keys(o).sort().map(function (k) { return [k, o[k]]; }); }
 function roomOf(e) { var z = e.zone, m = /room (\d+)/i.exec(z);
   if (e.building === 'studio') return 'Studio'; if (e.building === 'laundry') return /interior/i.test(z) ? 'Laundry' : 'Potting Shed'; if (e.building === 'garage') return 'Garage';
@@ -225,9 +225,9 @@ function whereIs(e) { var r = TROOMS.filter(function (x) { return x.n === roomOf
 function partsIn(n) { return EL.filter(function (e) { return roomOf(e) === n; }); }
 function worst(L) { var w = null; L.forEach(function (e) { if (e.condition && (w == null || co(e.condition) < co(w))) w = e.condition; }); return w; }
 function placeData() {
-  var pins = TROOMS.filter(function (r) { return partsIn(r.n).length; }).map(function (r) { var L = partsIn(r.n), w = worst(L);
+  var pins = TROOMS.filter(function (r) { return r.lv !== 'ST' && partsIn(r.n).length; }).map(function (r) { var L = partsIn(r.n), w = worst(L);
     return { id: r.n, name: r.n, lv: r.lv, x: r.x, y: r.y, h: r.h, n: L.length || '', worst: w, sym: w ? SYM[w] : '', label: r.n + ', ' + L.length + ' parts' + (w ? ', worst ' + w : '') }; });
-  var route = P.map(function (p, i) { var e = byRef[p.r], r = TROOMS.filter(function (t) { return t.n === roomOf(e); })[0] || { x: 7.2, y: 4.1, lv: 'GF' }; return { x: r.x + (i % 2 ? .5 : -.5), y: r.y + (i % 3) * .4, lv: r.lv, h: (r.h || 1.4) + .3 }; });
+  var route = P.map(function (p, i) { var e = byRef[p.r], r = TROOMS.filter(function (t) { return t.n === roomOf(e) && t.lv !== 'ST'; })[0] || { x: 7.2, y: 4.1, lv: 'GF' }; return { x: r.x + (i % 2 ? .5 : -.5), y: r.y + (i % 3) * .4, lv: r.lv, h: (r.h || 1.4) + .3 }; });
   route.forEach(function (r, i) { var p = P[i]; pins.push({ id: 'card' + i, name: p.t.split(':')[0].split(',')[0].slice(0, 26), lv: r.lv, x: r.x, y: r.y, h: r.h + .9, route: i + 1, label: 'Walk-round card ' + (i + 1) + ': ' + p.t, card: p.r }); });
   return { model: 'model/waller-house.gltf.json', tiles: EL.slice(0, 40).map(tid).filter(function (v, i, a) { return a.indexOf(v) === i; }), pins: pins, route: route };
 }
