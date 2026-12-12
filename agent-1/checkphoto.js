@@ -81,6 +81,7 @@
     }).join('') : Array.apply(null, Array(10)).map(function () { return '<span class="t gap" role="presentation"></span>'; }).join('');
     $('floorKey').textContent = ps.length ? 'One tile for each part you have logged. The small mark is how it was last time; a ring means it changed. Select a tile to see its history.' : 'Each part you log becomes one tile here.';
 
+    $('floor').closest('.pn').hidden = !ps.length;
     $('changedSec').hidden = !ch.length;
     $('changed').innerHTML = ch.map(function (p) {
       return rowHTML(p, fmtDate(p.latest.date) + (p.latest.note ? '. ' + esc(p.latest.note) : ''), mark(p.prev.condition) + '<span class="arrow" aria-label="now">→</span>' + mark(p.latest.condition));
@@ -88,6 +89,7 @@
     $('dueSec').hidden = !due.length;
     $('due').innerHTML = due.slice(0, 6).map(function (p) { return rowHTML(p, 'Last looked at ' + fmtDate(p.latest.date), mark(p.latest.condition)); }).join('');
     $('lists').hidden = !ch.length && !due.length;
+    $('ctAll').textContent = ps.length || ''; $('ctCh').textContent = ch.length || ''; $('ctDue').textContent = due.length || '';
     $('allSec').hidden = !ps.length;
     $('emptySec').hidden = !!ps.length;
     renderAll();
@@ -105,7 +107,11 @@
   /* ---------- views ---------- */
   function show(view) {
     $('view-home').hidden = view !== 'home';
-    $('view-check').hidden = view !== 'check';
+    $('view-check').hidden = view !== 'check'; if (view !== 'check') document.body.classList.remove('docked');
+    document.querySelectorAll('[data-nav],[data-navkey]').forEach(function (a) {
+      var on = view === 'check' ? a.getAttribute('data-navkey') === 'check' : a.getAttribute('data-nav') === 'home';
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     window.scrollTo(0, 0);
   }
 
@@ -114,12 +120,16 @@
   function setStep(n) {
     step = n;
     ['step1', 'step2', 'step3'].forEach(function (id, i) { $(id).hidden = i + 1 !== n; });
-    $('dock').hidden = n === 1;
+    $('dock').hidden = n === 1; document.body.classList.toggle('docked', n !== 1);
     $('backBtn').hidden = n === 3 && !!result;
     if (n === 2) { $('mainBtn').textContent = 'Check this photo'; $('mainBtn').disabled = false; }
     if (n === 3) { $('mainBtn').textContent = 'Save to logbook'; $('mainBtn').disabled = !result; }
+    document.querySelectorAll('#stepper li').forEach(function (li, i) {
+      li.classList.toggle('done', i + 1 < n);
+      if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
     window.scrollTo(0, 0);
-    var h = $('step' + n).querySelector('h1'); if (h && n !== 3) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    var h = $('step' + n).querySelector('h2'); if (h && n !== 3) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   function startCheck(name) {
     file = null; result = null; partName = name || '';
@@ -210,7 +220,7 @@
 
   function runCheck() {
     partName = chosenPart();
-    if (!partName) { $('err2').textContent = 'Pick a part, or type its name, so the check can go in your logbook.'; $('err2').hidden = false; $('part').focus(); return; }
+    if (!partName) { $('err2').textContent = 'Pick a part, or type its name, so the check can go in your logbook.'; $('err2').hidden = false; $('part').setAttribute('aria-invalid', 'true'); $('part').focus(); return; }
     $('err2').hidden = true;
     if (!savedKey()) { openSheet('key'); return; }
     result = null;
@@ -322,8 +332,15 @@
 
   /* ---------- wire up ---------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-go],[data-open],[data-close],[data-part],[data-step]');
+    var t = ev.target.closest('[data-go],[data-open],[data-close],[data-part],[data-step],[data-nav]');
     if (!t) return;
+    if (t.hasAttribute('data-nav')) {
+      ev.preventDefault(); show('home');
+      var id = t.getAttribute('data-nav'), el = id !== 'home' && $(id);
+      if (el && !el.hidden) el.scrollIntoView({ block: 'start' });
+      else if (el) toast(id === 'changedSec' ? 'Nothing has changed since last time.' : id === 'dueSec' ? 'Nothing is due for a look.' : 'Nothing logged yet.');
+      return;
+    }
     if (t.hasAttribute('data-close')) { closeSheet(); return; }
     if (t.hasAttribute('data-go')) { startCheck(); return; }
     if (t.hasAttribute('data-open')) { openSheet(t.getAttribute('data-open')); return; }
@@ -338,7 +355,7 @@
   dz.addEventListener('dragleave', function () { dz.classList.remove('over'); });
   dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); takeFile(e.dataTransfer.files[0]); });
   $('recent').addEventListener('change', function (e) { if (e.target.name === 'recentPart') { $('part').value = e.target.value; lastHint(); } });
-  $('part').addEventListener('input', function () { document.querySelectorAll('input[name="recentPart"]').forEach(function (r) { r.checked = pKey(r.value) === pKey($('part').value); }); lastHint(); });
+  $('part').addEventListener('input', function () { $('err2').hidden = true; $('part').removeAttribute('aria-invalid'); document.querySelectorAll('input[name="recentPart"]').forEach(function (r) { r.checked = pKey(r.value) === pKey($('part').value); }); lastHint(); });
   $('mainBtn').addEventListener('click', function () { if (step === 2) runCheck(); else if (step === 3) saveResult(); });
   $('backBtn').addEventListener('click', function () { if (step > 1) setStep(step - 1); });
   $('againBtn').addEventListener('click', function () { startCheck(); });
