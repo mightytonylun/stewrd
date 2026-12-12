@@ -214,7 +214,7 @@ function placePanel(o) { p3opt.route = !!o.route; p3opt.plan = !!o.plan; if (o.p
     (o.route ? '<button type="button" class="chip" data-p3="route" aria-pressed="' + p3opt.route + '">Walk round</button>' : '') + (o.plan ? '' : '<button type="button" class="chip" data-p3="roof" aria-pressed="' + p3opt.roof + '">Roofs</button>') + '</div>';
   setTimeout(mountPlace, 0);
   return pn(o.h, '<div class="p3' + (o.short ? ' short' : '') + '" id="p3" data-k="' + view + (o.plan ? '-plan' : '-3d') + '"><div class="p3-stage"></div><div class="p3-pins"></div>' + ctrl + '<p class="p3-load" role="status">Loading the model…</p>' +
-    '<p class="p3-cred">Model: Yilun Zhu, from Yilun\'s 2023 measured drawings. Rooms use the condition report\'s numbers.</p></div>' +
+    '<p class="p3-cred">Model: Yilun Zhu, from Yilun\'s measured drawings and Rhino model. Rooms use the condition report\'s numbers.</p></div>' +
     (o.route ? '' : '<div class="p3-un"><span>Not on the model yet</span>' + unplaced().map(function (u) { return '<button type="button" class="chip" data-room="' + esc(u[0]) + '" aria-pressed="' + (roomSel === u[0]) + '">' + esc(u[0]) + ' <small>' + u[1] + '</small></button>'; }).join('') + '</div>'), { dk: true, cls: 'p3pn ' + (o.cls || ''), t: o.t || 't-kb', side: o.side }); }
 function whereIs(e) { var r = TROOMS.filter(function (x) { return x.n === roomOf(e); })[0];
   if (!r) return '<h3 class="dp-h">Where it is</h3><p style="margin-top:4px">' + esc(B[e.building] + ', ' + roomOf(e)) + '. The condition report gives no plan for this room, so it is not on the model yet.</p><button type="button" class="linkish" data-room="' + esc(roomOf(e)) + '" data-goto="parts" style="font-size:15px;min-height:0;margin-top:4px">Every part in this room</button>';
