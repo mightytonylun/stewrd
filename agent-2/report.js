@@ -109,6 +109,7 @@ function updateSessionLabels() { const el = $('topName'); if (el) el.textContent
 
 /* ---------- routing: #part-N opens a part, anything else the list ---------- */
 function route() {
+  if (Date.now() - (showToast.at || 0) > 1200) $('toast').hidden = true;
   const m = /^#part-(\d+)$/.exec(location.hash);
   const id = m ? Math.min(10, Math.max(1, parseInt(m[1], 10))) : 0;
   if (id) { currentSection = id; showReport(); } else showStart();
@@ -521,7 +522,7 @@ function showConfirm(title, msg, onOk, okLabel = 'Delete') {
 let toastT = null;
 function showToast(msg) {
   const el = $('toast'); el.textContent = msg; el.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3600);
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3600); showToast.at = Date.now();
 }
 
 /* ---------- the printable report (Print, and the Word document) ---------- */

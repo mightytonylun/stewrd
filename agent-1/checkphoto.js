@@ -118,6 +118,7 @@
 
   /* ---------- views ---------- */
   function show(view) {
+    if (Date.now() - toastAt > 1200) $('toast').hidden = true;
     $('view-home').hidden = view !== 'home';
     $('view-check').hidden = view !== 'check'; if (view !== 'check') { document.body.classList.remove('docked'); if (location.hash === '#check') history.replaceState(null, '', location.pathname + location.search); }
     document.querySelectorAll('[data-nav],[data-navkey]').forEach(function (a) {
@@ -344,8 +345,8 @@
   }
   function mHint() { var p = partFor($('mPart').value); $('mHint').textContent = p ? 'Last looked at ' + fmtDate(p.latest.date) + ': ' + p.latest.condition + '.' : ''; }
 
-  var toastT = 0;
-  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 6000); }
+  var toastT = 0, toastAt = 0;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 4000); toastAt = Date.now(); }
 
   /* ---------- wire up ---------- */
   document.addEventListener('click', function (ev) {
@@ -402,6 +403,7 @@
     closeSheet(true);
     if (!$('view-check').hidden && step === 2 && file) runCheck(); else toast('Key saved in this browser.');
   });
+  $('keyToLog').addEventListener('click', function () { var pn = $('part') ? $('part').value.trim() : ''; openSheet('log', pn); });
   $('keyForget').addEventListener('click', function () { store.del(keyName()); keyHint(); toast('Key removed from this browser.'); });
 
   /* the browser's Back button leaves a check, and #check opens one */
