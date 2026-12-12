@@ -484,3 +484,26 @@ ul.card-list li .cond { white-space: nowrap; }
 .tcard:hover .tcard-go { text-decoration: underline; }
 @media (max-width: 960px) { .tcards { grid-template-columns: minmax(0, 1fr); } .tcard { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .tcard-shot { aspect-ratio: auto; height: 100%; border-bottom: 0; border-right: 1px solid var(--line); } }
 @media (max-width: 600px) { .tcard { display: flex; } .tcard-shot { aspect-ratio: 16 / 9; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
+
+/* ---------- laptop: tighter rhythm (phones keep their own scale) ---------- */
+@media (min-width: 861px) {
+  section { padding: clamp(72px, 7.5vw, 120px) 0; }
+  .hero { padding: 0; }
+  .method { padding: clamp(72px, 7.5vw, 120px) 0 72px; }
+  .contact { padding: clamp(56px, 6vw, 88px) 0; }
+  .tools { padding-top: 48px; }
+  .next-big { margin-top: clamp(40px, 5vw, 72px); }
+  .place-list { margin-top: 44px; gap: 40px 40px; }
+  .place h3 { margin-top: 16px; }
+  .care-list { margin-top: 40px; }
+  .lede { max-width: 34em; }
+}
+@media (max-width: 860px) {
+  section { padding: 64px 0; }
+  .hero { padding: 0; }
+  .contact { padding: 52px 0; }
+  .tools { padding-top: 40px; }
+  .next-big { margin-top: 36px; }
+  .care-list { margin-top: 28px; gap: 24px; }
+  .tcards { margin-top: 28px; gap: 16px; }
+}

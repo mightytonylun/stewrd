@@ -291,3 +291,31 @@
 .wn-t { font-weight: 700; font-size: var(--t-h3); }
 .wn-p { color: var(--mute); }
 @media (max-width: 760px) { .wn-list { grid-template-columns: minmax(0, 1fr); } .wn-card { padding: 16px 18px; } }
+
+/* ---------- laptop: tighter rhythm (phones keep their own scale) ---------- */
+@media (min-width: 861px) {
+  .p-sec { padding: clamp(64px, 7vw, 104px) 0; }
+  .beats { margin-top: clamp(40px, 4vw, 64px); gap: clamp(48px, 5vw, 80px); }
+  .p-display { margin-top: clamp(40px, 5vw, 72px); }
+  .p-quote { padding: clamp(72px, 8vw, 120px) 0; }
+  .p-pull { margin-top: clamp(48px, 5vw, 72px); }
+  .stages { gap: clamp(56px, 6vw, 88px); }
+  .tp-sec { padding: clamp(56px, 6vw, 88px) 0; }
+  .tp-sec .wrap { gap: clamp(48px, 5vw, 72px); }
+  .tp-next { padding: clamp(56px, 6vw, 88px) 0; }
+}
+@media (min-width: 861px) { .p-hero-in { min-height: min(74svh, 720px); padding-top: 104px; padding-bottom: 48px; } }
+@media (max-width: 860px) {
+  .p-sec { padding: 56px 0; }
+  .beats { margin-top: 32px; gap: 48px; }
+  .p-display { margin-top: 36px; }
+  .p-quote { padding: 64px 0; }
+  .p-pull { margin-top: 40px; }
+  .stages { gap: 48px; }
+  .tp-sec { padding: 48px 0; }
+  .tp-sec .wrap { gap: 48px; }
+  .tp-next { padding: 52px 0; }
+  .wn { padding-top: 52px; }
+  .p-hero-in { min-height: 0; padding-top: 104px; padding-bottom: 40px; }
+  .p-floor { width: min(50vw, 230px); margin: 16px auto 32px; }
+}
