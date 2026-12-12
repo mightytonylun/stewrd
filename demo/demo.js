@@ -181,21 +181,22 @@ function trAttr(tab, ref) { return ' data-sel="' + tab + ':' + ref + '" tabindex
 
 /* ---------- the place model: Yilun Zhu's light model of the house, with each part's room ---------- */
 var TROOMS = [
-  { n: 'Hall', lv: 'LG', x: 9.93, y: -1.99 }, { n: 'Glass Studio', lv: 'LG', x: 16.46, y: -1.99 }, { n: 'Dining Room', lv: 'LG', x: 4.86, y: -1.99 },
+  { n: 'Room 14', lv: 'LG', x: 9.93, y: -1.99, m: 'Hall' }, { n: 'Glass Studio', lv: 'LG', x: 16.46, y: -1.99 }, { n: 'Dining Room', lv: 'LG', x: 4.86, y: -1.99 },
   { n: 'Infill Porch', lv: 'LG', x: 4.86, y: -6.34 }, { n: 'Kitchen', lv: 'LG', x: 2.19, y: 1.79 }, { n: 'Pantry', lv: 'LG', x: 2.17, y: 3.48 }, { n: 'Store', lv: 'LG', x: 5.94, y: 3.48 },
   { n: 'Laundry', lv: 'LG', x: -5.23, y: -0.51 }, { n: 'Potting Shed', lv: 'LG', x: -7.42, y: -0.51 },
-  { n: 'Bedroom', lv: 'GF', x: 2.53, y: 1.97 }, { n: 'Sleepout', lv: 'GF', x: 2.53, y: 6.85 }, { n: 'Blue Room', lv: 'GF', x: 7.09, y: 4.31 }, { n: 'Bathroom', lv: 'GF', x: 4.27, y: 4.32 },
+  { n: 'Bedroom', lv: 'GF', x: 2.53, y: 1.97 }, { n: 'Sleepout', lv: 'GF', x: 2.53, y: 6.85 }, { n: 'Room 03', lv: 'GF', x: 7.09, y: 4.31, m: 'Blue Room' }, { n: 'Bathroom', lv: 'GF', x: 4.27, y: 4.32 },
   { n: 'Gallery', lv: 'GF', x: 6.15, y: -3.51 }, { n: 'Verandah', lv: 'GF', x: 11.32, y: 6.87 }, { n: 'Garage', lv: 'GF', x: 2.69, y: 11.92 },
   { n: 'Studio', lv: 'ST', x: 26, y: 0, note: 'The art studio stands apart from the house; it is not in the model yet.' },
   { n: 'North walls', lv: 'GF', x: 6.5, y: 9.1, h: .6, wall: 1 }, { n: 'East walls', lv: 'LG', x: 21.9, y: -2, h: 1.2, wall: 1 }, { n: 'South walls', lv: 'LG', x: 9, y: -8.9, h: 1.2, wall: 1 },
   { n: 'West walls', lv: 'LG', x: -0.7, y: 2.5, h: 1.2, wall: 1 }, { n: 'House roofs', lv: 'GF', x: 7.2, y: 4.1, h: 5.9, wall: 1 }
 ];
-/* report room number to model room. 03 and 14 follow Yilun's photo labels in the model; the rest are a first guess to confirm */
-var RMAP = { '01': 'Bedroom', '02': 'Sleepout', '03': 'Blue Room', '04': 'Bathroom', '05': 'Gallery', '06': 'Verandah', '07': 'Dining Room', '08': 'Infill Porch', '09': 'Kitchen', '10': 'Pantry', '11': 'Store', '12': 'Glass Studio', '13': 'Hall', '14': 'Hall', '15': 'Sleepout' };
-var RSURE = { '03': 1, '14': 1 };
+/* rooms follow the condition report's own numbers (House Room 01 to 16). The report has no plan, so a room is placed on the model only
+   where Yilun's model names it by that number (RM03, RM14); the others are listed by number until they are placed */
+function placed(n) { return TROOMS.some(function (r) { return r.n === n; }); }
+function unplaced() { var o = {}; EL.forEach(function (e) { var r = roomOf(e); if (!placed(r)) o[r] = (o[r] || 0) + 1; }); return Object.keys(o).sort().map(function (k) { return [k, o[k]]; }); }
 function roomOf(e) { var z = e.zone, m = /room (\d+)/i.exec(z);
   if (e.building === 'studio') return 'Studio'; if (e.building === 'laundry') return /interior/i.test(z) ? 'Laundry' : 'Potting Shed'; if (e.building === 'garage') return 'Garage';
-  if (m) return RMAP[m[1]] || 'Hall'; var w = /^(North|South|East|West)/.exec(z); if (w) return w[1] + ' walls'; return 'House roofs'; }
+  if (m) return 'Room ' + m[1]; var w = /^(North|South|East|West)/.exec(z); if (w) return w[1] + ' walls'; return 'House roofs'; }
 var roomSel = null, keepRoom = false, P3 = null, p3opt = { level: 'ALL', roof: false, route: true, plan: false };
 /* the place is a view, not a tab: Parts, What matters most and Catalogue show as a List, a Plan or in 3D; a room filters the page */
 var pv = { parts: 'list', read: 'list', catalogue: 'list' };
@@ -213,18 +214,20 @@ function placePanel(o) { p3opt.route = !!o.route; p3opt.plan = !!o.plan; if (o.p
     (o.route ? '<button type="button" class="chip" data-p3="route" aria-pressed="' + p3opt.route + '">Walk round</button>' : '') + (o.plan ? '' : '<button type="button" class="chip" data-p3="roof" aria-pressed="' + p3opt.roof + '">Roofs</button>') + '</div>';
   setTimeout(mountPlace, 0);
   return pn(o.h, '<div class="p3' + (o.short ? ' short' : '') + '" id="p3" data-k="' + view + (o.plan ? '-plan' : '-3d') + '"><div class="p3-stage"></div><div class="p3-pins"></div>' + ctrl + '<p class="p3-load" role="status">Loading the model…</p>' +
-    '<p class="p3-cred">Model: Yilun Zhu, from Yilun\'s 2023 measured drawings. Room numbers to confirm.</p></div>', { dk: true, cls: 'p3pn ' + (o.cls || ''), t: o.t || 't-kb', side: o.side }); }
-function whereIs(e) { var r = TROOMS.filter(function (x) { return x.n === roomOf(e); })[0]; if (!r) return '';
+    '<p class="p3-cred">Model: Yilun Zhu, from Yilun\'s 2023 measured drawings. Rooms use the condition report\'s numbers.</p></div>' +
+    (o.route ? '' : '<div class="p3-un"><span>Not on the model yet</span>' + unplaced().map(function (u) { return '<button type="button" class="chip" data-room="' + esc(u[0]) + '" aria-pressed="' + (roomSel === u[0]) + '">' + esc(u[0]) + ' <small>' + u[1] + '</small></button>'; }).join('') + '</div>'), { dk: true, cls: 'p3pn ' + (o.cls || ''), t: o.t || 't-kb', side: o.side }); }
+function whereIs(e) { var r = TROOMS.filter(function (x) { return x.n === roomOf(e); })[0];
+  if (!r) return '<h3 class="dp-h">Where it is</h3><p style="margin-top:4px">' + esc(B[e.building] + ', ' + roomOf(e)) + '. The condition report gives no plan for this room, so it is not on the model yet.</p><button type="button" class="linkish" data-room="' + esc(roomOf(e)) + '" data-goto="parts" style="font-size:15px;min-height:0;margin-top:4px">Every part in this room</button>';
   if (!PB[r.lv]) return '<h3 class="dp-h">Where it is</h3><p style="margin-top:4px">' + esc(r.n) + ', ' + LVN[r.lv].toLowerCase() + '</p>';
   var b = PB[r.lv], x = (r.x - b[0]) / (b[2] - b[0]) * 100, y = (b[3] - r.y) / (b[3] - b[1]) * 100;
   return '<h3 class="dp-h">Where it is</h3><div class="where"><span class="wi"><img src="img/plan-' + r.lv.toLowerCase() + '.png" alt="' + LVN[r.lv] + ' plan, with ' + esc(r.n) + ' marked"/><span class="dot" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"></span></span>' +
-    '<p><b>' + esc(r.n) + '</b><br/>' + LVN[r.lv] + '<br/><button type="button" class="linkish" data-room="' + esc(r.n) + '" data-goto="parts">Every part in this room</button></p></div>'; }
+    '<p><b>' + esc(r.n) + '</b>' + (r.m ? ', ' + esc(r.m) : '') + '<br/>' + LVN[r.lv] + '<br/><button type="button" class="linkish" data-room="' + esc(r.n) + '" data-goto="parts">Every part in this room</button></p></div>'; }
 function partsIn(n) { return EL.filter(function (e) { return roomOf(e) === n; }); }
 function worst(L) { var w = null; L.forEach(function (e) { if (e.condition && (w == null || co(e.condition) < co(w))) w = e.condition; }); return w; }
 function placeData() {
-  var pins = TROOMS.map(function (r) { var L = partsIn(r.n), w = worst(L);
+  var pins = TROOMS.filter(function (r) { return partsIn(r.n).length; }).map(function (r) { var L = partsIn(r.n), w = worst(L);
     return { id: r.n, name: r.n, lv: r.lv, x: r.x, y: r.y, h: r.h, n: L.length || '', worst: w, sym: w ? SYM[w] : '', label: r.n + ', ' + L.length + ' parts' + (w ? ', worst ' + w : '') }; });
-  var route = P.map(function (p, i) { var e = byRef[p.r], r = TROOMS.filter(function (t) { return t.n === roomOf(e); })[0]; return { x: r.x + (i % 2 ? .5 : -.5), y: r.y + (i % 3) * .4, lv: r.lv, h: (r.h || 1.4) + .3 }; });
+  var route = P.map(function (p, i) { var e = byRef[p.r], r = TROOMS.filter(function (t) { return t.n === roomOf(e); })[0] || { x: 7.2, y: 4.1, lv: 'GF' }; return { x: r.x + (i % 2 ? .5 : -.5), y: r.y + (i % 3) * .4, lv: r.lv, h: (r.h || 1.4) + .3 }; });
   route.forEach(function (r, i) { var p = P[i]; pins.push({ id: 'card' + i, name: p.t.split(':')[0].split(',')[0].slice(0, 26), lv: r.lv, x: r.x, y: r.y, h: r.h + .9, route: i + 1, label: 'Walk-round card ' + (i + 1) + ': ' + p.t, card: p.r }); });
   return { model: 'model/waller-house.gltf.json', tiles: EL.slice(0, 40).map(tid).filter(function (v, i, a) { return a.indexOf(v) === i; }), pins: pins, route: route };
 }
@@ -333,17 +336,17 @@ var CAT = [
   { k: 'doc', t: 'Sunroom demolition record', d: '2024', by: 'Custodian', w: 'What was removed, and why.', p: function () { return []; } },
   { k: 'doc', t: 'Conservation management plan', d: 'On file', by: 'Heritage consultant', w: 'Policies for the place. Linking each policy to its parts is next.', p: function () { return []; } },
   { k: 'doc', t: 'Asset management plans', d: 'On file', by: 'National Trust', w: 'Budgets and cycles for maintenance.', p: function () { return []; } },
-  { k: 'draw', t: 'Lower ground floor plan (002)', d: '2023', by: 'Yilun Zhu', w: 'Measured plan: kitchen, dining room, hall, glass studio, porch, laundry.', r: ['Kitchen', 'Pantry', 'Store', 'Dining Room', 'Hall', 'Glass Studio', 'Infill Porch', 'Laundry', 'Potting Shed'], go: '#model' },
-  { k: 'draw', t: 'Ground floor plan (001)', d: '2023', by: 'Yilun Zhu', w: 'Measured plan: bedroom, sleepout, Blue Room, bathroom, verandah, gallery, garage.', r: ['Bedroom', 'Sleepout', 'Blue Room', 'Bathroom', 'Verandah', 'Gallery', 'Garage'], go: '#model' },
+  { k: 'draw', t: 'Lower ground floor plan (002)', d: '2023', by: 'Yilun Zhu', w: 'Measured plan: kitchen, dining room, hall, glass studio, porch, laundry.', r: ['Kitchen', 'Pantry', 'Store', 'Dining Room', 'Room 14', 'Glass Studio', 'Infill Porch', 'Laundry', 'Potting Shed'], go: '#model' },
+  { k: 'draw', t: 'Ground floor plan (001)', d: '2023', by: 'Yilun Zhu', w: 'Measured plan: bedroom, sleepout, Blue Room, bathroom, verandah, gallery, garage.', r: ['Bedroom', 'Sleepout', 'Room 03', 'Bathroom', 'Verandah', 'Gallery', 'Garage'], go: '#model' },
   { k: 'draw', t: 'Art studio plans (003)', d: '2023', by: 'Yilun Zhu', w: 'Upper floor studio; printing press and undercroft below.', r: ['Studio'] },
   { k: 'draw', t: 'House elevations (A201 to A204)', d: 'Dec 2023', by: 'Yilun Zhu', w: 'East, south, west and north faces of the house.', r: ['North walls', 'South walls', 'East walls', 'West walls'] },
   { k: 'draw', t: 'Studio elevations (A205 to A209)', d: 'Feb 2024', by: 'Yilun Zhu', w: 'All five faces of the art studio.', r: ['Studio'] },
   { k: 'model', t: 'Light model of the house', d: 'Dec 2026', by: 'Yilun Zhu', w: 'Walls, floors, windows and roofs, traced from the measured plans. Shown in the 3D views.', r: TROOMS.map(function (t) { return t.n; }), go: '#model' },
-  { k: 'model', t: 'Room scans: bedrooms, living room, studio', d: '2024', by: 'Yilun Zhu', w: 'Phone LiDAR scans of four rooms, placed on the plan.', r: ['Bedroom', 'Sleepout', 'Hall', 'Studio'] },
+  { k: 'model', t: 'Room scans: bedrooms, living room, studio', d: '2024', by: 'Yilun Zhu', w: 'Phone LiDAR scans of four rooms, placed on the plan.', r: ['Bedroom', 'Sleepout', 'Room 14', 'Studio'] },
   { k: 'photo', t: 'Condition report photos', d: 'Nov 2025', by: 'Yilun Zhu', w: '85 photos, one or more for each part with a defect.', p: function () { return refs(function (e) { return e.photo; }); }, go: '#parts' },
   { k: 'photo', t: 'Elevation and drone views', d: 'Nov 2025', by: 'Yilun Zhu', w: 'The house, studio and laundry from outside, and the roofs from the air.', r: ['North walls', 'East walls', 'Studio', 'Laundry', 'House roofs'] },
   { k: 'photo', t: 'Building survey photos', d: 'Jul 2024', by: 'Yilun Zhu', w: '17 photos from the measured survey.', r: [] },
-  { k: 'obj', t: 'Data loggers', d: 'In place', by: 'Custodian', w: 'Temperature and humidity, in the Blue Room and the hall. Downloaded on each walk round.', r: ['Blue Room', 'Hall'], go: '#notice' },
+  { k: 'obj', t: 'Data loggers', d: 'In place', by: 'Custodian', w: 'Temperature and humidity, in the Blue Room and the hall. Downloaded on each walk round.', r: ['Room 03', 'Room 14'], go: '#notice' },
   { k: 'obj', t: 'Built-in seat and cupboard', d: '1920s', by: 'Original fabric', w: 'Fixed joinery recorded in the report; the seat is damaged and delicate.', p: function () { return ['HFA-41', 'HFA-42']; } }
 ];
 var CK = { doc: ['Documents', 't-cs'], draw: ['Drawings', 't-ad'], model: ['Models and scans', 't-ks'], photo: ['Photo sets', 't-cq'], obj: ['Objects', 't-ps'] };
