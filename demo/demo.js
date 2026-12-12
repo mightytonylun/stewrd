@@ -87,8 +87,8 @@ var AREAS = [
   { g: 'The place' },
   { v: 'parts', nm: 'Parts register', t: 't-ad', ct: function () { return EL.length; } },
   { v: 'reports', nm: 'Reports', t: 't-cs', ct: function () { return 2; } },
-  { v: 'catalogue', nm: 'Catalogue', sm: 'Planned', t: 't-ps' },
-  { v: 'model', nm: 'Place model', sm: 'Planned', t: 't-ks' },
+  { v: 'catalogue', nm: 'Catalogue', t: 't-ps', ct: function () { return CAT.length; } },
+  { v: 'model', nm: 'Place model', t: 't-ks', ct: function () { return '3D'; } },
   { g: 'Demo' },
   { v: 'settings', nm: 'Settings', t: 't-cb' }
 ];
@@ -124,7 +124,17 @@ function ph(o) { var a = areaOf(view);
   return '<header class="ph"><nav class="crumbs" aria-label="You are here"><a href="#overview">Waller House</a>' + (GRP[view] ? '<span aria-hidden="true">/</span><span>' + GRP[view] + '</span>' : '') + (view !== 'overview' ? '<span aria-hidden="true">/</span><span aria-current="page">' + a.nm + '</span>' : '') + '</nav>' +
     '<div class="ph-row"><div class="ph-t"><span class="ph-tile" aria-hidden="true">' + tileId(a.t) + '</span><div><h1>' + (o.h || a.nm) + '</h1>' + (o.sub ? '<p class="ph-sub">' + o.sub + '</p>' : '') + '</div></div>' +
     (o.act ? '<div class="ph-act">' + o.act + '</div>' : '') + '</div>' + (o.cyc ? cycle([o.cyc]) : '') + '</header>' + strip(o.seed || 0); }
-function strip(seed) { var L = EL.slice((seed * 11) % 50).concat(EL); return '<div class="strip-d" aria-hidden="true">' + L.slice(0, 70).map(function (e) { return tile(e); }).join('') + '</div>'; }
+/* the strip under a header always carries data: one tile per part, its condition mark, and a label that says what it is */
+function strip(seed) { var R = ranked(), o = null;
+  if (view === 'overview') o = { l: 'Needs action', L: R.filter(function (e) { return e.condition === 'Poor' || e.condition === 'Critical'; }) };
+  else if (view === 'notice') o = { l: 'Today\'s cards', L: P.map(function (p) { return byRef[p.r]; }), dim: function (e, i) { return S.ans[i] == null; } };
+  else if (view === 'record') { var seen = {}, L = []; S.log.slice().reverse().forEach(function (l) { if (!seen[l.ref]) { seen[l.ref] = 1; L.push(byRef[l.ref]); } }); o = { l: 'Logged today', L: L, none: 'Nothing yet. Check a photo or log something.' }; }
+  else if (view === 'read') o = { l: 'In order', L: uniq(R).slice(0, 40) };
+  else if (view === 'tend') o = { l: 'Now', L: R.filter(function (e) { return lane(e) === 0; }) };
+  else if (view === 'parts') o = { l: 'Not rated yet', L: EL.filter(function (e) { return !e.condition; }) };
+  if (!o) return '';
+  return '<div class="strip-d"><span class="sd-l">' + o.l + ' <b>' + (o.dim ? o.L.filter(function (e, i) { return !o.dim(e, i); }).length + ' of ' : '') + o.L.length + '</b></span><div class="sd-t">' + (o.L.length ? o.L.map(function (e, i) {
+    return '<button type="button" class="t' + (o.dim && o.dim(e, i) ? ' dim' : '') + (e.changed ? ' changed' : '') + '" data-open="' + e.ref + '" aria-label="' + esc(title(e)) + ', ' + (e.condition || 'not rated yet') + '">' + tile(e) + (e.condition ? '<span class="gm ' + e.condition + '" aria-hidden="true">' + SYM[e.condition] + '</span>' : '') + '</button>'; }).join('') : '<span class="sd-none">' + o.none + '</span>') + '</div></div>'; }
 function pn(h, body, o) { o = o || {};
   return '<section class="pn' + (o.dk ? ' dk dark' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="' + o.id + '"' : '') + '><div class="pn-h"><h2>' + (o.t ? '<span class="h-tile" aria-hidden="true">' + tileId(o.t) + '</span>' : '') + h + '</h2>' + (o.side ? '<span class="pn-side">' + o.side + '</span>' : '') + '</div><div class="pn-b">' + body + '</div></section>'; }
 function kpi(lab, num, sub, href, t) { var inner = '<span class="k-l">' + (t ? tileId(t) : '') + lab + '</span><span class="k-n">' + num + '</span><span class="k-s">' + sub + '</span>';
@@ -149,6 +159,46 @@ function pane(tab) { var e = byRef[sel[tab]];
 function split(tab, tableHtml) { return '<div class="split"><div class="split-m">' + tableHtml + '</div>' + pane(tab) + '</div>'; }
 function trAttr(tab, ref) { return ' data-sel="' + tab + ':' + ref + '" tabindex="0"' + (sel[tab] === ref ? ' aria-selected="true"' : ''); }
 
+/* ---------- the place model: Yilun Zhu's light model of the house, with each part's room ---------- */
+var TROOMS = [
+  { n: 'Hall', lv: 'LG', x: 9.93, y: -1.99 }, { n: 'Glass Studio', lv: 'LG', x: 16.46, y: -1.99 }, { n: 'Dining Room', lv: 'LG', x: 4.86, y: -1.99 },
+  { n: 'Infill Porch', lv: 'LG', x: 4.86, y: -6.34 }, { n: 'Kitchen', lv: 'LG', x: 2.19, y: 1.79 }, { n: 'Pantry', lv: 'LG', x: 2.17, y: 3.48 }, { n: 'Store', lv: 'LG', x: 5.94, y: 3.48 },
+  { n: 'Laundry', lv: 'LG', x: -5.23, y: -0.51 }, { n: 'Potting Shed', lv: 'LG', x: -7.42, y: -0.51 },
+  { n: 'Bedroom', lv: 'GF', x: 2.53, y: 1.97 }, { n: 'Sleepout', lv: 'GF', x: 2.53, y: 6.85 }, { n: 'Blue Room', lv: 'GF', x: 7.09, y: 4.31 }, { n: 'Bathroom', lv: 'GF', x: 4.27, y: 4.32 },
+  { n: 'Gallery', lv: 'GF', x: 6.15, y: -3.51 }, { n: 'Verandah', lv: 'GF', x: 11.32, y: 6.87 }, { n: 'Garage', lv: 'GF', x: 2.69, y: 11.92 },
+  { n: 'Studio', lv: 'ST', x: 26, y: 0, note: 'The art studio stands apart from the house; it is not in the model yet.' },
+  { n: 'North walls', lv: 'GF', x: 6.5, y: 9.1, h: .6, wall: 1 }, { n: 'East walls', lv: 'LG', x: 21.9, y: -2, h: 1.2, wall: 1 }, { n: 'South walls', lv: 'LG', x: 9, y: -8.9, h: 1.2, wall: 1 },
+  { n: 'West walls', lv: 'LG', x: -0.7, y: 2.5, h: 1.2, wall: 1 }, { n: 'House roofs', lv: 'GF', x: 7.2, y: 4.1, h: 5.9, wall: 1 }
+];
+/* report room number to model room. 03 and 14 follow Yilun's photo labels in the model; the rest are a first guess to confirm */
+var RMAP = { '01': 'Bedroom', '02': 'Sleepout', '03': 'Blue Room', '04': 'Bathroom', '05': 'Gallery', '06': 'Verandah', '07': 'Dining Room', '08': 'Infill Porch', '09': 'Kitchen', '10': 'Pantry', '11': 'Store', '12': 'Glass Studio', '13': 'Hall', '14': 'Hall', '15': 'Sleepout' };
+var RSURE = { '03': 1, '14': 1 };
+function roomOf(e) { var z = e.zone, m = /room (\d+)/i.exec(z);
+  if (e.building === 'studio') return 'Studio'; if (e.building === 'laundry') return /interior/i.test(z) ? 'Laundry' : 'Potting Shed'; if (e.building === 'garage') return 'Garage';
+  if (m) return RMAP[m[1]] || 'Hall'; var w = /^(North|South|East|West)/.exec(z); if (w) return w[1] + ' walls'; return 'House roofs'; }
+var roomSel = null, P3 = null, p3opt = { level: 'ALL', roof: false, route: true };
+function partsIn(n) { return EL.filter(function (e) { return roomOf(e) === n; }); }
+function worst(L) { var w = null; L.forEach(function (e) { if (e.condition && (w == null || co(e.condition) < co(w))) w = e.condition; }); return w; }
+function placeData() {
+  var pins = TROOMS.map(function (r) { var L = partsIn(r.n), w = worst(L);
+    return { id: r.n, name: r.n, lv: r.lv, x: r.x, y: r.y, h: r.h, n: L.length || '', worst: w, sym: w ? SYM[w] : '', label: r.n + ', ' + L.length + ' parts' + (w ? ', worst ' + w : '') }; });
+  var route = P.map(function (p, i) { var e = byRef[p.r], r = TROOMS.filter(function (t) { return t.n === roomOf(e); })[0]; return { x: r.x + (i % 2 ? .5 : -.5), y: r.y + (i % 3) * .4, lv: r.lv, h: (r.h || 1.4) + .3 }; });
+  route.forEach(function (r, i) { var p = P[i]; pins.push({ id: 'card' + i, name: p.t.split(':')[0].split(',')[0].slice(0, 26), lv: r.lv, x: r.x, y: r.y, h: r.h + .9, route: i + 1, label: 'Walk-round card ' + (i + 1) + ': ' + p.t, card: p.r }); });
+  return { model: 'model/waller-house.gltf.json', tiles: EL.slice(0, 40).map(tid).filter(function (v, i, a) { return a.indexOf(v) === i; }), pins: pins, route: route };
+}
+function roomPane() { var r = TROOMS.filter(function (t) { return t.n === roomSel; })[0];
+  if (!r) { var L = TROOMS.filter(function (t) { return !t.wall; });
+    return '<aside class="dp" id="dp-room" aria-live="polite"><h2>Rooms and walls</h2><p class="mute" style="font-size:15px">Pick a pin or a row. Pins show the worst condition in each room.</p><ul class="mini" style="margin-top:8px">' + TROOMS.map(function (t) { var P2 = partsIn(t.n), w = worst(P2);
+      return '<li><button type="button" data-room="' + esc(t.n) + '">' + tileId(P2[0] ? tid(P2[0]) : 't-cb') + '<span>' + t.n + '<small>' + (t.lv === 'GF' ? 'Ground floor' : t.lv === 'LG' ? 'Lower ground' : 'Apart') + ', ' + P2.length + '</small></span>' + (w ? mark(w) : '') + '</button></li>'; }).join('') + '</ul></aside>'; }
+  var L2 = partsIn(r.n).sort(function (a, b) { return co(a.condition) - co(b.condition); });
+  var nums = Object.keys(RMAP).filter(function (k) { return RMAP[k] === r.n; });
+  return '<aside class="dp" id="dp-room" aria-live="polite"><button type="button" class="linkish" data-room="" style="font-size:15px;min-height:0">All rooms</button><h2 style="margin-top:6px">' + r.n + '</h2><p class="mute" style="font-size:15px">' +
+    (r.lv === 'GF' ? 'Ground floor' : r.lv === 'LG' ? 'Lower ground' : 'Separate building') + (nums.length ? '. Report Room ' + nums.join(' and ') + (nums.every(function (k) { return RSURE[k]; }) ? '' : ' (to confirm)') : '') + '</p>' + (r.note ? '<p class="mute" style="font-size:15px;margin-top:4px">' + r.note + '</p>' : '') +
+    (L2.length ? '<ul class="mini" style="margin-top:8px">' + L2.map(function (e) { return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(e.element) + ' <span class="mute" style="font-weight:400">' + esc(e.ref) + '</span><small>' + esc(e.defect) + '</small></span>' + mark(e.condition) + '</button></li>'; }).join('') + '</ul>' : '<p class="mute" style="margin-top:8px">No parts recorded here yet.</p>') + '</aside>'; }
+function mountPlace() { var host = document.getElementById('p3'); if (!host) return;
+  import('./place3d.js').then(function (m) { if (!document.body.contains(host)) return; P3 = m.mount(host, placeData()); P3.apply(p3opt); if (roomSel) { P3.select(roomSel); P3.fly(roomSel); } })
+    .catch(function () { var l = host.querySelector('.p3-load'); if (l) l.textContent = 'The model needs a newer browser.'; }); }
+
 /* ---------- areas ---------- */
 var V = {};
 V.overview = function () {
@@ -162,7 +212,7 @@ V.overview = function () {
     '<div class="grid">' +
       pn('Look after these first', '<table class="tb"><thead><tr><th><span class="vh">Tile</span></th><th>Part</th><th>Condition</th><th class="hide-m">Plan</th></tr></thead><tbody>' + uniq(R).slice(0, 6).map(function (e) {
         return '<tr data-open="' + e.ref + '" tabindex="0"><td class="t">' + tile(e) + '</td><td><span class="nm">' + esc(title(e)) + '</span><span class="sub">' + esc(place(e)) + '</span></td><td>' + mark(e.condition) + '</td><td class="hide-m">' + LANES[lane(e)][0] + '</td></tr>'; }).join('') + '</tbody></table>', { cls: 'c8', t: 't-as', side: '<a href="#read">All, with reasons</a>' }) +
-      pn('The place', '<figure class="pfig"><img src="img/house-east.jpg" alt="The Waller House from the east: a steep tiled gable with dark half-timbering and gum trees behind" width="1600" height="1200"/></figure><dl class="dl"><dt>Built</dt><dd>1922, with the studio after</dd><dt>Buildings</dt><dd>House, studio, laundry, garage</dd><dt>Record</dt><dd>Condition report, inspected 20 Nov 2025</dd></dl>', { cls: 'c4', t: 't-kb', side: '<button type="button" class="linkish" id="placeBtn2">Switch place</button>' }) +
+      pn('The place', '<figure class="pfig"><img src="img/house-east.jpg" alt="The Waller House from the east: a steep tiled gable with dark half-timbering and gum trees behind" width="1600" height="1200"/></figure><dl class="dl"><dt>Built</dt><dd>1922, with the studio after</dd><dt>Buildings</dt><dd>House, studio, laundry, garage</dd><dt>Record</dt><dd>Condition report, inspected 20 Nov 2025</dd></dl>', { cls: 'c4', t: 't-kb', side: '<a href="#model">Open in 3D</a>' }) +
       pn('Walk round', '<div class="meter" role="img" aria-label="' + n + ' of 8 checked"><span style="width:' + (n / 8 * 100) + '%"></span></div><ul class="mini">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
         return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(p.t) + '</span><em>' + (a == null ? 'To do' : ANS[a]) + '</em></button></li>'; }).join('') + '</ul>', { cls: 'c4', t: 't-kd', side: '<a href="#notice">Open</a>' }) +
       pn('Recent activity', recent.length ? '<ul class="mini">' + recent.map(function (l) { var e = byRef[l.ref]; return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(e.element + ' ' + e.ref) + '<small>' + esc(l.d) + ', ' + esc(l.src.toLowerCase()) + '</small></span>' + mark(l.c) + '</button></li>'; }).join('') + '</ul>' :
@@ -174,7 +224,7 @@ V.overview = function () {
 };
 V.notice = function () { var n = nAns();
   dock('<span class="note">' + n + ' of 8 checked</span><a class="btn solid" href="#record">' + (n === 8 ? 'Next: the logbook' : 'Go to the logbook') + '</a>');
-  return ph({ cyc: 'notice', sub: 'Eight things to look at today, from last time\'s watch list and this place\'s risks. Water comes first.', act: '<span class="ph-meter"><span class="meter"><span style="width:' + (n / 8 * 100) + '%"></span></span><b>' + n + ' of 8</b></span>', seed: 1 }) +
+  return ph({ cyc: 'notice', sub: 'Eight things to look at today, from last time\'s watch list and this place\'s risks. Water comes first.', seed: 1 }) +
     '<div class="kpis k4">' + kpi('Checked', n + ' of 8', 'cards today', '', 't-kd') + kpi('Changed', P.filter(function (p, i) { return S.ans[i] === 1; }).length, 'logged as you go', '', 't-cq') + kpi('Could not see', P.filter(function (p, i) { return S.ans[i] === 2; }).length, 'back next time', '', 't-cs') + kpi('Start', 'Outside', 'roofs, gutters, valleys', '', 't-cb') + '</div>' +
     pn("Today's cards", '<div class="cards">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
       return '<article class="wc' + (a != null ? ' done' : '') + '"><button class="ph-img" type="button" data-open="' + e.ref + '" aria-label="Open ' + esc(title(e)) + '"><img src="' + img(e.ref) + '" alt="' + esc(title(e)) + '" width="560" height="420"/><span class="no glass">' + (i + 1) + '</span></button>' +
@@ -234,14 +284,55 @@ V.reports = function () {
       pn('Make a report', '<ul class="mini">' + '<li><a href="../agent-2/">' + tileId('t-cd') + '<span>Fill in a condition report<small>Ten parts, one screen each. Opens the live tool.</small></span><em aria-hidden="true">→</em></a></li>' +
         '<li><a href="../agent-1/">' + tileId('t-kq') + '<span>Check a photo<small>Rate one part from a photo. Opens the live tool.</small></span><em aria-hidden="true">→</em></a></li></ul>', { cls: 'c4', t: 't-cd' }) + '</div>';
 };
+/* the catalogue: what the place holds, each linked to the rooms and parts it is about */
+function refs(f) { return EL.filter(f).map(function (e) { return e.ref; }); }
+var CAT = [
+  { k: 'doc', t: 'Property Condition Report 2026', d: '2026', by: 'National Trust of Australia (Victoria)', w: 'Inspected 20 Nov 2025. The source of the 92 parts, their defects and works.', p: function () { return refs(function () { return true; }); }, go: '#parts' },
+  { k: 'doc', t: 'Condition Survey', d: 'Feb 2011', by: 'Earlier survey', w: 'The first survey on file. A baseline for how the house has changed.', p: function () { return refs(function (e) { return e.building === 'house'; }); } },
+  { k: 'doc', t: 'Condition Report on Interiors', d: 'Dec 2012', by: 'Earlier report', w: 'Rooms, finishes and wallpapers inside the house.', p: function () { return refs(function (e) { return /room/i.test(e.zone); }); } },
+  { k: 'doc', t: 'Repairs and Maintenance Scope', d: 'Jun 2014', by: 'Earlier scope', w: 'What was planned for repair at the time.', p: function () { return []; } },
+  { k: 'doc', t: 'Schedule of Works', d: 'Feb 2015', by: 'Earlier schedule', w: 'Works carried out, room by room.', p: function () { return []; } },
+  { k: 'doc', t: 'Ceiling leak record', d: 'Dec 2025', by: 'Custodian', w: 'Notes and photos of the leak after heavy rain.', p: function () { return ['HRF-01', 'HFA-54', 'HFA-56']; } },
+  { k: 'doc', t: 'Sunroom demolition record', d: '2024', by: 'Custodian', w: 'What was removed, and why.', p: function () { return []; } },
+  { k: 'doc', t: 'Conservation management plan', d: 'On file', by: 'Heritage consultant', w: 'Policies for the place. Linking each policy to its parts is next.', p: function () { return []; } },
+  { k: 'doc', t: 'Asset management plans', d: 'On file', by: 'National Trust', w: 'Budgets and cycles for maintenance.', p: function () { return []; } },
+  { k: 'draw', t: 'Lower ground floor plan (002)', d: '2023', by: 'Yilun Zhu', w: 'Measured plan: kitchen, dining room, hall, glass studio, porch, laundry.', r: ['Kitchen', 'Pantry', 'Store', 'Dining Room', 'Hall', 'Glass Studio', 'Infill Porch', 'Laundry', 'Potting Shed'], go: '#model' },
+  { k: 'draw', t: 'Ground floor plan (001)', d: '2023', by: 'Yilun Zhu', w: 'Measured plan: bedroom, sleepout, Blue Room, bathroom, verandah, gallery, garage.', r: ['Bedroom', 'Sleepout', 'Blue Room', 'Bathroom', 'Verandah', 'Gallery', 'Garage'], go: '#model' },
+  { k: 'draw', t: 'Art studio plans (003)', d: '2023', by: 'Yilun Zhu', w: 'Upper floor studio; printing press and undercroft below.', r: ['Studio'] },
+  { k: 'draw', t: 'House elevations (A201 to A204)', d: 'Dec 2023', by: 'Yilun Zhu', w: 'East, south, west and north faces of the house.', r: ['North walls', 'South walls', 'East walls', 'West walls'] },
+  { k: 'draw', t: 'Studio elevations (A205 to A209)', d: 'Feb 2024', by: 'Yilun Zhu', w: 'All five faces of the art studio.', r: ['Studio'] },
+  { k: 'model', t: 'Light model of the house', d: 'Dec 2026', by: 'Yilun Zhu', w: 'Walls, floors, windows and roofs, traced from the measured plans. Shown in the place model.', r: TROOMS.map(function (t) { return t.n; }), go: '#model' },
+  { k: 'model', t: 'Room scans: bedrooms, living room, studio', d: '2024', by: 'Yilun Zhu', w: 'Phone LiDAR scans of four rooms, placed on the plan.', r: ['Bedroom', 'Sleepout', 'Hall', 'Studio'] },
+  { k: 'photo', t: 'Condition report photos', d: 'Nov 2025', by: 'Yilun Zhu', w: '85 photos, one or more for each part with a defect.', p: function () { return refs(function (e) { return e.photo; }); }, go: '#parts' },
+  { k: 'photo', t: 'Elevation and drone views', d: 'Nov 2025', by: 'Yilun Zhu', w: 'The house, studio and laundry from outside, and the roofs from the air.', r: ['North walls', 'East walls', 'Studio', 'Laundry', 'House roofs'] },
+  { k: 'photo', t: 'Building survey photos', d: 'Jul 2024', by: 'Yilun Zhu', w: '17 photos from the measured survey.', r: [] },
+  { k: 'obj', t: 'Data loggers', d: 'In place', by: 'Custodian', w: 'Temperature and humidity, in the Blue Room and the hall. Downloaded on each walk round.', r: ['Blue Room', 'Hall'], go: '#notice' },
+  { k: 'obj', t: 'Built-in seat and cupboard', d: '1920s', by: 'Original fabric', w: 'Fixed joinery recorded in the report; the seat is damaged and delicate.', p: function () { return ['HFA-41', 'HFA-42']; } }
+];
+var CK = { doc: ['Documents', 't-cs'], draw: ['Drawings', 't-ad'], model: ['Models and scans', 't-ks'], photo: ['Photo sets', 't-cq'], obj: ['Objects', 't-ps'] };
+var cq = '', ck = '', csel = 0;
+function catParts(c) { var L = c.p ? c.p() : []; if (c.r) EL.forEach(function (e) { if (c.r.indexOf(roomOf(e)) > -1 && L.indexOf(e.ref) < 0) L.push(e.ref); }); return L; }
+function catPane() { var c = CAT[csel]; if (!c) return '<aside class="dp" id="dp-cat"></aside>'; var L = catParts(c).map(function (r) { return byRef[r]; }).filter(Boolean).sort(function (a, b) { return co(a.condition) - co(b.condition); });
+  return '<aside class="dp" id="dp-cat" aria-live="polite"><div class="hist-top">' + tileId(CK[c.k][1], 'width:48px;height:48px;border-radius:6px;flex:none') + '<div><h2>' + esc(c.t) + '</h2><p class="mute" style="font-size:15px">' + CK[c.k][0] + ', ' + esc(c.d) + '. ' + esc(c.by) + '</p></div></div>' +
+    '<p style="margin-top:10px">' + esc(c.w) + '</p>' + (c.r && c.r.length ? '<p class="mute" style="font-size:15px;margin-top:8px">Rooms: ' + c.r.slice(0, 8).join(', ') + (c.r.length > 8 ? ' and more' : '') + '</p>' : '') +
+    '<h3 class="dp-h">Linked parts <span class="mute" style="font-weight:400">' + L.length + '</span></h3>' + (L.length ? '<ul class="mini">' + L.slice(0, 12).map(function (e) { return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(e.element) + ' <span class="mute" style="font-weight:400">' + esc(e.ref) + '</span><small>' + esc(place(e)) + '</small></span>' + mark(e.condition) + '</button></li>'; }).join('') + '</ul>' + (L.length > 12 ? '<p class="more">and ' + (L.length - 12) + ' more</p>' : '') : '<p class="mute" style="margin-top:6px">Not linked to parts yet.</p>') +
+    (c.go ? '<div class="actions"><a class="btn line" href="' + c.go + '">' + (c.go === '#model' ? 'Open the place model' : c.go === '#parts' ? 'Open the parts register' : 'Open the walk round') + '</a></div>' : '') + '</aside>'; }
 V.catalogue = function () {
-  return ph({ sub: 'Planned. The place\'s files, drawings, objects and photos, each linked to the part it is about.', seed: 7 }) +
-    pn('What it will hold', '<table class="tb"><tbody>' + [['t-cd', 'Conservation management plan', 'Linked to the parts its policies cover'], ['t-cs', 'Earlier condition surveys and reports', 'Each finding linked to its part'], ['t-kd', 'Schedules of works and invoices', 'What was done, when and by whom'], ['t-ad', 'Measured drawings and the plan', 'Every part placed on the plan'], ['t-pd', 'Collection objects', 'Where each one sits, and its room\'s conditions']].map(function (x) {
-      return '<tr><td class="t">' + tileId(x[0]) + '</td><td><span class="nm">' + x[1] + '</span><span class="sub">' + x[2] + '</span></td><td><span class="tag">Planned</span></td></tr>'; }).join('') + '</tbody></table>', { t: 't-ps' });
+  var L = CAT.map(function (c, i) { return i; }).filter(function (i) { var c = CAT[i], s = (c.t + ' ' + c.w + ' ' + c.by + ' ' + (c.r || []).join(' ')).toLowerCase(); return (!ck || c.k === ck) && (!cq || s.indexOf(cq.toLowerCase()) > -1); });
+  if (L.indexOf(csel) < 0 && L.length) csel = L[0];
+  return ph({ sub: 'What the place holds: reports, drawings, models, photos and objects, each linked to the rooms and parts it is about.', act: '<a class="btn solid" href="#model">Open the place model</a>' }) +
+    '<div class="kpis k4">' + ['doc', 'draw', 'photo', 'model'].map(function (k) { return kpi(CK[k][0], CAT.filter(function (c) { return c.k === k; }).length, k === 'photo' ? '103 photos' : k === 'draw' ? 'measured, 2023 to 2024' : k === 'model' ? 'model and four scans' : 'from 2011 to 2026', '', CK[k][1]); }).join('') + '</div>' +
+    pn('Holdings', '<div class="filters"><label class="vh" for="cq">Find in the catalogue</label><input id="cq" type="search" placeholder="Find a report, drawing, room or object" value="' + esc(cq) + '"/><span class="chips" role="group" aria-label="Kind">' + [['', 'Everything']].concat(Object.keys(CK).map(function (k) { return [k, CK[k][0]]; })).map(function (x) { return '<button type="button" class="chip" data-ck="' + x[0] + '" aria-pressed="' + (ck === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</span></div>' +
+      '<p class="count">' + L.length + ' of ' + CAT.length + ' holdings</p><div class="split"><div class="split-m"><table class="tb sel"><thead><tr><th><span class="vh">Kind</span></th><th>Holding</th><th class="hide-m">Date</th><th>Linked</th></tr></thead><tbody>' + L.map(function (i) { var c = CAT[i];
+        return '<tr data-cat="' + i + '" tabindex="0"' + (i === csel ? ' aria-selected="true"' : '') + '><td class="t">' + tileId(CK[c.k][1]) + '</td><td><span class="nm">' + esc(c.t) + '</span><span class="sub">' + CK[c.k][0] + ', ' + esc(c.by) + '</span></td><td class="hide-m nw">' + esc(c.d) + '</td><td class="nw">' + catParts(c).length + ' parts</td></tr>'; }).join('') + '</tbody></table></div>' + catPane() + '</div>', { t: 't-ps' });
 };
 V.model = function () {
-  return ph({ sub: 'Planned. The same tiles laid on the plan of the house and studio, and a light 3D model of the rooms.', seed: 8 }) +
-    pn('Waiting on the plan', '<div class="soon"><b>The plan and the room models</b> will appear here once they are cleared for the public site. Until then, every part sits on the floor in the <a href="#record">logbook</a>.</div>', { t: 't-ks' });
+  var ctrl = '<div class="p3-tools glass"><span class="chips" role="group" aria-label="Floors">' + [['ALL', 'Whole house'], ['GF', 'Ground floor'], ['LG', 'Lower ground']].map(function (l) { return '<button type="button" class="chip" data-p3lv="' + l[0] + '" aria-pressed="' + (p3opt.level === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</span>' +
+    '<button type="button" class="chip" data-p3="route" aria-pressed="' + p3opt.route + '">Walk round</button><button type="button" class="chip" data-p3="roof" aria-pressed="' + p3opt.roof + '">Roofs</button></div>';
+  setTimeout(mountPlace, 0);
+  return ph({ sub: 'The house in 3D, with every part in its room. Drag to turn it, scroll to zoom, pick a pin to see what is there.', act: '<button class="btn line" type="button" data-room="">All rooms</button><a class="btn solid" href="#notice">Start the walk round</a>' }) +
+    '<div class="split p3wrap"><section class="pn dk dark p3pn"><div class="p3" id="p3"><div class="p3-stage"></div><div class="p3-pins"></div>' + ctrl + '<p class="p3-load">Loading the model…</p>' +
+    '<p class="p3-cred">Model: Yilun Zhu, from Yilun\'s 2023 measured drawings. Rooms 01 to 15 placed by a first guess, to confirm.</p></div></section>' + roomPane() + '</div>';
 };
 V.settings = function () {
   return ph({ sub: 'For this demo, and for the live tools.', seed: 9 }) +
@@ -291,10 +382,17 @@ function csv() { var rows = [['Part', 'Building', 'Where', 'Element', 'Defect', 
 
 /* ---------- events ---------- */
 document.addEventListener('click', function (ev) {
-  var t = ev.target.closest('[data-sel],[data-sort],[data-go],#placeBtn2,[data-open],[data-close],[data-log],[data-check],[data-accept],[data-pick],[data-mf],.ans button,#closeBtn,#resetBtn,#csvBtn,#scrim,#placeBtn,#moreBtn,#menu a');
+  var t = ev.target.closest('[data-cat],[data-ck],[data-room],[data-p3],[data-p3lv],[data-sel],[data-sort],[data-go],#placeBtn2,[data-open],[data-close],[data-log],[data-check],[data-accept],[data-pick],[data-mf],.ans button,#closeBtn,#resetBtn,#csvBtn,#scrim,#placeBtn,#moreBtn,#menu a');
   if (!t) return;
   if (t.closest('#menu') && t.tagName === 'A') return closeSheet();
   if (t.id === 'placeBtn2') return placeMenu();
+  if (t.dataset.cat) { csel = +t.dataset.cat; lastFocus = t; if (!WIDE.matches) { return sheet(catPane().replace('class="dp"', 'class="dp-s"')); }
+    $('#dp-cat').outerHTML = catPane(); document.querySelectorAll('tr[data-cat]').forEach(function (r) { if (r === t) r.setAttribute('aria-selected', 'true'); else r.removeAttribute('aria-selected'); }); return; }
+  if (t.dataset.ck != null) { ck = t.dataset.ck; return render(); }
+  if (t.dataset.room != null) { var rm = t.dataset.room; if (/^card\d/.test(rm)) { lastFocus = t; return openPart(P[+rm.slice(4)].r); }
+    roomSel = rm || null; var dpr = $('#dp-room'); if (dpr) dpr.outerHTML = roomPane(); if (P3) { P3.select(roomSel); if (roomSel) P3.fly(roomSel); else P3.home(); } if (!roomSel || view === 'model') return; location.hash = '#model'; return; }
+  if (t.dataset.p3lv) { p3opt.level = t.dataset.p3lv; document.querySelectorAll('[data-p3lv]').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); if (P3) P3.apply(p3opt); return; }
+  if (t.dataset.p3) { var k3 = t.dataset.p3; p3opt[k3] = !p3opt[k3]; t.setAttribute('aria-pressed', p3opt[k3]); if (P3) P3.apply(p3opt); return; }
   if (t.dataset.go) { location.hash = t.dataset.go; return; }
   if (t.dataset.sort) { var ps = t.dataset.sort.split(':'), so = srt[ps[0]]; if (so.k === ps[1]) so.d = -so.d; else { so.k = ps[1]; so.d = 1; } return render(); }
   if (t.dataset.sel) { var pr = t.dataset.sel.split(':'); sel[pr[0]] = pr[1]; lastFocus = t;
@@ -317,9 +415,10 @@ document.addEventListener('click', function (ev) {
     if (j === 1) { render(); return openLog(p.r); }
     var y = scrollY; render(); scrollTo(0, y); toast(j === 0 ? 'Checked. No change.' : 'Noted. It comes back on the next walk round.'); }
 });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheet(); if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('tr[data-open],tr[data-sel],tr[data-go]')) { ev.target.click(); } });
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheet(); if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('tr[data-open],tr[data-sel],tr[data-go],tr[data-cat]')) { ev.target.click(); } });
 document.addEventListener('change', function (ev) { var m = { fb: 'b', fk: 'k', fc: 'c', fs: 'sort' }; if (m[ev.target.id]) { filt[m[ev.target.id]] = ev.target.value; render(); } });
-document.addEventListener('input', function (ev) { if (ev.target.id === 'pq') { q = ev.target.value; var pos = ev.target.selectionStart; render(); var n = $('#pq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
+document.addEventListener('input', function (ev) { if (ev.target.id === 'cq') { cq = ev.target.value; var cp = ev.target.selectionStart; render(); var cn = $('#cq'); cn.focus(); try { cn.setSelectionRange(cp, cp); } catch (x) {} return; }
+  if (ev.target.id === 'pq') { q = ev.target.value; var pos = ev.target.selectionStart; render(); var n = $('#pq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
 $('#searchForm').addEventListener('submit', function (ev) { ev.preventDefault(); q = $('#q').value.trim(); if (location.hash !== '#parts') location.hash = '#parts'; else render(); });
 
 function render() { renderNav(); dock(''); $('#main').innerHTML = V[view](); }
