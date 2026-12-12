@@ -165,13 +165,14 @@ section { padding: clamp(96px, 12vw, 168px) 0; }
 
 /* ---------- what's next: the gap between records and use ---------- */
 .next-q { background: var(--paper); }
-.next-h { font-size: var(--t-lede); font-weight: 700; letter-spacing: 0; color: var(--mute); max-width: none; }
+.next-k { font-size: var(--t-lede); font-weight: 700; color: var(--mute); }
 .made { margin-top: 28px; border-top: 2px solid var(--ink); }
 .made li { font-size: var(--t-h2); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
-.next-big { font-size: var(--t-hero); font-weight: 700; letter-spacing: -.045em; line-height: .95; margin-top: clamp(56px, 8vw, 112px); }
-.next-body { margin-top: 32px; margin-left: auto; max-width: 30em; }
+.next-big { font-size: var(--t-display); max-width: 14ch; letter-spacing: -.04em; line-height: .98; margin-top: clamp(56px, 8vw, 112px); }
+.next-body { margin-top: 32px; margin-left: auto; max-width: 32em; display: grid; gap: 16px; }
+.next-body .next-line { color: var(--ink); font-weight: 700; font-size: var(--t-h3); }
 .next-body p { font-size: var(--t-lede); color: var(--mute); }
-.next-body a { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--ink); }
+.next-body a { display: inline-block; font-weight: 700; color: var(--ink); }
 .statement { border-top: 1px solid var(--line); }
 
 /* ---------- statement ---------- */
