@@ -347,3 +347,18 @@ ol.card-list { list-style: decimal; padding-left: 1.3em; }
 .foot-links { display: grid; gap: 0; align-content: start; font-weight: 700; }
 .foot-links a { display: inline-block; padding: 10px 0; }
 @media (max-width: 860px) { .foot-grid { grid-template-columns: minmax(0, 1fr); } .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } .strip .cell:nth-child(n+7) { display: none; } }
+
+/* clear glass over light ground: assets/glass.js adds .lite when what is behind a floating pane is light.
+   Over dark bands the pane keeps its smoky tint, so text on it always has contrast. */
+.glass.lite { background: rgba(251, 248, 242, .42); border-color: rgba(35, 32, 28, .14); color: #23201C;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.5), inset 0 0 22px rgba(255,255,255,.35), 0 18px 40px rgba(35,32,28,.16), 0 2px 6px rgba(35,32,28,.10);
+  --dash: rgba(35, 32, 28, .4); --cream-mute: #5A534A; --hover-dark: rgba(35, 32, 28, .07); --focus-dark: #4F6F90; }
+.glass.lite .top-in, .glass.lite :focus-visible { outline-color: #4F6F90; }
+.glass { transition: background-color .35s, color .35s, border-color .35s; }
+.glass.lite a[aria-current], .glass.lite a[aria-current="step"] { background: #23201C; color: #F5F0E6; }
+.glass.lite .btn.line { border-color: rgba(35,32,28,.45); color: #23201C; }
+.glass.lite .btn.solid { background: #23201C; color: #F5F0E6; }
+.glass.lite .note, .glass.lite .ok { color: #5A534A; }
+.glass.lite .brand { color: #23201C; }
+.glass.lite .here { border-left-color: rgba(35,32,28,.18); }
+@media (prefers-reduced-transparency: reduce) { .glass.lite { background: rgba(251, 248, 242, .94); } }

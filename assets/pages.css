@@ -250,3 +250,7 @@
 .edge { display: flex; gap: 4px; padding: 4px; background: var(--grout); overflow: hidden; }
 .edge svg.tile { flex: none; width: 34px; height: 34px; border-radius: 2px; }
 @media (max-width: 700px) { .edge svg.tile { width: 26px; height: 26px; } }
+/* NRRT steps as tiles, the letter on a small plate */
+.nrrt-l { position: relative; background: none; border-radius: 6px; width: 72px; height: 72px; }
+.nrrt-l svg.tile { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 3px 0 rgba(0,0,0,.28); display: block; }
+.nrrt-l b { position: absolute; right: -10px; bottom: -10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: 18px; box-shadow: 0 0 0 3px var(--paper); }
