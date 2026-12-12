@@ -980,19 +980,22 @@
 }
 .sidebar-brand img, .topbar-left img.mark { flex:none; }
 .pipeline-step .st { margin-left:auto; font-size: 15px; opacity:.8; }
-#stw-notice { background:#1E1B18 !important; color:#F5F0E6 !important; font:400 15px/1.5 "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif !important; border-radius:18px !important; }
+#stw-notice { background:rgba(30,27,24,.8) !important; -webkit-backdrop-filter:blur(6px) saturate(1.6); backdrop-filter:blur(6px) saturate(1.6); border:1px solid rgba(255,255,255,.25) !important; color:#F5F0E6 !important; font:400 15px/1.5 "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif !important; border-radius:18px !important; }
 #stw-notice .stw-n-ok { font:700 15px "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif !important; background:#F5F0E6 !important; color:#23201C !important; border-radius:12px !important; min-height:44px; }
 /* December 2026 layout pass: larger type, plain sentence-case labels, a calmer single reading column,
-   encaustic black sidebar, one solid dark button per screen (Next). */
+   floating glass side panel (no black sidebar), one solid dark button per screen (Next). */
 body{font-size:16px;line-height:1.55}
 :focus-visible{outline:3px solid #6F8FB0!important;outline-offset:2px}
 .sidebar{
-  --bg:#1E1B18; --bg-sunk:#1E1B18; --surface:#2E2925; --surface-2:#28231F; --surface-3:#2E2925;
-  --ink:#F5F0E6; --ink-2:#DDD5C7; --ink-3:#B5AC9E; --ink-4:#B5AC9E;
-  --accent:#F5F0E6; --accent-hi:#fff; --accent-lo:rgba(245,240,230,.5); --on-accent:#1E1B18; --accent-wash:rgba(245,240,230,.08);
-  --line:rgba(245,240,230,.14); --line-strong:rgba(245,240,230,.3); --line-soft:rgba(245,240,230,.06);
-  background:#1E1B18!important; color:#F5F0E6; border-right:0!important;
+  top:16px!important; left:16px!important; bottom:16px!important; border-radius:20px;
+  background:rgba(251,248,242,.62)!important; color:var(--ink);
+  -webkit-backdrop-filter:blur(8px) saturate(1.8); backdrop-filter:blur(8px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px rgba(35,32,28,.16);
 }
+@media (prefers-color-scheme:dark){.sidebar{background:rgba(42,38,34,.6)!important;border-color:rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.45)}}
+@media (prefers-reduced-transparency:reduce){.sidebar{background:var(--surface)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (min-width:901px){.main{margin-left:calc(var(--sidebar-w) + 32px)!important}}
 .sidebar-brand-name{font-weight:700;font-size:20px;letter-spacing:.02em}
 .sidebar-brand-sub a{text-decoration:underline;text-underline-offset:3px}
 .sidebar-logo h1{font-size:22px!important;font-weight:700!important;letter-spacing:-.02em;line-height:1.15}
