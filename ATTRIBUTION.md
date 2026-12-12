@@ -32,6 +32,12 @@ in this repository.
 | Atkinson Hyperlegible | All current pages and tools (from December 2026) | © Braille Institute of America | SIL Open Font License 1.1 |
 | JetBrains Mono | Codes in the demo and the earlier builds | © The JetBrains Mono Project Authors | SIL Open Font License 1.1 |
 
+## Libraries in the current site
+
+| Library | Where | Used for | Copyright | Licence |
+|---|---|---|---|---|
+| three.js 0.160.0 | `assets/vendor/three/` (the core build, OrbitControls, GLTFLoader, BufferGeometryUtils) | The plan and 3D views in the demo | © 2010-2023 three.js authors | MIT, see [`assets/vendor/three/LICENSE`](assets/vendor/three/LICENSE) |
+
 ## Libraries in the archive
 
 Loaded from public CDNs by the earlier builds of the report form (once Agent 2) in [`archive/`](archive/). Not included in
