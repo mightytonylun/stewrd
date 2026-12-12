@@ -26,21 +26,21 @@ references:
         given-names: Yilun
         orcid: "https://orcid.org/0009-0000-1735-9202"
     conference:
-      name: "SAHANZ and AUHPH 2026"
+      name: "2026 AUHPH SAHANZ Conference: Absence"
       city: Melbourne
       country: AU
-      date-start: 2026-12-07
+      date-start: 2026-12-09
       date-end: 2026-12-09
     year: 2026
   - type: speech
-    title: "Everyday Care at the Waller House"
-    abstract: "Presentation of the abstract 'Everyday Care, Living Heritage: A Preventive Conservation Cycle for the Waller House', sub-theme Respect."
+    title: "Everyday Care, Living Heritage: A Preventive Conservation Cycle for the Waller House"
+    abstract: "Oral presentation, Scientific Symposium session Respect."
     authors:
       - family-names: Zhu
         given-names: Yilun
         orcid: "https://orcid.org/0009-0000-1735-9202"
     conference:
-      name: "22nd ICOMOS General Assembly and Scientific Symposium"
+      name: "ICOMOS General Assembly 2026 Scientific Symposium"
       city: Kuching
       country: MY
       date-start: 2026-10-21
