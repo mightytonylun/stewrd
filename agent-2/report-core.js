@@ -169,7 +169,10 @@ function saveAll() {
     localStorage.setItem(LS_CURSESS, currentSessionName);
     showSaveIndicator();
     debouncedAutoSave();
-  } catch(e) { console.warn('Storage write failed', e); }
+  } catch(e) {
+    const si = document.getElementById('saveIndicator'); if (si) { si.hidden = false; si.textContent = 'Not saved: this device is full'; si.classList.remove('ok'); }
+    if (typeof showToast === 'function' && !saveAll.warned) { saveAll.warned = true; showToast('This device has run out of room, so changes aren’t being saved. Download a Full copy (JSON) now, then delete a few photos or old reports.'); }
+  }
 }
 
 function loadAll() {
@@ -199,7 +202,7 @@ function persistCurrentSession() {
     photoData: JSON.parse(JSON.stringify(photoData)),
     savedAt: new Date().toISOString(),
   };
-  try { localStorage.setItem(LS_SESS, JSON.stringify(sessions)); } catch(e) {}
+  try { localStorage.setItem(LS_SESS, JSON.stringify(sessions)); } catch(e) { if (typeof showToast === 'function') showToast('This device has run out of room, so the report list isn’t being saved. Download a Full copy (JSON) now.'); }
 }
 
 /* ── Field access helpers ─────────────────────── */
@@ -309,7 +312,7 @@ function saveSessionAs() {
 function deleteSessionConfirm(name) {
   showConfirm('Delete Assessment', `Delete "${name}"? This cannot be undone.`, () => {
     delete sessions[name];
-    try { localStorage.setItem(LS_SESS, JSON.stringify(sessions)); } catch(e) {}
+    try { localStorage.setItem(LS_SESS, JSON.stringify(sessions)); } catch(e) { if (typeof showToast === 'function') showToast('This device has run out of room, so the report list isn’t being saved. Download a Full copy (JSON) now.'); }
     renderSessionList();
   });
 }

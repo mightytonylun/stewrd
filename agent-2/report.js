@@ -109,6 +109,7 @@ function updateSessionLabels() { const el = $('topName'); if (el) el.textContent
 
 /* ---------- routing: #part-N opens a part, anything else the list ---------- */
 function route() {
+  if (Date.now() - (showToast.at || 0) > 1200) $('toast').hidden = true;
   const m = /^#part-(\d+)$/.exec(location.hash);
   const id = m ? Math.min(10, Math.max(1, parseInt(m[1], 10))) : 0;
   if (id) { currentSection = id; showReport(); } else showStart();
@@ -158,7 +159,7 @@ function showStart() {
   const count = names.length + (workingHasData() ? 1 : 0);
   if (workingHasData()) rows += reportRow(currentSessionName, { formData, complexData }, true);
   rows += names.map(n => reportRow(n, sessions[n], false)).join('');
-  if (!rows) rows = '<li class="empty-li"><p class="mute" style="padding:8px 0">No reports yet. Start one, or open the sample to see how a finished report looks.</p></li>';
+  if (!rows) rows = '<li class="empty-li" style="padding:8px 0"><p><b>No reports yet.</b> Start one on your next walk round. You can stop and pick it up again any time.</p><div class="actions" style="margin-top:14px"><button class="btn solid" type="button" data-act="new">Start a new report</button><button class="btn line" type="button" data-act="sample">Open the sample</button></div></li>';
   $('rail').innerHTML = railStart(count);
   $('tabs').innerHTML = `<a href="#reports" aria-current="page">${tileSvg('kd')}Reports</a><button type="button" data-act="new">${tileSvg('cq')}New</button><button type="button" data-act="sample">${tileSvg('as')}Sample</button><button type="button" data-act="import">${tileSvg('pr')}Bring in</button>`;
   $('view-start').innerHTML = `<header class="ph"><div class="ph-row"><div class="ph-t"><span class="ph-tile">${tileSvg('kd')}</span><div><h1 tabindex="-1">Condition reports</h1>
@@ -166,9 +167,9 @@ function showStart() {
     <div class="ph-act tabbed"><button class="btn solid" type="button" data-act="new">Start a new report</button><button class="btn line" type="button" data-act="sample">Open the sample</button></div></div>
     ${cycleHtml([0, 1])}</header>
   <div class="grid">
-  <section class="pn c8" aria-labelledby="yr-h"><div class="pn-h"><h2 id="yr-h">Your reports</h2><span class="pn-side"><span class="ok">Saved on this device</span></span></div>
+  <section class="pn c8" aria-labelledby="yr-h" style="align-self:start"><div class="pn-h"><h2 id="yr-h">Your reports</h2><span class="pn-side"><span class="ok">Saved on this device</span></span></div>
   <div class="pn-b"><ul class="list">${rows}</ul></div></section>
-  <section class="pn c4" aria-labelledby="tp-h"><div class="pn-h"><h2 id="tp-h">The ten parts</h2></div><div class="pn-b">
+  <section class="pn c4" aria-labelledby="tp-h" style="align-self:start"><div class="pn-h"><h2 id="tp-h">The ten parts</h2></div><div class="pn-b">
   <ol class="mini">${SECTION_TILES.map((t, i) => `<li class="ro">${tileSvg(t)}<span>${i + 1}. ${COPY[i + 1].title}</span></li>`).join('')}</ol>
   <p class="mute" style="margin-top:10px;font-size:15px">Every report walks through these ten parts in order.</p>
   <div class="actions" style="margin-top:14px"><button class="btn line" type="button" data-act="import">Bring in a saved file</button></div>
@@ -245,6 +246,7 @@ function importFile(file) {
     setWorking(name, d.formData, d.complexData, pd);
     showStart(); showToast(`Brought in ${name}.`);
   };
+  r.onerror = () => showToast('That file could not be read. Try downloading it again.');
   r.readAsText(file);
 }
 
@@ -520,7 +522,7 @@ function showConfirm(title, msg, onOk, okLabel = 'Delete') {
 let toastT = null;
 function showToast(msg) {
   const el = $('toast'); el.textContent = msg; el.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3600);
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3600); showToast.at = Date.now();
 }
 
 /* ---------- the printable report (Print, and the Word document) ---------- */
@@ -605,6 +607,15 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (!$('nameSheet').hidden) closeNameSheet();
     else if (!$('exportModal').hidden) closeExportModal();
     else if ($('lightboxModal').classList.contains('open')) closeLightbox();
+  });
+  /* keep Tab inside whichever dialog is open */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const box = $('confirmModal').classList.contains('open') ? $('confirmModal') : ['entryDrawer', 'nameSheet', 'exportModal'].map($).find(el => !el.hidden);
+    if (!box) return;
+    const f = [...box.querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+    if (!f.length) return; const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   });
   window.addEventListener('hashchange', route);
   route();
