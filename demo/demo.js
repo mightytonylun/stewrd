@@ -80,10 +80,10 @@ var STEP = { notice: { l: 'N', nm: 'Notice', vb: 'Walk round', t: 't-kd' }, reco
 var AREAS = [
   { v: 'overview', nm: 'Overview', t: 't-kb' },
   { g: 'Care cycle' },
-  { v: 'notice', nm: 'Walk round', sm: 'Notice', t: 't-kd', ct: function () { return nAns() + ' of 8'; } },
-  { v: 'record', nm: 'Logbook', sm: 'Record', t: 't-cq', ct: function () { return S.log.length ? S.log.length + ' new' : ''; } },
+  { v: 'notice', nm: 'Walk round', sm: 'Notice', t: 't-kd', ct: function () { return nAns() + '/8'; } },
+  { v: 'record', nm: 'Logbook', sm: 'Record', t: 't-cq', ct: function () { return S.log.length ? '+' + S.log.length : ''; } },
   { v: 'read', nm: 'What matters most', sm: 'Read', t: 't-as' },
-  { v: 'tend', nm: 'Plan of works', sm: 'Tend', t: 't-pr', ct: function () { return ranked().filter(function (e) { return lane(e) === 0; }).length + ' now'; } },
+  { v: 'tend', nm: 'Plan of works', sm: 'Tend', t: 't-pr', ct: function () { return ranked().filter(function (e) { return lane(e) === 0; }).length; } },
   { g: 'The place' },
   { v: 'parts', nm: 'Parts register', t: 't-ad', ct: function () { return EL.length; } },
   { v: 'reports', nm: 'Reports', t: 't-cs', ct: function () { return 2; } },
@@ -95,8 +95,8 @@ var AREAS = [
 var view = 'overview', q = '', filt = { b: '', c: '', k: '', sort: 'ref' }, mfilt = 'all';
 function renderNav() {
   $('#rail').innerHTML = AREAS.map(function (a) { if (a.g) return '<p class="grp">' + a.g + '</p>';
-    var c = a.ct ? a.ct() : '';
-    return '<a href="#' + a.v + '"' + (a.v === view ? ' aria-current="page"' : '') + '>' + tileId(a.t) + '<span>' + a.nm + (a.sm ? '<small>' + a.sm + '</small>' : '') + '</span>' + (c !== '' ? '<span class="ct">' + c + '</span>' : '') + '</a>'; }).join('');
+    var c = a.ct ? a.ct() : '', pl = a.sm === 'Planned';
+    return '<a href="#' + a.v + '"' + (a.v === view ? ' aria-current="page"' : '') + (a.sm && !pl ? ' title="' + a.sm + ': ' + a.nm + '"' : '') + '>' + tileId(a.t) + '<span class="nm">' + a.nm + '</span>' + (pl ? '<span class="ct pl">Planned</span>' : c !== '' ? '<span class="ct">' + c + '</span>' : '') + '</a>'; }).join('');
   var T = [['overview', 'Home', 't-kb'], ['notice', 'Walk round', 't-kd'], ['parts', 'Parts', 't-ad'], ['tend', 'Plan', 't-pr']];
   var inT = T.some(function (t) { return t[0] === view; });
   $('#tabs').innerHTML = T.map(function (t) { return '<a href="#' + t[0] + '"' + (t[0] === view ? ' aria-current="page"' : '') + '>' + tileId(t[2]) + t[1] + '</a>'; }).join('') +
@@ -116,112 +116,144 @@ var BUILDINGS = [['house-north', 'House', 'The kitchen wing and the dormer'], ['
 function lrow(icon, nm, sub, end, href) { var inner = icon + '<span><span class="nm">' + nm + '</span><span class="sub" style="display:block">' + sub + '</span></span><span class="end">' + end + '</span>';
   return '<li>' + (href ? '<a class="row" href="' + href + '">' + inner + '</a>' : '<div class="row" style="cursor:default">' + inner + '</div>') + '</li>'; }
 
+/* ---------- frame: page header, panels, figures, tables, detail pane ---------- */
+var GRP = { notice: 'Care cycle', record: 'Care cycle', read: 'Care cycle', tend: 'Care cycle', parts: 'The place', reports: 'The place', catalogue: 'The place', model: 'The place', settings: 'Demo' };
+function areaOf(v) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i].v === v) return AREAS[i]; return AREAS[0]; }
+/* every area opens the same way: where you are, the name, one line, the actions */
+function ph(o) { var a = areaOf(view);
+  return '<header class="ph"><nav class="crumbs" aria-label="You are here"><a href="#overview">Waller House</a>' + (GRP[view] ? '<span aria-hidden="true">/</span><span>' + GRP[view] + '</span>' : '') + (view !== 'overview' ? '<span aria-hidden="true">/</span><span aria-current="page">' + a.nm + '</span>' : '') + '</nav>' +
+    '<div class="ph-row"><div class="ph-t"><span class="ph-tile" aria-hidden="true">' + tileId(a.t) + '</span><div><h1>' + (o.h || a.nm) + '</h1>' + (o.sub ? '<p class="ph-sub">' + o.sub + '</p>' : '') + '</div></div>' +
+    (o.act ? '<div class="ph-act">' + o.act + '</div>' : '') + '</div>' + (o.cyc ? cycle([o.cyc]) : '') + '</header>' + strip(o.seed || 0); }
+function strip(seed) { var L = EL.slice((seed * 11) % 50).concat(EL); return '<div class="strip-d" aria-hidden="true">' + L.slice(0, 70).map(function (e) { return tile(e); }).join('') + '</div>'; }
+function pn(h, body, o) { o = o || {};
+  return '<section class="pn' + (o.dk ? ' dk dark' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="' + o.id + '"' : '') + '><div class="pn-h"><h2>' + (o.t ? '<span class="h-tile" aria-hidden="true">' + tileId(o.t) + '</span>' : '') + h + '</h2>' + (o.side ? '<span class="pn-side">' + o.side + '</span>' : '') + '</div><div class="pn-b">' + body + '</div></section>'; }
+function kpi(lab, num, sub, href, t) { var inner = '<span class="k-l">' + (t ? tileId(t) : '') + lab + '</span><span class="k-n">' + num + '</span><span class="k-s">' + sub + '</span>';
+  return href ? '<a class="kpi" href="' + href + '">' + inner + '</a>' : '<div class="kpi">' + inner + '</div>'; }
+var WIDE = window.matchMedia('(min-width: 1180px)');
+var sel = { parts: null, record: null, read: null };
+var srt = { parts: { k: 'ref', d: 1 }, record: { k: 'date', d: -1 }, read: { k: 'rank', d: 1 } };
+function th(tab, k, lab, cls) { var s = srt[tab], on = s.k === k;
+  return '<th' + (cls ? ' class="' + cls + '"' : '') + ' aria-sort="' + (on ? (s.d > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + tab + ':' + k + '">' + lab + '<span class="ar" aria-hidden="true">' + (on ? (s.d > 0 ? '▲' : '▼') : '') + '</span></button></th>'; }
+var CO = { Critical: 0, Poor: 1, Fair: 2, Good: 3 };
+function co(c) { return CO[c] == null ? 9 : CO[c]; }
+/* the part, as it shows in the side pane and the sheet: the same block in both */
+function partBody(e) { var h = hist(e);
+  return (e.photo ? '<img class="big" src="' + img(e.ref) + '" alt="' + esc(title(e)) + '"/>' : '') +
+    '<p class="dp-def">' + esc(e.defect) + '</p>' +
+    '<dl class="dl"><dt>Works</dt><dd>' + esc(e.works || 'None noted') + '</dd><dt>Kind</dt><dd>' + KIND[kind(e)] + '</dd><dt>Significance</dt><dd>' + sig(e) + (e.significance === 'Primary' ? ', original fabric' : '') + '</dd><dt>Who</dt><dd>' + esc(who(e)) + '</dd><dt>Plan</dt><dd>' + (e.condition ? LANES[lane(e)][0] : 'Rate it first') + '</dd></dl>' +
+    '<h3 class="dp-h">Every time it was looked at</h3>' + (h.length ? h.slice().reverse().map(function (x) { return '<div class="when"><time>' + esc(x.d) + '</time><div>' + mark(x.c) + '<p style="margin-top:4px">' + esc(x.n) + '</p></div></div>'; }).join('') : '<p class="mute" style="margin-top:6px">Not looked at yet.</p>') +
+    '<div class="actions">' + (e.photo && AI[e.ref] ? '<button class="btn solid" type="button" data-check="' + e.ref + '">Check the photo</button>' : '') + '<button class="btn line" type="button" data-log="' + e.ref + '">Log something</button></div>'; }
+function pane(tab) { var e = byRef[sel[tab]];
+  if (!e) return '<aside class="dp" id="dp-' + tab + '" aria-live="polite"><p class="mute">Pick a part to see it here.</p></aside>';
+  return '<aside class="dp" id="dp-' + tab + '" aria-live="polite" aria-label="Selected part"><div class="hist-top">' + tile(e, 'width:56px;height:56px;border-radius:7px;flex:none') + '<div><h2>' + esc(e.element) + ' ' + esc(e.ref) + '</h2><p>' + mark(e.condition) + '</p><p class="mute" style="font-size:15px">' + esc(place(e)) + '</p></div></div>' + partBody(e) + '</aside>'; }
+function split(tab, tableHtml) { return '<div class="split"><div class="split-m">' + tableHtml + '</div>' + pane(tab) + '</div>'; }
+function trAttr(tab, ref) { return ' data-sel="' + tab + ':' + ref + '" tabindex="0"' + (sel[tab] === ref ? ' aria-selected="true"' : ''); }
+
 /* ---------- areas ---------- */
 var V = {};
 V.overview = function () {
-  var ch = EL.filter(function (e) { return e.changed; }), due = P.filter(function (p, i) { return S.ans[i] == null; }).map(function (p) { return byRef[p.r]; });
-  var R = ranked();
-  return band('<div><h1>Waller House</h1><p class="lede">Home and studios of the artists Napier and Christian Waller, built in 1922 in Ivanhoe, Melbourne. Check-up 1 is under way.</p>' +
-      '<div class="facts"><div><b>4</b><span>buildings</span></div><div><b>92</b><span>parts</span></div><div><b>85</b><span>photos</span></div><div><b>20 Feb</b><span>next walk round</span></div></div>' +
-      '<div class="actions"><a class="btn solid big" href="#notice">' + (nAns() ? 'Carry on the walk round' : 'Start the walk round') + '</a><a class="btn line big" href="#record">Open the logbook</a></div></div>' +
-      '<figure class="pcard"><img src="img/house-east.jpg" alt="The Waller House from the east: a steep tiled gable with dark half-timbering and gum trees behind" width="1600" height="1200"/><figcaption><span><b>Waller House</b> from the east</span><span>Photo, Nov 2025</span></figcaption></figure>') +
-    sec('This check-up', '<div class="cyc4">' + [
-      ['notice', nAns() + ' of 8', 'cards checked'], ['record', String(S.log.length), 'logged so far'], ['read', R.filter(function (e) { return e.condition === 'Poor' || e.condition === 'Critical'; }).length + ' Poor', 'parts to weigh up'], ['tend', R.filter(function (e) { return lane(e) === 0; }).length + ' now', 'jobs before the rain']
-    ].map(function (x) { var s = STEP[x[0]]; return '<a href="#' + x[0] + '"><span class="tl">' + tileId(s.t) + '<span><b>' + s.nm + '</b><em>' + s.vb + '</em></span></span><span><span class="big">' + x[1] + '</span><br/><em>' + x[2] + '</em></span></a>'; }).join('') + '</div>', '', 't-kb') +
-    '<div class="cols">' + sec('Changed since last time', '<ul class="list">' + (ch.length ? ch.map(row).join('') : '<li class="empty-li mute">Nothing yet. Mark a walk-round card Changed, or log something.</li>') + '</ul>') +
-    sec('Due for a look', '<ul class="list">' + (due.length ? due.slice(0, 5).map(row).join('') : '<li class="empty-li mute">Every card in this walk round is done.</li>') + '</ul>', due.length > 5 ? 'and ' + (due.length - 5) + ' more' : '') + '</div>' +
-    sec('The four buildings', '<div class="cards">' + BUILDINGS.map(function (b) { return '<figure class="pcard"><img src="img/' + b[0] + '.jpg" alt="' + esc(b[1]) + '" width="1600" height="1200"/><figcaption><b>' + esc(b[1]) + '</b><span>' + esc(b[2]) + '</span></figcaption></figure>'; }).join('') + '</div>');
+  var R = ranked(), ch = EL.filter(function (e) { return e.changed; }), poor = R.filter(function (e) { return e.condition === 'Poor' || e.condition === 'Critical'; }).length;
+  var now = R.filter(function (e) { return lane(e) === 0; }).length, n = nAns();
+  var recent = S.log.slice().reverse().slice(0, 5);
+  return ph({ h: 'Waller House', sub: 'Home and studios of Napier and Christian Waller, Ivanhoe, 1922. Check-up 1 is under way.', act: '<a class="btn line" href="#parts">Parts register</a><a class="btn solid" href="#notice">' + (n ? 'Carry on the walk round' : 'Start the walk round') + '</a>' }) +
+    '<div class="kpis">' + kpi('Parts', EL.length, 'in 4 buildings', '#parts', 't-ad') +
+      kpi('Poor or worse', poor, 'to weigh up', '#read', 't-as') + kpi('Changed', ch.length, 'since 20 Nov 2025', '#record', 't-cq') +
+      kpi('Walk round', n + ' of 8', 'cards checked', '#notice', 't-kd') + kpi('Jobs now', now, 'before heavy rain', '#tend', 't-pr') + kpi('Next walk round', '20 Feb', '2026', '', 't-cb') + '</div>' +
+    '<div class="grid">' +
+      pn('Look after these first', '<table class="tb"><thead><tr><th><span class="vh">Tile</span></th><th>Part</th><th>Condition</th><th class="hide-m">Plan</th></tr></thead><tbody>' + uniq(R).slice(0, 6).map(function (e) {
+        return '<tr data-open="' + e.ref + '" tabindex="0"><td class="t">' + tile(e) + '</td><td><span class="nm">' + esc(title(e)) + '</span><span class="sub">' + esc(place(e)) + '</span></td><td>' + mark(e.condition) + '</td><td class="hide-m">' + LANES[lane(e)][0] + '</td></tr>'; }).join('') + '</tbody></table>', { cls: 'c8', t: 't-as', side: '<a href="#read">All, with reasons</a>' }) +
+      pn('The place', '<figure class="pfig"><img src="img/house-east.jpg" alt="The Waller House from the east: a steep tiled gable with dark half-timbering and gum trees behind" width="1600" height="1200"/></figure><dl class="dl"><dt>Built</dt><dd>1922, with the studio after</dd><dt>Buildings</dt><dd>House, studio, laundry, garage</dd><dt>Record</dt><dd>Condition report, inspected 20 Nov 2025</dd></dl>', { cls: 'c4', t: 't-kb', side: '<button type="button" class="linkish" id="placeBtn2">Switch place</button>' }) +
+      pn('Walk round', '<div class="meter" role="img" aria-label="' + n + ' of 8 checked"><span style="width:' + (n / 8 * 100) + '%"></span></div><ul class="mini">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
+        return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(p.t) + '</span><em>' + (a == null ? 'To do' : ANS[a]) + '</em></button></li>'; }).join('') + '</ul>', { cls: 'c4', t: 't-kd', side: '<a href="#notice">Open</a>' }) +
+      pn('Recent activity', recent.length ? '<ul class="mini">' + recent.map(function (l) { var e = byRef[l.ref]; return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(e.element + ' ' + e.ref) + '<small>' + esc(l.d) + ', ' + esc(l.src.toLowerCase()) + '</small></span>' + mark(l.c) + '</button></li>'; }).join('') + '</ul>' :
+        '<p class="mute">Nothing logged yet today. Mark a walk-round card Changed, check a photo, or log something by hand.</p><div class="actions"><button class="btn line" type="button" data-pick="log">Log something</button></div>', { cls: 'c4', t: 't-cq', side: '<a href="#record">Logbook</a>' }) +
+      pn('Every part', floor(null, true), { cls: 'c4 ov-floor', dk: true, t: 't-ad', side: 'A ring means it changed' }) +
+      pn('Plan of works', '<div class="lanes-s">' + LANES.map(function (l, i) { var L = R.filter(function (e) { return lane(e) === i; });
+        return '<a href="#tend" class="ls"><b>' + L.length + '</b><span>' + l[0] + '</span><span class="strip-s">' + L.slice(0, 18).map(function (e) { return tile(e); }).join('') + '</span></a>'; }).join('') + '</div>', { cls: 'c12', t: 't-pr', side: '<a href="#tend">Open the plan</a>' }) +
+    '</div>';
 };
 V.notice = function () { var n = nAns();
   dock('<span class="note">' + n + ' of 8 checked</span><a class="btn solid" href="#record">' + (n === 8 ? 'Next: the logbook' : 'Go to the logbook') + '</a>');
-  return band(cycle(['notice']) + '<div><h1>Walk round</h1><p class="lede">Eight things to look at today, picked from last time\'s watch list and the risks of this place. Water comes first: it is behind most of the Poor parts here.</p>' +
-      '<div class="facts"><div><b>' + n + ' of 8</b><span>checked</span></div><div><b>' + P.filter(function (p, i) { return S.ans[i] === 1; }).length + '</b><span>changed</span></div></div></div>' +
-      '<figure class="pcard"><img src="img/roof-drone.jpg" alt="The house roofs from the air: terracotta tiles, valleys and a dormer among gum trees"/><figcaption><b>Start outside</b><span>Roofs, gutters and valleys first</span></figcaption></figure>', 1) +
-    sec("Today's cards", '<div class="cards">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
-      return '<article class="wc' + (a != null ? ' done' : '') + '"><button class="ph" type="button" data-open="' + e.ref + '" aria-label="Open ' + esc(title(e)) + '"><img src="' + img(e.ref) + '" alt="' + esc(title(e)) + '" width="560" height="420"/><span class="no glass">' + (i + 1) + '</span></button>' +
-        '<div class="bd"><span class="pt">' + tile(e) + esc(place(e)) + '</span><h3>' + esc(p.t) + '</h3><p class="why">' + esc(p.w) + '</p>' +
-        '<div class="ans" role="group" aria-label="Your answer">' + ANS.map(function (x, j) { return '<button type="button" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (a === j) + '">' + x + '</button>'; }).join('') + '</div></div></article>'; }).join('') + '</div>', 'Changed opens a quick log.', 't-kd');
+  return ph({ cyc: 'notice', sub: 'Eight things to look at today, from last time\'s watch list and this place\'s risks. Water comes first.', act: '<span class="ph-meter"><span class="meter"><span style="width:' + (n / 8 * 100) + '%"></span></span><b>' + n + ' of 8</b></span>', seed: 1 }) +
+    '<div class="kpis k4">' + kpi('Checked', n + ' of 8', 'cards today', '', 't-kd') + kpi('Changed', P.filter(function (p, i) { return S.ans[i] === 1; }).length, 'logged as you go', '', 't-cq') + kpi('Could not see', P.filter(function (p, i) { return S.ans[i] === 2; }).length, 'back next time', '', 't-cs') + kpi('Start', 'Outside', 'roofs, gutters, valleys', '', 't-cb') + '</div>' +
+    pn("Today's cards", '<div class="cards">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
+      return '<article class="wc' + (a != null ? ' done' : '') + '"><button class="ph-img" type="button" data-open="' + e.ref + '" aria-label="Open ' + esc(title(e)) + '"><img src="' + img(e.ref) + '" alt="' + esc(title(e)) + '" width="560" height="420"/><span class="no glass">' + (i + 1) + '</span></button>' +
+        '<div class="bd"><span class="pt">' + tile(e) + esc(place(e)) + '</span><h3>' + esc(p.t) + '</h3><p class="wy">' + esc(p.w) + '</p>' +
+        '<div class="ans" role="group" aria-label="Your answer">' + ANS.map(function (x, j) { return '<button type="button" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (a === j) + '">' + x + '</button>'; }).join('') + '</div></div></article>'; }).join('') + '</div>', { t: 't-kd', side: 'Changed opens a quick log' });
 };
+function logRows() { var L = S.log.map(function (l, i) { return { ref: l.ref, c: l.c, d: l.d, n: l.n, src: l.src, o: 100000 + i }; });
+  EL.forEach(function (e, i) { if (e.base) L.push({ ref: e.ref, c: e.base, d: '20 Nov 2025', n: e.defect, src: 'Condition report', o: i }); }); return L; }
 V.record = function () { var M = { all: null, changed: function (e) { return e.changed; }, poor: function (e) { return e.condition === 'Poor' || e.condition === 'Critical'; }, water: water };
-  var days = {}; S.log.slice().reverse().forEach(function (l) { (days[l.d] = days[l.d] || []).push(l); });
-  var baseL = EL.filter(function (e) { return e.base; });
-  return band(cycle(['record']) + '<div><h1>Logbook</h1><p class="lede">Every part, and every time it was looked at. Check a photo of a part, or log something by hand. A ring on a tile means it changed.</p>' +
-      '<div class="actions"><button class="btn solid big" type="button" data-pick="check">Check a photo</button><button class="btn line big" type="button" data-pick="log">Log something</button></div>' +
-      '<div class="filters" style="margin:20px 0 0" role="group" aria-label="Show on the floor">' + [['all', 'Every part'], ['changed', 'Changed'], ['poor', 'Needs action'], ['water', 'Water']].map(function (f) { return '<button type="button" class="chip" data-mf="' + f[0] + '" aria-pressed="' + (mfilt === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div>' + floor(M[mfilt]) + '</div>', 2) +
-    sec('Entries', '<div class="log-day">' + Object.keys(days).map(function (d) { return '<h3>' + esc(d) + ' <span>' + days[d].length + ' entr' + (days[d].length > 1 ? 'ies' : 'y') + '</span></h3><ul class="list">' + days[d].map(function (l) { var e = byRef[l.ref];
-        return lrow(tile(e), esc(e.element + ' ' + e.ref), esc(l.src) + ': ' + esc(l.n), mark(l.c)).replace('<div class="row" style="cursor:default">', '<button type="button" class="row" data-open="' + e.ref + '">').replace(/<\/div><\/li>$/, '</button></li>'); }).join('') + '</ul>'; }).join('') +
-      '<h3>20 Nov 2025 <span>Check-up 1 baseline, from the condition report</span></h3><ul class="list">' + baseL.slice(0, 6).map(function (e) {
-        return '<li><button type="button" class="row" data-open="' + e.ref + '">' + tile(e) + '<span><span class="nm">' + esc(e.element + ' ' + e.ref) + '</span><span class="sub" style="display:block">' + esc(e.defect) + '</span></span><span class="end">' + mark(e.base) + '</span></button></li>'; }).join('') + '</ul><p class="mute" style="margin-top:12px">and ' + (baseL.length - 6) + ' more in the <a href="#parts">parts register</a></p></div>', 'Kept in this browser', 't-cq');
+  var L = logRows().filter(function (l) { return !M[mfilt] || M[mfilt](byRef[l.ref]); }), s = srt.record;
+  L.sort(function (a, b) { var A = byRef[a.ref], Bb = byRef[b.ref], r = 0;
+    if (s.k === 'date') r = a.o - b.o; else if (s.k === 'part') r = A.ref.localeCompare(Bb.ref); else if (s.k === 'cond') r = co(a.c) - co(b.c); else if (s.k === 'src') r = a.src.localeCompare(b.src);
+    return r * s.d || a.ref.localeCompare(b.ref); });
+  if (!sel.record && L[0]) sel.record = L[0].ref;
+  return ph({ cyc: 'record', sub: 'Every part, and every time it was looked at. A ring on a tile means it changed.', act: '<button class="btn line" type="button" data-pick="log">Log something</button><button class="btn solid" type="button" data-pick="check">Check a photo</button>', seed: 2 }) +
+    pn('The floor', floor(M[mfilt], true), { dk: true, t: 't-ad', cls: 'floor-pn', side: '<span class="chips" role="group" aria-label="Show on the floor">' + [['all', 'Every part'], ['changed', 'Changed'], ['poor', 'Needs action'], ['water', 'Water']].map(function (f) { return '<button type="button" class="chip" data-mf="' + f[0] + '" aria-pressed="' + (mfilt === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</span>' }) +
+    pn('Entries', '<p class="count">' + L.length + ' entries, ' + S.log.length + ' new today. Kept in this browser.</p>' + split('record', '<table class="tb sel"><thead><tr><th><span class="vh">Tile</span></th>' + th('record', 'date', 'When') + th('record', 'part', 'Part') + th('record', 'cond', 'Condition') + th('record', 'src', 'From', 'hide-m') + '</tr></thead><tbody>' + L.map(function (l) { var e = byRef[l.ref];
+      return '<tr' + trAttr('record', e.ref) + '><td class="t">' + tile(e) + '</td><td class="nw">' + esc(l.d) + '</td><td><span class="nm">' + esc(e.element + ' ' + e.ref) + '</span><span class="sub">' + esc(l.n) + '</span></td><td>' + mark(l.c) + '</td><td class="hide-m">' + esc(l.src) + '</td></tr>'; }).join('') + '</tbody></table>'), { t: 't-cq' });
 };
-V.read = function () { var R = uniq(ranked()), top = R[0];
-  return band(cycle(['read']) + '<div><h1>What matters most</h1><p class="lede">Condition weighed against significance, and against risks that spread, like water, pests and safety. Each part says why it is where it is, in plain words.</p></div>' +
-      '<figure class="pcard"><img src="' + img(top.ref) + '" alt="' + esc(title(top)) + '"/><figcaption><b>First: ' + esc(title(top)) + '</b><span>' + esc(place(top)) + '</span></figcaption></figure>', 3) +
-    sec('Look after these first, and why', '<div class="top3">' + R.slice(0, 3).map(function (e) {
-      return '<figure class="pcard rk"><button type="button" data-open="' + e.ref + '" style="border:0;padding:0;background:none;width:100%;cursor:zoom-in"><img src="' + img(e.ref) + '" alt="' + esc(title(e)) + '"/></button><div class="bd"><span class="pt">' + tile(e) + esc(place(e)) + '</span><h3>' + esc(title(e)) + '</h3><ul>' + reasons(e).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="who">Who: ' + esc(who(e)) + '</p></div></figure>'; }).join('') + '</div>', '', 't-as') +
-    sec('Then these', '<ul class="list">' + R.slice(3, 11).map(row).join('') + '</ul>');
+V.read = function () { var R = uniq(ranked()), s = srt.read;
+  R.forEach(function (e, i) { e.rank = i + 1; });
+  var L = R.slice(); L.sort(function (a, b) { var r = 0; if (s.k === 'rank') r = a.rank - b.rank; else if (s.k === 'part') r = a.ref.localeCompare(b.ref); else if (s.k === 'cond') r = co(a.condition) - co(b.condition); else if (s.k === 'sig') r = SV[b.significance] - SV[a.significance]; return r * s.d || a.rank - b.rank; });
+  if (!sel.read) sel.read = R[0].ref;
+  return ph({ cyc: 'read', sub: 'Condition weighed against significance, and against risks that spread: water, pests and safety.', act: '<a class="btn solid" href="#tend">Plan the work</a>', seed: 3 }) +
+    '<div class="grid">' + R.slice(0, 3).map(function (e, i) { return pn((i + 1) + '. ' + esc(e.element), '<button type="button" class="pimg" data-open="' + e.ref + '"><img src="' + img(e.ref) + '" alt="' + esc(title(e)) + '"/></button><p class="pt">' + tile(e) + esc(place(e)) + '</p><ul class="why-l">' + reasons(e).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="who">Who: ' + esc(who(e)) + '</p>', { cls: 'c4 rk', side: mark(e.condition) }); }).join('') + '</div>' +
+    pn('Every rated part, in order', split('read', '<table class="tb sel"><thead><tr>' + th('read', 'rank', '#') + '<th><span class="vh">Tile</span></th>' + th('read', 'part', 'Part') + th('read', 'cond', 'Condition') + th('read', 'sig', 'Significance', 'hide-m') + '</tr></thead><tbody>' + L.map(function (e) {
+      return '<tr' + trAttr('read', e.ref) + '><td class="rk-n">' + e.rank + '</td><td class="t">' + tile(e) + '</td><td><span class="nm">' + esc(title(e)) + '</span><span class="sub">' + esc(reasons(e)[2]) + '</span></td><td>' + mark(e.condition) + '</td><td class="hide-m">' + sig(e) + '</td></tr>'; }).join('') + '</tbody></table>'), { t: 't-as', side: 'Sort by any column' });
 };
 V.tend = function () { var R = ranked();
-  dock('<span class="note hide-s">Next walk round: 20 Feb 2026</span><button class="btn solid" type="button" id="closeBtn">Close check-up 1</button>');
-  return band(cycle(['tend']) + '<div><h1>Plan of works</h1><p class="lede">Every rated part lands in one of four lanes. Anything kept under watch becomes a card in the next walk round, due 20 February 2026.</p></div>' +
-      '<div class="facts">' + LANES.map(function (l, i) { return '<div><b>' + R.filter(function (e) { return lane(e) === i; }).length + '</b><span>' + l[0] + '</span></div>'; }).join('') + '</div>', 4) +
-    sec('Lanes', '<div class="lanes">' + LANES.map(function (l, i) { var L = R.filter(function (e) { return lane(e) === i; });
-      return '<div class="lane"><h3>' + l[0] + '</h3><p class="c">' + l[1] + '. ' + L.length + ' part' + (L.length === 1 ? '' : 's') + '</p><div class="strip-s">' + L.map(function (e) { return tile(e); }).join('') + '</div><ul>' + L.slice(0, 4).map(function (e) {
-        return '<li>' + (e.photo ? '<img src="' + img(e.ref) + '" alt=""/>' : '<span></span>') + '<button type="button" class="linkish" data-open="' + e.ref + '" style="text-align:left;text-decoration:none;min-height:0"><b>' + esc(e.element) + '</b><span class="mute">' + esc(place(e)) + '</span></button></li>'; }).join('') + '</ul>' + (L.length > 4 ? '<p class="mute" style="font-size:16px;margin-top:8px">and ' + (L.length - 4) + ' more</p>' : '') + '</div>'; }).join('') + '</div>', 'Who does each job is on the part', 't-pr');
+  return ph({ cyc: 'tend', sub: 'Every rated part in one of four lanes. Watched parts come back on the 20 Feb walk round.', act: '<button class="btn line" type="button" id="csvBtn">Download (CSV)</button><button class="btn solid" type="button" id="closeBtn">Close check-up 1</button>', seed: 4 }) +
+    '<div class="board">' + LANES.map(function (l, i) { var L = R.filter(function (e) { return lane(e) === i; });
+      return pn(l[0], '<ul class="mini">' + L.slice(0, 8).map(function (e) { return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(e.element) + ' <span class="mute" style="font-weight:400">' + esc(e.ref) + '</span><small>' + mark(e.condition) + ' ' + esc(place(e)) + '</small></span></button></li>'; }).join('') + '</ul>' + (L.length > 8 ? '<p class="more">and ' + (L.length - 8) + ' more</p>' : ''), { cls: 'lane', side: L.length + ', ' + l[1].charAt(0).toLowerCase() + l[1].slice(1) }); }).join('') + '</div>';
 };
 V.parts = function () {
   var L = EL.filter(function (e) { var s = (e.ref + ' ' + e.element + ' ' + e.zone + ' ' + e.defect + ' ' + e.works + ' ' + B[e.building]).toLowerCase();
     return (!q || s.indexOf(q.toLowerCase()) > -1) && (!filt.b || e.building === filt.b) && (!filt.k || kind(e) === filt.k) && (!filt.c || (filt.c === 'none' ? !e.condition : e.condition === filt.c)); });
-  var O = { Critical: 0, Poor: 1, Fair: 2, Good: 3 };
-  L.sort(function (a, b) { if (filt.sort === 'cond') return (O[a.condition] == null ? 9 : O[a.condition]) - (O[b.condition] == null ? 9 : O[b.condition]) || a.ref.localeCompare(b.ref); if (filt.sort === 'place') return place(a).localeCompare(place(b)); return a.ref.localeCompare(b.ref); });
+  var s = srt.parts;
+  L.sort(function (a, b) { var r = 0; if (s.k === 'cond') r = co(a.condition) - co(b.condition); else if (s.k === 'place') r = place(a).localeCompare(place(b)); else if (s.k === 'sig') r = SV[b.significance] - SV[a.significance]; else r = a.ref.localeCompare(b.ref); return r * s.d || a.ref.localeCompare(b.ref); });
+  if (!sel.parts || !L.some(function (e) { return e.ref === sel.parts; })) sel.parts = L[0] ? L[0].ref : null;
   var n = function (c) { return EL.filter(function (e) { return c ? e.condition === c : !e.condition; }).length; };
-  function sel(id, lab, opts, v) { return '<label class="vh" for="' + id + '">' + lab + '</label><select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
-  return band('<div><h1>Parts register</h1><p class="lede">All 92 parts of the place, in four buildings, each with its own tile. Find any part, see its condition, significance and when it was last looked at, and open its history.</p></div>' +
-      '<div class="facts">' + ['Fair', 'Poor'].map(function (c) { return '<div><b>' + n(c) + '</b><span>' + c + '</span></div>'; }).join('') + '<div><b>' + n('') + '</b><span>not rated yet</span></div><div><b>' + EL.filter(function (e) { return e.photo; }).length + '</b><span>with photos</span></div></div>', 5) +
-    '<section class="sec"><div class="filters"><label class="vh" for="pq">Find a part</label><input id="pq" type="search" placeholder="Find a part, room or defect" value="' + esc(q) + '"/>' +
-      sel('fb', 'Building', [['', 'All buildings']].concat(Object.keys(B).map(function (b) { return [b, B[b]]; })), filt.b) +
-      sel('fk', 'Kind of part', [['', 'Every kind']].concat(Object.keys(KIND).map(function (k) { return [k, KIND[k]]; })), filt.k) +
-      sel('fc', 'Condition', [['', 'Any condition'], ['Poor', 'Poor'], ['Fair', 'Fair'], ['none', 'Not rated yet']], filt.c) +
-      sel('fs', 'Sort', [['ref', 'Sort by part'], ['cond', 'Worst first'], ['place', 'By place']], filt.sort) + '</div>' +
-      '<p class="mute" style="margin-bottom:8px">' + L.length + ' of ' + EL.length + ' parts</p>' +
-      '<table class="reg"><thead><tr><th><span class="vh">Tile</span></th><th>Part</th><th>Condition</th><th>Significance</th><th>Last looked at</th><th>Photo</th></tr></thead><tbody>' + L.map(function (e) {
-        return '<tr data-open="' + e.ref + '" tabindex="0"><td class="t">' + tile(e) + '</td><td><span class="nm">' + esc(title(e)) + '</span><br/><span class="sub">' + esc(e.ref) + ', ' + esc(place(e)) + '</span></td><td class="c">' + mark(e.condition) + '</td><td class="s">' + sig(e) + '</td><td class="d">' + esc(last(e)) + '</td><td class="p">' + (e.photo ? '<img src="' + img(e.ref) + '" alt="" loading="lazy"/>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<div class="actions" style="margin-top:22px"><button class="btn line" type="button" id="csvBtn">Download the register (CSV)</button></div></section>';
+  function sl(id, lab, opts, v) { return '<label class="vh" for="' + id + '">' + lab + '</label><select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
+  return ph({ sub: 'All 92 parts of the place, each with its own tile, its condition and its history.', act: '<button class="btn line" type="button" id="csvBtn">Download (CSV)</button><button class="btn solid" type="button" data-pick="log">Log something</button>', seed: 5 }) +
+    '<div class="kpis k4">' + kpi('Fair', n('Fair'), 'wear showing', '', 't-kd') + kpi('Poor', n('Poor'), 'repair soon', '', 't-as') + kpi('Not rated yet', n(''), 'rate on the next walk round', '', 't-cs') + kpi('With photos', EL.filter(function (e) { return e.photo; }).length, 'from the report', '', 't-cq') + '</div>' +
+    pn('Register', '<div class="filters"><label class="vh" for="pq">Find a part</label><input id="pq" type="search" placeholder="Find a part, room or defect" value="' + esc(q) + '"/>' +
+      sl('fb', 'Building', [['', 'All buildings']].concat(Object.keys(B).map(function (b) { return [b, B[b]]; })), filt.b) +
+      sl('fk', 'Kind of part', [['', 'Every kind']].concat(Object.keys(KIND).map(function (k) { return [k, KIND[k]]; })), filt.k) +
+      sl('fc', 'Condition', [['', 'Any condition'], ['Poor', 'Poor'], ['Fair', 'Fair'], ['none', 'Not rated yet']], filt.c) + '</div>' +
+      '<p class="count">' + L.length + ' of ' + EL.length + ' parts</p>' +
+      split('parts', '<table class="tb sel"><thead><tr><th><span class="vh">Tile</span></th>' + th('parts', 'ref', 'Part') + th('parts', 'cond', 'Condition') + th('parts', 'sig', 'Significance', 'hide-m') + th('parts', 'place', 'Where', 'hide-m') + '</tr></thead><tbody>' + L.map(function (e) {
+        return '<tr' + trAttr('parts', e.ref) + '><td class="t">' + tile(e) + '</td><td><span class="nm">' + esc(title(e)) + '</span><span class="sub">' + esc(e.ref) + ', last looked at ' + esc(last(e)) + '</span></td><td>' + mark(e.condition) + '</td><td class="hide-m">' + sig(e) + '</td><td class="hide-m">' + esc(place(e)) + '</td></tr>'; }).join('') + '</tbody></table>'), { t: 't-ad' });
 };
 V.reports = function () {
-  return band('<div><h1>Reports</h1><p class="lede">The reports this place\'s record is built from, and the ones you make. A new condition report is filled in one part at a time, on site.</p><div class="actions"><a class="btn solid big" href="../agent-2/">Fill in a condition report</a></div></div><div></div>', 6) +
-    sec('For this place', '<ul class="list">' +
-      lrow(tileId('t-cs'), 'Property Condition Report 2026', 'National Trust of Australia (Victoria). Inspected 20 Nov 2025. The source of the 92 parts and their defects.', '<span class="tag">Imported</span>') +
-      lrow(tileId('t-kd'), 'Check-up 1 walk round', '20 Nov 2025. ' + nAns() + ' of 8 cards checked, ' + S.log.length + ' logged.', '<span class="tag">In progress</span>', '#notice') +
-      '</ul>', '', 't-cs') +
-    sec('Make a report', '<ul class="list">' + lrow(tileId('t-cd'), 'Fill in a condition report', 'Ten parts, one screen each, with big Good, Fair, Poor and Critical choices. Opens the live tool.', '<span aria-hidden="true">→</span>', '../agent-2/') +
-      lrow(tileId('t-kq'), 'Check a photo', 'Rate one part from a photo, with what changed and who should act. Opens the live tool.', '<span aria-hidden="true">→</span>', '../agent-1/') + '</ul>');
+  return ph({ sub: 'The reports this place\'s record is built from, and the ones you make.', act: '<a class="btn solid" href="../agent-2/">Fill in a condition report</a>', seed: 6 }) +
+    '<div class="grid">' + pn('For this place', '<table class="tb"><thead><tr><th><span class="vh">Tile</span></th><th>Report</th><th class="hide-m">Date</th><th>Status</th></tr></thead><tbody>' +
+      '<tr><td class="t">' + tileId('t-cs') + '</td><td><span class="nm">Property Condition Report 2026</span><span class="sub">National Trust of Australia (Victoria). The source of the 92 parts.</span></td><td class="hide-m nw">20 Nov 2025</td><td><span class="tag">Imported</span></td></tr>' +
+      '<tr data-go="#notice" tabindex="0"><td class="t">' + tileId('t-kd') + '</td><td><span class="nm">Check-up 1 walk round</span><span class="sub">' + nAns() + ' of 8 cards checked, ' + S.log.length + ' logged.</span></td><td class="hide-m nw">Today</td><td><span class="tag">In progress</span></td></tr></tbody></table>', { cls: 'c8', t: 't-cs' }) +
+      pn('Make a report', '<ul class="mini">' + '<li><a href="../agent-2/">' + tileId('t-cd') + '<span>Fill in a condition report<small>Ten parts, one screen each. Opens the live tool.</small></span><em aria-hidden="true">→</em></a></li>' +
+        '<li><a href="../agent-1/">' + tileId('t-kq') + '<span>Check a photo<small>Rate one part from a photo. Opens the live tool.</small></span><em aria-hidden="true">→</em></a></li></ul>', { cls: 'c4', t: 't-cd' }) + '</div>';
 };
 V.catalogue = function () {
-  return band('<div><h1>Catalogue</h1><p class="lede">Planned. The place\'s management files, drawings, objects and photos in one place, each linked to the part of the place it is about.</p></div><div></div>', 7) +
-    sec('What it will hold', '<ul class="list">' + [['t-cd', 'Conservation management plan', 'Linked to the parts its policies cover'], ['t-cs', 'Earlier condition surveys and reports', 'Each finding linked to its part, so the history goes back years'], ['t-kd', 'Schedules of works and invoices', 'What was done, when and by whom'], ['t-ad', 'Measured drawings and the plan', 'Every part placed on the plan'], ['t-pd', 'Collection objects', 'Where each one sits, and the conditions its room keeps']].map(function (x) {
-      return lrow(tileId(x[0]), x[1], x[2], '<span class="tag">Planned</span>'); }).join('') + '</ul>', '', 't-ps');
+  return ph({ sub: 'Planned. The place\'s files, drawings, objects and photos, each linked to the part it is about.', seed: 7 }) +
+    pn('What it will hold', '<table class="tb"><tbody>' + [['t-cd', 'Conservation management plan', 'Linked to the parts its policies cover'], ['t-cs', 'Earlier condition surveys and reports', 'Each finding linked to its part'], ['t-kd', 'Schedules of works and invoices', 'What was done, when and by whom'], ['t-ad', 'Measured drawings and the plan', 'Every part placed on the plan'], ['t-pd', 'Collection objects', 'Where each one sits, and its room\'s conditions']].map(function (x) {
+      return '<tr><td class="t">' + tileId(x[0]) + '</td><td><span class="nm">' + x[1] + '</span><span class="sub">' + x[2] + '</span></td><td><span class="tag">Planned</span></td></tr>'; }).join('') + '</tbody></table>', { t: 't-ps' });
 };
 V.model = function () {
-  return band('<div><h1>Place model</h1><p class="lede">Planned. The same tiles laid on the plan of the house and studio, so each walk-round card shows where you are standing, and a light 3D model of the rooms to look around in.</p></div><div></div>', 8) +
-    '<div class="soon"><b>Waiting on the plan and the room models.</b> They will appear here once they are cleared for the public site.</div>';
+  return ph({ sub: 'Planned. The same tiles laid on the plan of the house and studio, and a light 3D model of the rooms.', seed: 8 }) +
+    pn('Waiting on the plan', '<div class="soon"><b>The plan and the room models</b> will appear here once they are cleared for the public site. Until then, every part sits on the floor in the <a href="#record">logbook</a>.</div>', { t: 't-ks' });
 };
 V.settings = function () {
-  return band('<div><h1>Settings</h1><p class="lede">For this demo, and for the live tools.</p></div><div></div>', 9) +
-    sec('Photo checks', '<p>The photo checks in this demo were prepared in advance, so no AI key is needed here. In <a href="../agent-1/">Check a photo</a> you add your own key once, and it stays in your browser.</p>', '', 't-cb') +
-    sec('Your demo data', '<p>Answers and log entries you make here are kept in this browser only.</p><div class="actions" style="margin-top:16px"><button class="btn line" type="button" id="csvBtn">Download the register (CSV)</button><button class="btn line" type="button" id="resetBtn">Start the demo again</button></div>');
+  return ph({ sub: 'For this demo, and for the live tools.', seed: 9 }) +
+    '<div class="grid">' + pn('Photo checks', '<p>The photo checks here were prepared in advance, so no AI key is needed. In <a href="../agent-1/">Check a photo</a> you add your own key once, and it stays in your browser.</p>', { cls: 'c6', t: 't-cb' }) +
+    pn('Your demo data', '<p>Answers and log entries you make here are kept in this browser only.</p><div class="actions"><button class="btn line" type="button" id="csvBtn">Download the register (CSV)</button><button class="btn line" type="button" id="resetBtn">Start the demo again</button></div>', { cls: 'c6', t: 't-cs' }) + '</div>';
 };
 
 /* ---------- part sheet, check flow, log form (same patterns as Check a photo) ---------- */
 var lastFocus = null;
 function sheet(h) { var s = $('#sheet'); s.innerHTML = '<button class="sheet-close" type="button" data-close aria-label="Close">✕</button>' + h; s.hidden = false; $('#scrim').hidden = false; s.scrollTop = 0; var f = s.querySelector('.sheet-close'); if (f) f.focus(); }
 function head(e) { return '<div class="hist-top">' + tile(e, 'width:72px;height:72px;border-radius:8px;flex:none') + '<div><h2 id="sheetH">' + esc(e.element) + ' ' + esc(e.ref) + '</h2><p>' + mark(e.condition) + ' <span class="mute">' + esc(place(e)) + '</span></p></div></div>'; }
-function openPart(ref) { var e = byRef[ref]; if (!e) return;
-  sheet(head(e) + (e.photo ? '<img class="big" src="' + img(e.ref) + '" alt="' + esc(title(e)) + '"/>' : '') +
-    '<p style="margin-top:12px;font-size:20px;font-weight:700">' + esc(e.defect) + '</p>' +
-    '<dl><dt>Works</dt><dd>' + esc(e.works || 'None noted') + '</dd><dt>Kind</dt><dd>' + KIND[kind(e)] + '</dd><dt>Significance</dt><dd>' + sig(e) + (e.significance === 'Primary' ? ', original fabric' : '') + '</dd><dt>Who</dt><dd>' + esc(who(e)) + '</dd></dl>' +
-    '<h3 style="margin-top:26px">Every time it was looked at</h3>' + (function () { var h = hist(e); return h.length ? h.slice().reverse().map(function (x) { return '<div class="when"><time>' + esc(x.d) + '</time><div>' + mark(x.c) + '<p style="margin-top:6px">' + esc(x.n) + '</p></div></div>'; }).join('') : '<p class="mute" style="margin-top:8px">Not looked at yet.</p>'; })() +
-    '<div class="actions">' + (e.photo && AI[e.ref] ? '<button class="btn solid" type="button" data-check="' + e.ref + '">Check the photo</button>' : '') + '<button class="btn line" type="button" data-log="' + e.ref + '">Log something</button></div>'); }
+function openPart(ref) { var e = byRef[ref]; if (!e) return; sheet(head(e) + partBody(e)); }
 function openCheck(ref) { var e = byRef[ref];
   sheet('<div class="stepline"><span class="on"></span><span class="on"></span><span></span></div><p class="kicker">Step 2 of 3</p><div class="waiting"><span class="spin"></span>Looking at the photo of ' + esc(e.element + ' ' + e.ref) + '…</div>');
   setTimeout(function () { var a = AI[e.ref], was = e.condition;
@@ -259,9 +291,16 @@ function csv() { var rows = [['Part', 'Building', 'Where', 'Element', 'Defect', 
 
 /* ---------- events ---------- */
 document.addEventListener('click', function (ev) {
-  var t = ev.target.closest('[data-open],[data-close],[data-log],[data-check],[data-accept],[data-pick],[data-mf],.ans button,#closeBtn,#resetBtn,#csvBtn,#scrim,#placeBtn,#moreBtn,#menu a');
+  var t = ev.target.closest('[data-sel],[data-sort],[data-go],#placeBtn2,[data-open],[data-close],[data-log],[data-check],[data-accept],[data-pick],[data-mf],.ans button,#closeBtn,#resetBtn,#csvBtn,#scrim,#placeBtn,#moreBtn,#menu a');
   if (!t) return;
   if (t.closest('#menu') && t.tagName === 'A') return closeSheet();
+  if (t.id === 'placeBtn2') return placeMenu();
+  if (t.dataset.go) { location.hash = t.dataset.go; return; }
+  if (t.dataset.sort) { var ps = t.dataset.sort.split(':'), so = srt[ps[0]]; if (so.k === ps[1]) so.d = -so.d; else { so.k = ps[1]; so.d = 1; } return render(); }
+  if (t.dataset.sel) { var pr = t.dataset.sel.split(':'); sel[pr[0]] = pr[1]; lastFocus = t;
+    if (!WIDE.matches) return openPart(pr[1]);
+    var dp = $('#dp-' + pr[0]); if (dp) dp.outerHTML = pane(pr[0]);
+    document.querySelectorAll('tr[data-sel^="' + pr[0] + ':"]').forEach(function (r) { if (r === t) r.setAttribute('aria-selected', 'true'); else r.removeAttribute('aria-selected'); }); return; }
   if (t.id === 'scrim' || t.hasAttribute('data-close')) return closeSheet();
   if (t.id === 'placeBtn') return $('#menu').hidden ? placeMenu() : closeSheet();
   if (t.id === 'moreBtn') return moreMenu();
@@ -278,7 +317,7 @@ document.addEventListener('click', function (ev) {
     if (j === 1) { render(); return openLog(p.r); }
     var y = scrollY; render(); scrollTo(0, y); toast(j === 0 ? 'Checked. No change.' : 'Noted. It comes back on the next walk round.'); }
 });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheet(); if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('tr[data-open]')) { lastFocus = ev.target; openPart(ev.target.dataset.open); } });
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheet(); if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('tr[data-open],tr[data-sel],tr[data-go]')) { ev.target.click(); } });
 document.addEventListener('change', function (ev) { var m = { fb: 'b', fk: 'k', fc: 'c', fs: 'sort' }; if (m[ev.target.id]) { filt[m[ev.target.id]] = ev.target.value; render(); } });
 document.addEventListener('input', function (ev) { if (ev.target.id === 'pq') { q = ev.target.value; var pos = ev.target.selectionStart; render(); var n = $('#pq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
 $('#searchForm').addEventListener('submit', function (ev) { ev.preventDefault(); q = $('#q').value.trim(); if (location.hash !== '#parts') location.hash = '#parts'; else render(); });
