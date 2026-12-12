@@ -159,7 +159,7 @@ function kpi(lab, num, sub, href, t) { var inner = '<span class="k-l">' + (t ? t
   return href ? '<a class="kpi" href="' + href + '">' + inner + '</a>' : '<div class="kpi">' + inner + '</div>'; }
 var WIDE = window.matchMedia('(min-width: 1180px)');
 var NARROW = window.matchMedia('(max-width: 900px)');
-function routePn() { return placePanel({ h: 'The route', route: true, short: true, t: 't-kd', side: 'Numbers match the cards' }); }
+function routePn() { return placePanel({ h: "Today's cards", route: true, t: 't-kd', side: 'Pick a number on the model or below' }); }
 var sel = { parts: null, record: null, read: null };
 var srt = { parts: { k: 'ref', d: 1 }, record: { k: 'date', d: -1 }, read: { k: 'rank', d: 1 } };
 function th(tab, k, lab, cls) { var s = srt[tab], on = s.k === k;
@@ -197,7 +197,7 @@ function unplaced() { var o = {}; EL.forEach(function (e) { var r = roomOf(e); i
 function roomOf(e) { var z = e.zone, m = /room (\d+)/i.exec(z);
   if (e.building === 'studio') return 'Studio'; if (e.building === 'laundry') return /interior/i.test(z) ? 'Laundry' : 'Potting Shed'; if (e.building === 'garage') return 'Garage';
   if (m) return 'Room ' + m[1]; var w = /^(North|South|East|West)/.exec(z); if (w) return w[1] + ' walls'; return 'House roofs'; }
-var roomSel = null, keepRoom = false, P3 = null, p3opt = { level: 'ALL', roof: false, route: true, plan: false };
+var roomSel = null, keepRoom = false, P3 = null, p3opt = { level: 'ALL', roof: true, route: true, plan: false };
 /* the place is a view, not a tab: Parts, What matters most and Catalogue show as a List, a Plan or in 3D; a room filters the page */
 var pv = { parts: 'list', read: 'list', catalogue: 'list' };
 try { var pvs = JSON.parse(localStorage.getItem('stewrd_demo_pv') || 'null'); if (pvs) Object.keys(pv).forEach(function (k) { if (/^(list|plan|3d)$/.test(pvs[k])) pv[k] = pvs[k]; }); } catch (x) {}
@@ -213,9 +213,26 @@ function placePanel(o) { p3opt.route = !!o.route; p3opt.plan = !!o.plan; if (o.p
   var ctrl = '<div class="p3-tools glass"><span class="chips" role="group" aria-label="Floors">' + [['ALL', 'Whole house'], ['GF', 'Ground floor'], ['LG', 'Lower ground']].map(function (l) { return '<button type="button" class="chip" data-p3lv="' + l[0] + '" aria-pressed="' + (p3opt.level === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</span>' +
     (o.route ? '<button type="button" class="chip" data-p3="route" aria-pressed="' + p3opt.route + '">Walk round</button>' : '') + (o.plan ? '' : '<button type="button" class="chip" data-p3="roof" aria-pressed="' + p3opt.roof + '">Roofs</button>') + '</div>';
   setTimeout(mountPlace, 0);
-  return pn(o.h, '<div class="p3' + (o.short ? ' short' : '') + '" id="p3" data-k="' + view + (o.plan ? '-plan' : '-3d') + '"><div class="p3-stage"></div><div class="p3-pins"></div>' + ctrl + '<p class="p3-load" role="status">Loading the model…</p>' +
-    '<p class="p3-cred">Model: Yilun Zhu, from Yilun\'s measured drawings and Rhino model. Rooms use the condition report\'s numbers.</p></div>' +
+  return pn(o.h, '<div class="p3box' + (o.route ? ' wk' : '') + '"><div class="p3' + (o.short ? ' short' : '') + '" id="p3" data-k="' + view + (o.plan ? '-plan' : '-3d') + '"><div class="p3-stage"></div><div class="p3-pins"></div>' + ctrl + '<p class="p3-load" role="status">Loading the model…</p>' +
+    '<p class="p3-cred">Model: Yilun Zhu, from Yilun\'s measured drawings and Rhino model. Rooms use the condition report\'s numbers.</p></div>' + (o.route ? cardPop() : roomPop()) + '</div>' + (o.route ? wStrip() : '') +
     (o.route ? '' : '<div class="p3-un"><span>Not on the model yet</span>' + unplaced().map(function (u) { return '<button type="button" class="chip" data-room="' + esc(u[0]) + '" aria-pressed="' + (roomSel === u[0]) + '">' + esc(u[0]) + ' <small>' + u[1] + '</small></button>'; }).join('') + '</div>'), { dk: true, cls: 'p3pn ' + (o.cls || ''), t: o.t || 't-kb', side: o.side }); }
+/* pop-outs beside the model: a room's parts, or today's walk-round card */
+var wcur = null;
+function roomPop() { if (!roomSel) return '';
+  var L = partsIn(roomSel), w = worst(L), r = TROOMS.filter(function (x) { return x.n === roomSel; })[0];
+  return '<aside class="p3-pop glass" aria-label="' + esc(roomSel) + '"><div class="pp-h"><h3>' + esc(roomSel) + (r && r.m ? ' <small>' + esc(r.m) + '</small>' : '') + '</h3><button type="button" class="pp-x" data-room="" aria-label="Close">✕</button></div>' +
+    '<p class="pp-s">' + L.length + (L.length === 1 ? ' part' : ' parts') + (w ? ', worst ' + mark(w) : '') + (r ? '' : '. Not on the model yet') + '</p>' +
+    '<ul class="mini pp-l">' + L.map(function (e) { return '<li><button type="button" data-open="' + e.ref + '">' + tile(e) + '<span>' + esc(title(e)) + '<small>' + esc(e.ref) + ', ' + esc(last(e)) + '</small></span>' + mark(e.condition) + '</button></li>'; }).join('') + '</ul>' +
+    (view === 'parts' ? '' : '<button type="button" class="btn line pp-go" data-room="' + esc(roomSel) + '" data-goto="parts">Open in the parts register</button>') + '</aside>'; }
+function curCard() { if (wcur == null) { wcur = 0; for (var k = 0; k < P.length; k++) if (S.ans[k] == null) { wcur = k; break; } } return wcur; }
+function cardPop() { var i = curCard(), p = P[i], e = byRef[p.r], a = S.ans[i];
+  return '<article class="p3-pop glass wc-pop' + (a != null ? ' done' : '') + '" aria-label="Card ' + (i + 1) + ' of ' + P.length + '"><div class="pp-h"><span class="pp-n">Card ' + (i + 1) + ' of ' + P.length + '</span><span class="pp-nav"><button type="button" data-wc="' + ((i + P.length - 1) % P.length) + '" aria-label="Previous card">‹</button><button type="button" data-wc="' + ((i + 1) % P.length) + '" aria-label="Next card">›</button></span></div>' +
+    '<button class="ph-img" type="button" data-open="' + e.ref + '" aria-label="Open ' + esc(title(e)) + '"><img src="' + img(e.ref) + '" alt="' + esc(title(e)) + '" width="560" height="350"/></button>' +
+    '<span class="pt">' + tile(e) + esc(place(e)) + '</span><h3 tabindex="-1" id="wch">' + esc(p.t) + '</h3><p class="wy">' + esc(p.w) + '</p>' +
+    '<div class="ans" role="group" aria-label="Your answer">' + ANS.map(function (x, j) { return '<button type="button" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (a === j) + '">' + x + '</button>'; }).join('') + '</div></article>'; }
+function wStrip() { var c = curCard(); return '<ol class="wstrip" aria-label="Today\'s cards">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
+  return '<li><button type="button" data-wc="' + i + '"' + (i === c ? ' aria-current="true"' : '') + ' aria-label="Card ' + (i + 1) + ': ' + esc(p.t) + (a == null ? '' : ', ' + ANS[a]) + '"><img src="' + img(e.ref) + '" alt="" width="96" height="64"/><b>' + (i + 1) + '</b><span>' + esc(p.t) + '</span><em>' + (a == null ? 'To do' : ANS[a]) + '</em></button></li>'; }).join('') + '</ol>'; }
+function goCard(i, focus) { wcur = i; render(); if (P3) P3.select('card' + i), P3.fly('card' + i); if (focus) { var h = $('#wch'); if (h) h.focus({ preventScroll: true }); } }
 function whereIs(e) { var r = TROOMS.filter(function (x) { return x.n === roomOf(e); })[0];
   if (!r) return '<h3 class="dp-h">Where it is</h3><p style="margin-top:4px">' + esc(B[e.building] + ', ' + roomOf(e)) + '. The condition report gives no plan for this room, so it is not on the model yet.</p><button type="button" class="linkish" data-room="' + esc(roomOf(e)) + '" data-goto="parts" style="font-size:15px;min-height:0;margin-top:4px">Every part in this room</button>';
   if (!PB[r.lv]) return '<h3 class="dp-h">Where it is</h3><p style="margin-top:4px">' + esc(r.n) + ', ' + LVN[r.lv].toLowerCase() + '</p>';
@@ -229,11 +246,11 @@ function placeData() {
     return { id: r.n, name: r.n, lv: r.lv, x: r.x, y: r.y, h: r.h, n: L.length || '', worst: w, sym: w ? SYM[w] : '', label: r.n + ', ' + L.length + ' parts' + (w ? ', worst ' + w : '') }; });
   var route = P.map(function (p, i) { var e = byRef[p.r], r = TROOMS.filter(function (t) { return t.n === roomOf(e) && t.lv !== 'ST'; })[0] || { x: 7.2, y: 4.1, lv: 'GF' }; return { x: r.x + (i % 2 ? .5 : -.5), y: r.y + (i % 3) * .4, lv: r.lv, h: (r.h || 1.4) + .3 }; });
   route.forEach(function (r, i) { var p = P[i]; pins.push({ id: 'card' + i, name: p.t.split(':')[0].split(',')[0].slice(0, 26), lv: r.lv, x: r.x, y: r.y, h: r.h + .9, route: i + 1, label: 'Walk-round card ' + (i + 1) + ': ' + p.t, card: p.r }); });
-  return { model: 'model/waller-house.gltf.json', tiles: EL.slice(0, 40).map(tid).filter(function (v, i, a) { return a.indexOf(v) === i; }), pins: pins, route: route };
+  return { model: 'model/waller-house.gltf.json?v=20261212g', tiles: EL.slice(0, 40).map(tid).filter(function (v, i, a) { return a.indexOf(v) === i; }), pins: pins, route: route };
 }
 function mountPlace() { var host = document.getElementById('p3'); if (!host) return;
   if (host._p3) { P3 = host._p3; P3.apply(p3opt); P3.select(roomSel); return; }
-  import('./place3d.js').then(function (m) { if (!document.body.contains(host) || host._p3) return; P3 = host._p3 = m.mount(host, placeData()); if (!P3) return; P3.apply(p3opt); P3.plan(p3opt.plan); if (roomSel) { P3.select(roomSel); P3.fly(roomSel); } })
+  import('./place3d.js?v=20261212g').then(function (m) { if (!document.body.contains(host) || host._p3) return; P3 = host._p3 = m.mount(host, placeData()); if (!P3) return; P3.apply(p3opt); P3.plan(p3opt.plan); if (roomSel) { P3.select(roomSel); P3.fly(roomSel); } })
     .catch(function () { var l = host.querySelector('.p3-load'); if (l) l.textContent = ''; host.classList.add('is-still'); var st = host.querySelector('.p3-stage'); if (st) st.innerHTML = '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with room pins">'; }); }
 
 /* ---------- areas ---------- */
@@ -262,11 +279,10 @@ V.notice = function () { var n = nAns();
   if (n) dock('<span class="note">' + n + ' of 8 checked</span><a class="btn solid" href="#record">' + (n === 8 ? 'Next: the logbook' : 'Go to the logbook') + '</a>');
   return ph({ cyc: 'notice', sub: 'Eight things to look at today, from last time\'s watch list and this place\'s risks. Water comes first.', seed: 1 }) +
     '<div class="kpis k4">' + kpi('Checked', n + ' of 8', 'cards today', '', 't-kd') + kpi('Changed', P.filter(function (p, i) { return S.ans[i] === 1; }).length, 'logged as you go', '', 't-cq') + kpi('Could not see', P.filter(function (p, i) { return S.ans[i] === 2; }).length, 'back next time', '', 't-cs') + kpi('Start', 'Outside', 'roofs, gutters, valleys', '', 't-cb') + '</div>' +
-    (NARROW.matches ? '' : routePn()) +
-    pn("Today's cards", '<div class="cards">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
+    routePn() + (0 ? pn("Today's cards", '<div class="cards">' + P.map(function (p, i) { var e = byRef[p.r], a = S.ans[i];
       return '<article class="wc' + (a != null ? ' done' : '') + '"><button class="ph-img" type="button" data-open="' + e.ref + '" aria-label="Open ' + esc(title(e)) + '"><img src="' + img(e.ref) + '" alt="' + esc(title(e)) + '" width="560" height="420"/><span class="no glass">' + (i + 1) + '</span></button>' +
         '<div class="bd"><span class="pt">' + tile(e) + esc(place(e)) + '</span><h3>' + esc(p.t) + '</h3><p class="wy">' + esc(p.w) + '</p>' +
-        '<div class="ans" role="group" aria-label="Your answer">' + ANS.map(function (x, j) { return '<button type="button" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (a === j) + '">' + x + '</button>'; }).join('') + '</div></div></article>'; }).join('') + '</div>', { t: 't-kd', side: 'Changed opens a quick log' }) + (NARROW.matches ? routePn() : '');
+        '<div class="ans" role="group" aria-label="Your answer">' + ANS.map(function (x, j) { return '<button type="button" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (a === j) + '">' + x + '</button>'; }).join('') + '</div></div></article>'; }).join('') + '</div>', { t: 't-kd', side: 'Changed opens a quick log' }) : '');
 };
 function logRows() { var L = S.log.map(function (l, i) { return { ref: l.ref, c: l.c, d: l.d, n: l.n, src: l.src, o: 100000 + i }; });
   EL.forEach(function (e, i) { if (e.base) L.push({ ref: e.ref, c: e.base, d: '20 Nov 2025', n: e.defect, src: 'Condition report', o: i }); }); return L; }
@@ -415,21 +431,22 @@ function csv() { var rows = [['Part', 'Building', 'Where', 'Element', 'Defect', 
 
 /* ---------- events ---------- */
 document.addEventListener('click', function (ev) {
-  var t = ev.target.closest('[data-cat],[data-ck],[data-room],[data-pv],[data-clear],[data-p3],[data-p3lv],[data-sel],[data-sort],[data-go],#placeBtn2,[data-open],[data-close],[data-log],[data-check],[data-accept],[data-pick],[data-mf],.ans button,#closeBtn,#resetBtn,#csvBtn,#scrim,#placeBtn,#moreBtn,#menu a');
+  var t = ev.target.closest('[data-cat],[data-ck],[data-room],[data-pv],[data-clear],[data-p3],[data-p3lv],[data-sel],[data-sort],[data-go],#placeBtn2,[data-open],[data-close],[data-log],[data-check],[data-accept],[data-pick],[data-mf],[data-wc],.ans button,#closeBtn,#resetBtn,#csvBtn,#scrim,#placeBtn,#moreBtn,#menu a');
   if (!t) return;
   if (t.closest('#menu') && t.tagName === 'A') return closeSheet();
   if (t.id === 'placeBtn2') return placeMenu();
   if (t.dataset.cat) { csel = +t.dataset.cat; lastFocus = t; if (!WIDE.matches) { return sheet(catPane().replace('class="dp"', 'class="dp-s"')); }
     $('#dp-cat').outerHTML = catPane(); document.querySelectorAll('tr[data-cat]').forEach(function (r) { if (r === t) r.setAttribute('aria-selected', 'true'); else r.removeAttribute('aria-selected'); }); return; }
   if (t.dataset.ck != null) { ck = t.dataset.ck; return render(); }
-  if (t.dataset.room != null) { var rm = t.dataset.room; if (/^card\d/.test(rm)) { lastFocus = t; return openPart(P[+rm.slice(4)].r); }
+  if (t.dataset.room != null) { var rm = t.dataset.room; if (/^card\d/.test(rm)) { if (view === 'notice') return goCard(+rm.slice(4), true); lastFocus = t; return openPart(P[+rm.slice(4)].r); }
     roomSel = rm || null; if (P3) { P3.select(roomSel); if (roomSel) P3.fly(roomSel); else P3.home(); }
-    if (pv[view] != null && !t.dataset.goto) { render(); if (roomSel) toast('Showing ' + roomSel + ' only.'); return; }
+    if ((pv[view] != null || view === 'overview') && !t.dataset.goto) { render(); var pp = $('.p3-pop'); if (pp && NARROW.matches) pp.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (roomSel) { if (pv.parts === 'list') pv.parts = '3d'; savePv(); closeSheet(); if (view === 'parts') render(); else { keepRoom = true; location.hash = '#parts'; } } return; }
   if (t.hasAttribute('data-clear')) { q = ''; cq = ''; ck = ''; filt.b = filt.c = filt.k = ''; roomSel = null; if (P3) { P3.select(null); P3.home(); } render(); return; }
   if (t.dataset.pv) { if (pv[view] == null) return; pv[view] = t.dataset.pv; savePv(); closeSheet(); render(); return; }
   if (t.dataset.p3lv) { p3opt.level = t.dataset.p3lv; document.querySelectorAll('[data-p3lv]').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); if (P3) P3.apply(p3opt); return; }
   if (t.dataset.p3) { var k3 = t.dataset.p3; p3opt[k3] = !p3opt[k3]; t.setAttribute('aria-pressed', p3opt[k3]); if (P3) P3.apply(p3opt); return; }
+  if (t.dataset.wc != null) return goCard(+t.dataset.wc, true);
   if (t.dataset.go) { location.hash = t.dataset.go; return; }
   if (t.dataset.sort) { var ps = t.dataset.sort.split(':'), so = srt[ps[0]]; if (so.k === ps[1]) so.d = -so.d; else { so.k = ps[1]; so.d = 1; } return render(); }
   if (t.dataset.sel) { var pr = t.dataset.sel.split(':'); sel[pr[0]] = pr[1]; lastFocus = t;
@@ -448,9 +465,11 @@ document.addEventListener('click', function (ev) {
   if (t.id === 'closeBtn') return toast('Check-up 1 closed. The watched parts are on the cards for 20 February 2026.');
   if (t.id === 'csvBtn') return csv();
   if (t.id === 'resetBtn') { S = { ans: {}, log: [] }; save(); applyLog(); location.hash = '#overview'; render(); return toast('The demo is back to the start.'); }
-  if (t.dataset.i != null) { var i = +t.dataset.i, j = +t.dataset.j; S.ans[i] = j; save(); var p = P[i];
-    if (j === 1) { render(); return openLog(p.r); }
-    var y = scrollY; render(); scrollTo(0, y); var fb = document.querySelector('[data-i="' + i + '"][data-j="' + j + '"]'); if (fb) fb.focus({ preventScroll: true }); toast(j === 0 ? 'Checked. No change.' : 'Noted. It comes back on the next walk round.'); }
+  if (t.dataset.i != null) { var i = +t.dataset.i, j = +t.dataset.j; S.ans[i] = j; save(); var p = P[i], nx = null;
+    for (var k = 1; k <= P.length; k++) { var c = (i + k) % P.length; if (S.ans[c] == null) { nx = c; break; } }
+    var y = scrollY; if (nx != null) wcur = nx; render(); scrollTo(0, y); if (P3 && nx != null) { P3.select('card' + nx); P3.fly('card' + nx); }
+    if (j === 1) return openLog(p.r);
+    var h = $('#wch'); if (h) h.focus({ preventScroll: true }); toast((j === 0 ? 'Checked. No change.' : 'Noted. It comes back on the next walk round.') + (nx != null ? ' Next: card ' + (nx + 1) + '.' : ' All eight checked.')); }
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheet(); if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('tr[data-open],tr[data-sel],tr[data-go],tr[data-cat]')) { ev.target.click(); } });
 document.addEventListener('change', function (ev) { var m = { fb: 'b', fk: 'k', fc: 'c', fs: 'sort' }; if (m[ev.target.id]) { filt[m[ev.target.id]] = ev.target.value; render(); } });
