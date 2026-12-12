@@ -1,30 +1,28 @@
-<p align="center">
-  <img src="assets/stewrd-mark.svg" alt="" width="96" height="96">
-</p>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
+    <img src="docs/readme/banner-light.png" alt="STEWRD: a logbook for a place that tells you what to look after next, and why" width="100%">
+  </picture>
+</h1>
 
-<h1 align="center">STEWRD</h1>
-
 <p align="center">
-  <b>A logbook for a place that tells you what to look after next, and why.</b><br>
   Free tools that help volunteers, owners and community groups<br>
   walk round a heritage place, log what has changed and see what matters most.
 </p>
 
 <p align="center">
   <a href="https://mightytonylun.github.io/stewrd/"><img alt="Open the site" src="https://img.shields.io/badge/Open-the%20site-23201C?style=flat-square"></a>
-  <a href="https://mightytonylun.github.io/stewrd/roadmap.html"><img alt="Roadmap" src="https://img.shields.io/badge/Roadmap-12%20Dec%202026-6F8FB0?style=flat-square"></a>
-  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=C27650&label=Release"></a>
-  <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-D2AE5E?style=flat-square">
+  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=5A534A&label=Release"></a>
+  <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-5A534A?style=flat-square">
   <a href="LICENSE.md"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-5A534A?style=flat-square"></a>
-  <img alt="Presented at ICOMOS GA 2026, Kuching" src="https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-8DAE8E?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/"><b>Open the site</b></a> ·
-  <a href="https://mightytonylun.github.io/stewrd/agent-1/">Check a photo</a> ·
-  <a href="https://mightytonylun.github.io/stewrd/demo/">Waller House demo</a> ·
-  <a href="https://mightytonylun.github.io/stewrd/roadmap.html">Roadmap</a> ·
-  <a href="https://mightytonylun.github.io/stewrd/research.html">Research</a> ·
+  <a href="https://mightytonylun.github.io/stewrd/"><b>Open the site</b></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/agent-1/">Check a photo</a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/demo/">Waller House demo</a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/roadmap.html">Roadmap</a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/research.html">Research</a>&nbsp;&nbsp;&nbsp;
   <a href="https://github.com/mightytonylun/stewrd-skills">STEWRD Skills</a>
 </p>
 
@@ -44,19 +42,33 @@
 > [tell us what you find](https://github.com/mightytonylun/stewrd/issues).**
 
 <p align="center">
-  <a href="#four-plain-steps">Four plain steps</a> ·
-  <a href="#functions">Functions</a> ·
-  <a href="#a-check-up">A check-up</a> ·
-  <a href="#what-comes-after-the-archive">What comes after the archive?</a> ·
-  <a href="#get-started">Get started</a> ·
-  <a href="#status">Status</a> ·
-  <a href="#research">Research</a> ·
+  <a href="#four-plain-steps">Four plain steps</a>&nbsp;&nbsp;&nbsp;
+  <a href="#functions">Functions</a>&nbsp;&nbsp;&nbsp;
+  <a href="#a-check-up">A check-up</a>&nbsp;&nbsp;&nbsp;
+  <a href="#what-comes-after-the-archive">What comes after the archive?</a>&nbsp;&nbsp;&nbsp;
+  <a href="#get-started">Get started</a>&nbsp;&nbsp;&nbsp;
+  <a href="#status">Status</a>&nbsp;&nbsp;&nbsp;
+  <a href="#research">Research</a>&nbsp;&nbsp;&nbsp;
   <a href="#licence-and-credits">Licence</a>
 </p>
 
 <br>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.png">
+    <img src="docs/readme/divider-light.png" alt="" width="100%">
+  </picture>
+</p>
+
 ## Four plain steps
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/steps-dark.png">
+    <img src="docs/readme/steps-light.png" alt="Notice: walk round. Record: log something. Read: what matters most. Tend: plan the work." width="100%">
+  </picture>
+</p>
 
 STEWRD puts into practice **NRRT** (Notice, Record, Read, Tend), an everyday care cycle for
 custodians who are not specialists. On screen you only ever see the plain words.
@@ -241,7 +253,12 @@ stewrd/
 
 </details>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.png">
+    <img src="docs/readme/divider-light.png" alt="" width="100%">
+  </picture>
+</p>
 
 ## Licence and credits
 
