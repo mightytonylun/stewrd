@@ -436,3 +436,17 @@ ul.card-list li .cond { white-space: nowrap; }
   .btn { padding: 0 18px; min-height: 52px; }
   .actions { gap: 10px; margin-top: 28px; }
 }
+
+/* ---------- shaped around your place, and contact ---------- */
+.shape { background: var(--paper); }
+.shape-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+.shape-note { margin-top: 14px; color: var(--mute); font-size: var(--t-small); }
+.shape-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 32px; padding-top: 8px; }
+.shape-list li { border-top: 1px solid var(--line); padding-top: 18px; }
+.shape-list p { color: var(--mute); margin-top: 8px; }
+@media (max-width: 860px) { .shape-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .shape-list { grid-template-columns: minmax(0, 1fr); gap: 20px; } .shape-list li { padding-top: 14px; } }
+.contact { background: var(--paper-2); }
+.contact-in h2 { font-size: var(--t-h2); }
+.contact .lede { max-width: 32em; }
+.contact { padding: clamp(64px, 8vw, 112px) 0; }
