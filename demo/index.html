@@ -265,6 +265,41 @@
   .seg button[aria-pressed=true]{background:#23201C;color:#F5F0E6}
   .seg button:focus-visible{outline:3px solid var(--focus,#4F6F90);outline-offset:-3px}
   .p3.short{height:min(52vh,480px);min-height:340px}
+  /* pop-outs beside the model: a room's parts, or today's walk-round card */
+  .p3box{position:relative}
+  .p3-pop{position:absolute;right:12px;top:12px;max-height:calc(100% - 24px);overscroll-behavior:contain;width:min(360px,42%);overflow:auto;padding:12px 14px 14px;border-radius:16px;background:rgba(250,246,238,.94);color:#23201C;box-shadow:0 18px 40px rgba(0,0,0,.35);z-index:3}
+  .p3-pop .pp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .p3-pop h3{font-size:18px;line-height:1.25}.p3-pop h3 small{font-weight:400;color:var(--mute);font-size:15px}
+  .pp-x,.pp-nav button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:700}
+  .pp-x:hover,.pp-nav button:hover{background:rgba(35,32,28,.08)}
+  .pp-x:focus-visible,.pp-nav button:focus-visible{outline:3px solid var(--focus,#4F6F90)}
+  .pp-nav{display:flex;gap:2px}.pp-n{font-weight:700;font-size:15px;color:var(--mute)}
+  .pp-s{font-size:15px;color:var(--mute);margin:2px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pp-l{margin:0}.pp-l button span{white-space:normal}.pp-go{margin-top:10px;width:100%}
+  .wc-pop .ph-img{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;margin:6px 0 8px}
+  .wc-pop .ph-img img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block}
+  .wc-pop .pt{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--mute)}
+  .wc-pop h3{margin-top:4px}.wc-pop h3:focus{outline:none}
+  .wc-pop .wy{color:var(--mute);font-size:15px;line-height:1.35;margin-top:4px}
+  .wc-pop .ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+  .wc-pop .ans button{min-height:50px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--card);font-weight:700;font-size:14.5px;line-height:1.1;padding:2px;cursor:pointer;color:#23201C}
+  .wc-pop .ans button[aria-pressed=true]{background:#23201C;color:#F5F0E6;border-color:#23201C}
+  .p3box.wk .p3{height:min(58vh,560px);min-height:440px}
+  .wstrip{list-style:none;margin:0;padding:10px 12px 12px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;border-top:1px solid rgba(245,240,230,.12)}
+  .wstrip button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 6px;width:100%;padding:6px;border-radius:12px;border:1.5px solid rgba(245,240,230,.18);color:#F5F0E6;position:relative}
+  .wstrip img{grid-column:1/-1;width:100%;height:56px;object-fit:cover;border-radius:8px;display:block}
+  .wstrip b{width:22px;height:22px;border-radius:50%;background:var(--fair);color:#23201C;display:grid;place-items:center;font-size:12.5px;position:absolute;left:10px;top:10px}
+  .wstrip span{grid-column:1/-1;font-size:13.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .wstrip em{grid-column:1/-1;font-style:normal;font-size:12.5px;opacity:.7}
+  .wstrip button[aria-current=true]{background:#F5F0E6;color:#23201C;border-color:#F5F0E6}
+  .wstrip button:focus-visible{outline:3px solid var(--focus-dark,#9DB8D6);outline-offset:2px}
+  @media (max-width:900px){
+    .p3-pop{position:static;width:auto;max-height:none;margin:0;border-radius:0;box-shadow:none;border-top:1px solid rgba(35,32,28,.12)}
+    .p3box.wk .p3{height:300px;min-height:260px}
+    .wstrip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+    .wstrip li{flex:0 0 132px;scroll-snap-align:start}
+  }
+
   .where{display:flex;gap:14px;align-items:flex-start;margin-top:8px;font-size:16px}
   .where .wi{position:relative;display:inline-block;flex:none;background:#F5F0E6;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(35,32,28,.12)}
   .where img{display:block;max-height:200px;max-width:220px;width:auto;height:auto}
@@ -346,7 +381,7 @@
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog" aria-labelledby="sheetH"></aside>
 <div class="toast glass" id="toast" role="status" hidden></div>
-<script src="demo.js"></script>
+<script src="demo.js?v=20261212g"></script>
 <script src="../assets/glass.js" defer></script>
 </body>
 </html>

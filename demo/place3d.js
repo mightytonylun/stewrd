@@ -1,5 +1,5 @@
-/* STEWRD demo: the place model. Yilun Zhu's light model of the Waller House (traced from Yilun's 2023 measured drawings,
-   built in Blender for the "STEWRD place twin"), shown with three.js. Floors are laid with the demo's own encaustic tiles;
+/* STEWRD demo: the place model. A deliberately simple massing of the Waller House (house block, roofs and chimneys) from
+   Yilun Zhu's Rhino site model, with the floors of Yilun's light twin, shown with three.js as a white study model;
    pins carry the condition of the parts in each room; the walk-round route is traced through the house. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -66,6 +66,7 @@ export function mount(host, D) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.ShadowMaterial({ opacity: .35 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -2.47; ground.receiveShadow = true; scene.add(ground);
   /* a calm white study model: translucent walls and roofs with light edges, solid pale floors so the rooms read */
   const MAT = { wall: new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .8, flatShading: true, transparent: true, opacity: .72, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [cut, low] }),
+    ground: new THREE.MeshStandardMaterial({ color: '#5A5249', roughness: 1, transparent: true, opacity: .45, depthWrite: false }),
     floor: new THREE.MeshStandardMaterial({ color: '#E9E2D4', roughness: .95, flatShading: true, clippingPlanes: [cut, low] }),
     glass: new THREE.MeshStandardMaterial({ color: '#A9BFD6', roughness: .15, transparent: true, opacity: .35, clippingPlanes: [cut, low] }),
     roof: new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .9, side: THREE.DoubleSide, flatShading: true, transparent: true, opacity: .3, depthWrite: false }),
@@ -74,15 +75,13 @@ export function mount(host, D) {
   const house = new THREE.Group(); scene.add(house);
   const roofG = new THREE.Group(); house.add(roofG); roofG.visible = false;
   /* laundry and garage roofs; the house roofs come from Yilun's Rhino model */
-  for (const r of [ROOFS.P, ROOFS.Ga]) { const pos = []; for (const f of r.f) for (let k = 1; k < f.length - 1; k++) for (const i of [f[0], f[k], f[k + 1]]) { const v = V(...r.v[i]); pos.push(v.x, v.y, v.z); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, MAT.roof); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), MAT.redge)); roofG.add(m); }
   loadModel(D.model).then(g => {
     g.scene.updateMatrixWorld(true);
     const roofs = [];
     g.scene.traverse(o => { if (!o.isMesh) return; const n = o.name;
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
       if (/Roof/.test(n)) { o.material = MAT.roof; o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 20), MAT.redge)); roofs.push(o); return; }
+      if (/Ground/.test(n)) { o.material = MAT.ground; o.renderOrder = -1; return; }
       o.material = /Floor/.test(n) ? MAT.floor : /Window/.test(n) ? MAT.glass : MAT.wall;
       o.castShadow = false; o.receiveShadow = false; o.renderOrder = /Floor/.test(n) ? 0 : 1;
       if (!/Window|Floor/.test(n)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 25), MAT.edge)); });
@@ -109,14 +108,17 @@ export function mount(host, D) {
   let tw = null; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let plan = false; const UP = new THREE.Vector3(0, 1, 0.001);
   function go(t1, p1) { tw = { s: performance.now(), d: RM ? 1 : 700, t0: ctl.target.clone(), p0: cam.position.clone(), t1, p1 }; }
-  function fly(id) { const x = pins.find(q => q.p.id === id); if (!x) return; const t = x.v.clone(); go(t, plan ? t.clone().addScaledVector(UP, 26) : t.clone().add(new THREE.Vector3(9, 13, 13))); }
+  function fly(id) { const x = pins.find(q => q.p.id === id); if (!x) return; const t = x.v.clone(); go(t, plan ? t.clone().addScaledVector(UP, 26) : t.clone().add(new THREE.Vector3(12, 16, 17))); }
   function home() { go(T0, plan ? T0.clone().addScaledVector(UP, 62) : P0); }
   function setPlan(on) { if (on === plan) return; plan = on; ctl.enableRotate = !on; home(); }
-  function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam._inset = -1; cam.updateProjectionMatrix(); }
   const ro = new ResizeObserver(resize); ro.observe(stage); resize();
   const tmp = new THREE.Vector3();
   renderer.setAnimationLoop(() => { if (!document.body.contains(host)) { renderer.setAnimationLoop(null); ro.disconnect(); renderer.dispose(); return; }
     if (tw) { let k = Math.min(1, (performance.now() - tw.s) / tw.d); k = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; ctl.target.lerpVectors(tw.t0, tw.t1, k); cam.position.lerpVectors(tw.p0, tw.p1, k); if (k >= 1) tw = null; }
+    const pop = host.parentElement && host.parentElement.querySelector('.p3-pop'), sw = stage.clientWidth, sh = stage.clientHeight;
+    const inset = pop && pop.offsetParent && getComputedStyle(pop).position === 'absolute' ? pop.offsetWidth + 12 : 0;
+    if (inset !== cam._inset) { cam._inset = inset; if (inset) cam.setViewOffset(sw, sh, inset / 2, 0, sw, sh); else cam.clearViewOffset(); }
     ctl.update(); renderer.render(scene, cam);
     const w = stage.clientWidth, h = stage.clientHeight;
     for (const x of pins) { if (x.hidden) { x.b.style.display = 'none'; continue; } tmp.copy(x.v).project(cam); const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
