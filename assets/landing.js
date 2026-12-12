@@ -1,7 +1,7 @@
 /* STEWRD landing: one pinned chapter, a pointer-led lifted tile, reveal-once, a pausable ticker, copy citation. */
 (function () {
   var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
-  var wide = window.matchMedia('(min-width: 64rem)');
+  var wide = window.matchMedia('(min-width: 64rem), (max-width: 63.99rem) and (min-height: 540px)');
 
   /* reveal once */
   var seen = document.querySelectorAll('[data-reveal], .strip');
@@ -18,13 +18,26 @@
   if (lifted && hero) {
     var raf = 0;
     hero.addEventListener('pointermove', function (ev) {
-      if (!motionOK.matches || ev.pointerType !== 'mouse') return;
+      if (!motionOK.matches) return;
       var r = hero.getBoundingClientRect();
       var x = ((ev.clientX - r.left) / r.width - .5) * 2, y = ((ev.clientY - r.top) / r.height - .5) * 2;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function () { lifted.style.setProperty('--tx', x.toFixed(3)); lifted.style.setProperty('--ty', y.toFixed(3)); });
     });
     hero.addEventListener('pointerleave', function () { lifted.style.setProperty('--tx', 0); lifted.style.setProperty('--ty', 0); });
+    hero.addEventListener('pointerup', function (ev) { if (ev.pointerType !== 'mouse') { lifted.style.setProperty('--tx', 0); lifted.style.setProperty('--ty', 0); } });
+    /* scroll: the tile settles back into its gap as the hero leaves the screen */
+    var floorEl = document.querySelector('.hero-floor'), lraf = 0;
+    function lay() {
+      lraf = 0;
+      if (!motionOK.matches || !floorEl) { lifted.style.setProperty('--k', 1); return; }
+      var r = floorEl.getBoundingClientRect(), vh = window.innerHeight;
+      var c = r.top + r.height / 2, p = Math.min(1, Math.max(0, (vh * .3 - c) / (vh * .4)));
+      lifted.style.setProperty('--k', (1 - p).toFixed(3));
+      lifted.classList.toggle('is-laid', p > .98);
+    }
+    window.addEventListener('scroll', function () { if (!lraf) lraf = requestAnimationFrame(lay); }, { passive: true });
+    lay();
   }
 
   /* ticker pause */
