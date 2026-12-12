@@ -97,7 +97,8 @@
   .k-n{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
   .k-s{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media(max-width:1250px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:640px){.kpis,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.k-n{font-size:24px}}
+  /* on phones the figures are one swipeable row, so today's work is on the first screen */
+  @media(max-width:640px){.kpis,.kpis.k4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -16px 14px;padding:0 16px 4px;scrollbar-width:none}.kpis::-webkit-scrollbar{display:none}.kpi{flex:0 0 42%;scroll-snap-align:start}.k-n{font-size:24px}}
 
   /* panels on one grid */
   .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:16px}
@@ -258,6 +259,26 @@
   .p3-tools{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border-radius:14px}
   .p3-tools .chip{min-height:38px}
   .is-still .p3-pins,.is-still .p3-tools{display:none}
+    .seg{display:inline-flex;border:1.5px solid #23201C;border-radius:12px;overflow:hidden;flex:none}
+  .seg button{all:unset;cursor:pointer;min-height:42px;padding:0 14px;display:inline-flex;align-items:center;font-weight:700;font-size:16px;color:#23201C}
+  .seg button+button{border-left:1.5px solid #23201C}
+  .seg button[aria-pressed=true]{background:#23201C;color:#F5F0E6}
+  .seg button:focus-visible{outline:3px solid var(--focus,#4F6F90);outline-offset:-3px}
+  .p3.short{height:min(52vh,480px);min-height:340px}
+  .where{display:flex;gap:14px;align-items:flex-start;margin-top:8px;font-size:16px}
+  .where .wi{position:relative;display:inline-block;flex:none;background:#F5F0E6;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(35,32,28,.12)}
+  .where img{display:block;max-height:200px;max-width:220px;width:auto;height:auto}
+  .where .dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--poor);box-shadow:0 0 0 3px #F5F0E6,0 0 0 5px #23201C}
+  .where .linkish{font-size:15px;min-height:0;margin-top:6px;text-align:left}
+  .count .chip{min-height:34px;margin-left:4px}
+  @media (max-width:900px){.iso-stage{order:-1}.ph-act .seg{order:-1;width:100%}.ph-act .seg button{flex:1;justify-content:center}}
+  .empty{margin:6px 0 10px;font-size:16px}
+  @media (max-width:900px){.grid>.p3pn.c12{order:5}}
+  .pn.iso{display:grid}
+  .iso .chips{margin-top:12px}
+  .iso-card li>span{flex:1;min-width:0}
+  .iso-card li>button.linkish{text-align:left}
+  .iso-card .mute{color:var(--cream-mute)}
   .rail>*{flex-shrink:0}
   .p3-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .p3-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--cream-mute);font-size:16px;pointer-events:none}

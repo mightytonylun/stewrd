@@ -31,7 +31,10 @@ function planarUV(geo, m, s) { const p = geo.attributes.position, uv = new Float
 
 /* Load the glTF without the loader fetching its embedded data: URI (some hosts block that):
    read the JSON, decode the buffer, and hand the loader one in-memory GLB. */
-async function loadModel(url) {
+let GLB = null; // fetched and packed once per page, reused each time a view mounts the model
+function loadModel(url) { if (!GLB) GLB = packModel(url); GLB.catch(() => { GLB = null; });
+  return GLB.then(buf => new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no))); }
+async function packModel(url) {
   const res = await fetch(url); if (!res.ok) throw new Error('model ' + res.status);
   const j = await res.json(), b64 = j.buffers[0].uri.split(',')[1], bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
   delete j.buffers[0].uri; j.buffers[0].byteLength = bin.length;
@@ -40,7 +43,7 @@ async function loadModel(url) {
   dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
   dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); out.fill(0x20, 20, 20 + jl); out.set(js, 20);
   const o = 20 + jl; dv.setUint32(o, bl, true); dv.setUint32(o + 4, 0x004E4942, true); out.set(bin, o + 8);
-  return new Promise((ok, no) => new GLTFLoader().parse(out.buffer, '', ok, no));
+  return out.buffer;
 }
 export function still(host) {
   const st = host.querySelector('.p3-stage'), l = host.querySelector('.p3-load'); host.classList.add('is-still');
@@ -54,6 +57,8 @@ export function mount(host, D) {
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
   const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.minDistance = 8; ctl.maxDistance = 90; ctl.maxPolarAngle = 1.35;
+  // on touch screens one finger still scrolls the page up and down; sideways turns the model, two fingers zoom
+  if (matchMedia('(pointer: coarse)').matches) renderer.domElement.style.touchAction = 'pan-y';
   const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99), low = new THREE.Plane(new THREE.Vector3(0, 1, 0), 99);
   scene.add(new THREE.HemisphereLight(0xfff6e8, 0x3a342d, 1.5));
   const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(20, 32, 18); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -97,8 +102,11 @@ export function mount(host, D) {
     pins.forEach(x => { x.hidden = !(level === 'ALL' || x.p.lv === level || (level === 'GF' && x.p.lv === 'ST')) || (x.p.route && !routeLine.visible); }); }
   const T0 = V(10, 1, -1), P0 = T0.clone().add(new THREE.Vector3(26, 31, 36)); cam.position.copy(P0); ctl.target.copy(T0);
   let tw = null; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fly(id) { const x = pins.find(q => q.p.id === id); if (!x) return; const t = x.v.clone(); tw = { s: performance.now(), d: RM ? 1 : 700, t0: ctl.target.clone(), p0: cam.position.clone(), t1: t, p1: t.clone().add(new THREE.Vector3(9, 13, 13)) }; }
-  function home() { tw = { s: performance.now(), d: RM ? 1 : 700, t0: ctl.target.clone(), p0: cam.position.clone(), t1: T0, p1: P0 }; }
+  let plan = false; const UP = new THREE.Vector3(0, 1, 0.001);
+  function go(t1, p1) { tw = { s: performance.now(), d: RM ? 1 : 700, t0: ctl.target.clone(), p0: cam.position.clone(), t1, p1 }; }
+  function fly(id) { const x = pins.find(q => q.p.id === id); if (!x) return; const t = x.v.clone(); go(t, plan ? t.clone().addScaledVector(UP, 26) : t.clone().add(new THREE.Vector3(9, 13, 13))); }
+  function home() { go(T0, plan ? T0.clone().addScaledVector(UP, 62) : P0); }
+  function setPlan(on) { if (on === plan) return; plan = on; ctl.enableRotate = !on; home(); }
   function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   const ro = new ResizeObserver(resize); ro.observe(stage); resize();
   const tmp = new THREE.Vector3();
@@ -109,5 +117,5 @@ export function mount(host, D) {
     for (const x of pins) { if (x.hidden) { x.b.style.display = 'none'; continue; } tmp.copy(x.v).project(cam); const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
       x.b.style.display = vis ? '' : 'none'; x.b.style.transform = `translate(${(tmp.x + 1) / 2 * w}px,${(1 - tmp.y) / 2 * h}px) translate(-50%,-100%)`; } });
   apply({ level: 'ALL', route: true });
-  return { apply, fly, home, select(id) { pins.forEach(x => x.b.setAttribute('aria-current', x.p.id === id)); } };
+  return { apply, fly, home, plan: setPlan, select(id) { pins.forEach(x => x.b.setAttribute('aria-current', x.p.id === id)); } };
 }
