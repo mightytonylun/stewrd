@@ -27,14 +27,20 @@ in this repository.
 
 | Font | Used for | Copyright | Licence |
 |---|---|---|---|
-| Fraunces | Headings | © The Fraunces Project Authors | SIL Open Font License 1.1 |
-| Inter | Body text | © The Inter Project Authors | SIL Open Font License 1.1 |
-| Atkinson Hyperlegible | Site text (from December 2026) | © Braille Institute of America | SIL Open Font License 1.1 |
-| JetBrains Mono | Labels and codes (tools and demo) | © The JetBrains Mono Project Authors | SIL Open Font License 1.1 |
+| Fraunces | Headings in the earlier builds in `archive/` | © The Fraunces Project Authors | SIL Open Font License 1.1 |
+| Inter | Body text in the earlier builds in `archive/` | © The Inter Project Authors | SIL Open Font License 1.1 |
+| Atkinson Hyperlegible | All current pages and tools (from December 2026) | © Braille Institute of America | SIL Open Font License 1.1 |
+| JetBrains Mono | Codes in the demo and the earlier builds | © The JetBrains Mono Project Authors | SIL Open Font License 1.1 |
+
+## Libraries in the current site
+
+| Library | Where | Used for | Copyright | Licence |
+|---|---|---|---|---|
+| three.js 0.160.0 | `assets/vendor/three/` (the core build, OrbitControls, GLTFLoader, BufferGeometryUtils) | The plan and 3D views in the demo | © 2010-2023 three.js authors | MIT, see [`assets/vendor/three/LICENSE`](assets/vendor/three/LICENSE) |
 
 ## Libraries in the archive
 
-Loaded from public CDNs by the earlier Agent 2 builds in [`archive/`](archive/). Not included in
+Loaded from public CDNs by the earlier builds of the report form (once Agent 2) in [`archive/`](archive/). Not included in
 this repository, and not used by the current tools.
 
 | Library | Licence |
@@ -47,11 +53,11 @@ this repository, and not used by the current tools.
 
 These are cited or drawn on, not reproduced.
 
-- **Condition levels (Agent 1):** built from ICOMOS condition state definitions and Heritage
+- **Condition levels (Check a photo, Fill in a condition report):** built from ICOMOS condition state definitions and Heritage
   Victoria guidelines.
 - **The Burra Charter:** *The Australia ICOMOS Charter for Places of Cultural Significance, 2013*,
   © Australia ICOMOS Incorporated, through the
-  [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) (Agent 0).
+  [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) (Read your documents).
 
 ## AI providers
 

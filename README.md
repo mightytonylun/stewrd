@@ -1,13 +1,12 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
-    <img src="docs/readme/banner-light.png" alt="STEWRD: a logbook for a place that tells you what to look after next, and why" width="100%">
+    <img src="docs/readme/banner-light.png" alt="STEWRD. STEWRD helps the people who look after heritage places turn the records they already have into a clear next step for care." width="100%">
   </picture>
 </h1>
 
 <p align="center">
-  Free tools that help volunteers, owners and community groups<br>
-  walk round a heritage place, log what has changed and see what matters most.
+  Walk round, log what's changed, and see what to look after next, and why.
 </p>
 
 <p align="center">
@@ -90,17 +89,19 @@ Each function does one job. The numbered agents are now named for what they do.
 | Function | What it's for | Status | Open |
 |---|---|---|---|
 | **Read your documents**<br><sub>Heritage Document Analyser (A0)</sub> | Reads a place's plans, condition reports and significance statements, and drafts a plain-English brief and the walk-round prompts. Set up once. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
-| **Check a photo**<br><sub>Condition Assessor, formerly Agent 1</sub> | Photograph a part of the place; the AI rates it Good, Fair, Poor or Critical with a plain next step. Includes **your logbook**: each part keeps its history, the date it was last checked and what changed since last time, and you can **log something** by hand with no photo or key. Exports CSV and JSON. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
-| **Fill in a condition report**<br><sub>Condition Report Digitiser, formerly Agent 2</sub> | A guided ten-section form for the site visit. Saves sessions, works offline and exports to text. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
+| **Check a photo**<br><sub>Condition Assessor, formerly Agent 1</sub> | Your logbook of every part you've checked. Take a photo, and the AI rates it Good, Fair, Poor or Critical, says what changed since last time and who should act. Each part keeps its history and the date it was last checked, and you can **log something** by hand with no photo or key. Exports CSV and JSON. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
+| **Fill in a condition report**<br><sub>Condition Report Digitiser, formerly Agent 2</sub> | Walk round the place one part at a time, ten parts in all, and finish with a report you can print or share. Works offline. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
 | **What matters most**<br><sub>Maintenance Planner (A3)</sub> | Ranks repairs by urgency, cost and the risk of leaving them. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
 | **Plan the work** | A care plan of small jobs, or deliberate non-action. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
-| **Catalogue**<br><sub>replaces the Archive Organiser (A4)</sub> | Management files, drawings, objects and photos, each linked to the part of the place it is about. | Planned | |
-| **Place model** | A simple digital model of the place, a light digital twin, that its parts and records hang on. | Planned | |
+| **Catalogue**<br><sub>replaces the Archive Organiser (A4)</sub> | Management files, drawings, objects and photos, each linked to the part of the place it is about. | In the demo | [Try it](https://mightytonylun.github.io/stewrd/demo/) |
+| **Place model** | A simple digital model of the place, a light digital twin, that its parts and records hang on. | In the demo | [Try it](https://mightytonylun.github.io/stewrd/demo/) |
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/agent-1/"><img src="docs/screenshots/check-a-photo-logbook.jpg" alt="The logbook in Check a photo: a dark strip of tiles, one per part, then the parts that changed since last time and the parts that need action, each with its condition and the date it was last checked" width="360"></a>
+  <a href="https://mightytonylun.github.io/stewrd/agent-1/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/check-a-photo-phone-dark.jpg"><img src="docs/screenshots/check-a-photo-phone.jpg" alt="Check a photo on a phone: your logbook, with a floor of tiles, one per part, each marked with its condition, and buttons to check a photo or log something" width="300"></picture></a>
+  &nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/agent-2/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/report-form-phone-dark.jpg"><img src="docs/screenshots/report-form-phone.jpg" alt="The report form on a phone: a strip of ten tiles for the ten parts, then one part on screen, Electrical, with four big choices from Good to Critical" width="300"></picture></a>
   <br>
-  <sub>The logbook in Check a photo: what changed since last time, what needs action, and when each part was last checked.</sub>
+  <sub>Check a photo opens on your logbook. The report form shows one part at a time, with the ten parts as a strip of tiles.</sub>
 </p>
 
 <details>
@@ -135,11 +136,11 @@ The Waller House demo runs one full check-up, with the functions working togethe
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-phone.png" alt="The phone walk round for the Waller House: eight things to look at today, with Notice, Record, Read and Tend in a floating bar" width="100%"></a><br>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-phone.png" alt="The demo on a phone: the Waller House overview, with the parts that need action, key figures and a tab bar" width="100%"></a><br>
       <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/">Open it on your phone</a></sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo: the walk round's eight things to look at today beside the whole place as tiles, one per part, with a mark for its condition" width="100%"></a><br>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The demo on a laptop: the Waller House overview in the app, with a side rail, key figures, and the house in 3D with a mark for the condition in each room" width="100%"></a><br>
       <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Open the demo</a></sub>
     </td>
   </tr>
@@ -202,7 +203,7 @@ locally. Each tool is one web page, with no account, no build step and no server
 >   and phone; Read your documents as `heritage-brief` in STEWRD Skills.
 > - **Partly there:** What matters most and Plan the work are shown in the demo with results
 >   prepared in advance; they aren't tools of their own yet.
-> - **Next:** Log something in every tool, the walk round as home, Catalogue and Place model. See the
+> - **Next:** Log something in every tool, the walk round as home, and bringing the Catalogue and Place model from the demo into the live tools. See the
 >   [roadmap](https://mightytonylun.github.io/stewrd/roadmap.html).
 >
 > Feedback from real custodians shapes what comes next. Please

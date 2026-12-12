@@ -1,0 +1,421 @@
+/* STEWRD Check a photo. Home is the logbook; a check is three steps (photo, which part, result).
+   Saved data is unchanged: logbook in localStorage 'stewrd_logbook_v1' ({entries:[{id,part,condition,date,note,source,issues,action,model,thumb}]}),
+   AI keys in 'stewrd_api_key_<provider>', chosen provider in 'stewrd_provider'. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var LB_KEY = 'stewrd_logbook_v1';
+  var CONDS = ['Good', 'Fair', 'Poor', 'Critical'];
+  var SYM = { Good: '●', Fair: '▲', Poor: '■', Critical: '✖' };
+  var WHO = { Good: 'no one yet; keep an eye on it at the next walk round.', Fair: 'you or a handyperson, within the year.', Poor: 'a tradesperson with heritage experience, within three to six months.', Critical: 'a heritage specialist, now. Keep people safe in the meantime.' };
+  var SURE = { high: 'quite sure.', medium: 'fairly sure.', low: 'not very sure; take a closer look.' };
+  var DUE_DAYS = 180;
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtDate(iso) { return new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function pKey(n) { return (n || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  /* each part gets its own encaustic tile, chosen from its name, so it is the same tile every time */
+  var SETS = 'kcap', PATS = 'dqsrb';
+  function tileId(name) { var h = 0, s = pKey(name); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return SETS[h % 4] + PATS[Math.floor(h / 4) % 5]; }
+  function tile(name, style) { return '<svg class="tile" viewBox="0 0 100 100" aria-hidden="true" focusable="false"' + (style ? ' style="' + style + '"' : '') + '><use href="#t-' + tileId(name) + '"/></svg>'; }
+  function mark(c, word) { return c && SYM[c] ? '<span class="mark"><i class="' + c + '" aria-hidden="true">' + SYM[c] + '</i>' + (word === false ? '<span class="vh">' + c + '</span>' : c) + '</span>' : ''; }
+
+  /* ---------- logbook data ---------- */
+  function lbLoad() { try { var d = JSON.parse(store.get(LB_KEY)); return d && Array.isArray(d.entries) ? d : { entries: [] }; } catch (e) { return { entries: [] }; } }
+  function lbSave(d) { if (store.set(LB_KEY, JSON.stringify(d))) return true; toast('Your browser storage is full. Download the logbook, then clear some old photos.'); return false; }
+  function parts() {
+    var by = {};
+    lbLoad().entries.forEach(function (e) { if (!e || !e.part || !e.date) return; var k = pKey(e.part); (by[k] = by[k] || []).push(e); });
+    return Object.keys(by).map(function (k) {
+      var list = by[k].sort(function (a, b) { return b.date.localeCompare(a.date); });
+      return { name: list[0].part, latest: list[0], prev: list[1] || null, all: list };
+    }).sort(function (a, b) { return b.latest.date.localeCompare(a.latest.date); });
+  }
+  function partFor(name) { var k = pKey(name); var ps = parts(); for (var i = 0; i < ps.length; i++) if (pKey(ps[i].name) === k) return ps[i]; return null; }
+  function changed(p) { return p.prev && p.prev.condition !== p.latest.condition; }
+  function daysSince(iso) { return Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); }
+  function changeWords(prev, now) {
+    if (!prev) return 'First check of this part. Next time, STEWRD will tell you what changed.';
+    var d = CONDS.indexOf(now) - CONDS.indexOf(prev.condition);
+    var was = 'Was ' + prev.condition + ' on ' + fmtDate(prev.date);
+    if (d > 0) return was + ', now ' + now + '. It has got worse.';
+    if (d < 0) return was + ', now ' + now + '. It has improved.';
+    return was + '. No change in condition.';
+  }
+  function addEntry(e) {
+    var d = lbLoad();
+    e.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    e.date = e.date || new Date().toISOString();
+    d.entries.push(e);
+    if (!lbSave(d)) return false;
+    render();
+    return true;
+  }
+
+  /* ---------- home ---------- */
+  function rowHTML(p, sub, end) {
+    return '<li><button class="row" type="button" data-part="' + esc(p.name) + '">' + tile(p.name) +
+      '<span><span class="nm">' + esc(p.name) + '</span><span class="sub" style="display:block">' + sub + '</span></span><span class="end">' + end + '</span></button></li>';
+  }
+  function render() {
+    var ps = parts();
+    var ch = ps.filter(changed);
+    var due = ps.filter(function (p) { return daysSince(p.latest.date) >= DUE_DAYS || p.latest.condition === 'Critical'; })
+      .sort(function (a, b) { return CONDS.indexOf(b.latest.condition) - CONDS.indexOf(a.latest.condition) || a.latest.date.localeCompare(b.latest.date); });
+    var old = ps.filter(function (p) { return daysSince(p.latest.date) >= DUE_DAYS; }).length;
+
+    $('summary').textContent = ps.length
+      ? ps.length + (ps.length === 1 ? ' part' : ' parts') + ' logged. ' + (ch.length ? ch.length + ' changed since last time' : 'Nothing changed since last time') +
+        (old ? ', and ' + old + (old === 1 ? ' has' : ' have') + ' not been looked at for six months.' : '.')
+      : 'No parts logged yet. Check a photo, or log something by hand, and each part becomes one tile.';
+
+    var cols = Math.max(3, Math.ceil(Math.sqrt(ps.length * 1.5))), cells = Math.max(cols * 2, Math.ceil(ps.length / cols) * cols);
+    var worse = ps.filter(function (p) { return p.prev && CONDS.indexOf(p.latest.condition) > CONDS.indexOf(p.prev.condition); });
+    $('floor').style.setProperty('--cols', cols);
+    $('floor').innerHTML = ps.map(function (p) {
+      var c = p.latest.condition, pin = c === 'Poor' || c === 'Critical' || changed(p) || (c === 'Fair' && daysSince(p.latest.date) >= DUE_DAYS);
+      return '<button class="iso-t' + (worse.indexOf(p) > -1 ? ' lift' : '') + '" type="button" role="listitem" data-part="' + esc(p.name) + '" title="' + esc(p.name) + ': ' + esc(c) + '">' + tile(p.name) +
+        (pin ? '<span class="iso-pin ' + esc(c) + '" aria-hidden="true">' + (SYM[c] || '?') + '</span>' : '') + '<span class="vh">' + esc(p.name) + ', ' + esc(c) + (changed(p) ? ', changed' : '') + '</span></button>';
+    }).join('') + Array.apply(null, Array(Math.max(0, cells - ps.length))).map(function () { return '<span class="iso-gap" role="presentation"></span>'; }).join('');
+    var bad = ps.filter(function (p) { return (p.latest.condition === 'Poor' || p.latest.condition === 'Critical') && worse.indexOf(p) < 0; });
+    var fair = ps.filter(function (p) { return p.latest.condition === 'Fair' && worse.indexOf(p) < 0; });
+    var steady = ps.length - worse.length - bad.length - fair.length;
+    var li = [];
+    worse.slice(0, 3).forEach(function (p) { li.push('<li>' + mark(p.latest.condition) + '<span><button class="linkish" type="button" data-part="' + esc(p.name) + '" style="min-height:0;padding:0">' + esc(p.name) + '</button>, worse since the last visit</span></li>'); });
+    if (worse.length > 3) li.push('<li>And ' + (worse.length - 3) + ' more got worse</li>');
+    if (bad.length) li.push('<li>' + mark(bad.length === 1 ? bad[0].latest.condition : 'Poor') + '<span>' + (bad.length === 1 ? esc(bad[0].name) + ', still needs repair' : bad.length + ' parts still need repair') + '</span></li>');
+    if (fair.length) li.push('<li>' + mark('Fair') + '<span>' + (fair.length === 1 ? 'One part to watch' : fair.length + ' parts to watch') + '</span></li>');
+    li.push('<li>' + (steady > 0 ? (li.length ? 'Everything else steady' : 'Everything steady') : (li.length ? '' : 'Nothing logged yet')) + '</li>');
+    $('whatChanged').innerHTML = '<p class="k">What changed</p><ul>' + li.filter(function (x) { return x !== '<li></li>'; }).join('') + '</ul>';
+    $('floor').closest('.pn').hidden = !ps.length;
+    $('changedSec').hidden = !ch.length;
+    $('changed').innerHTML = ch.map(function (p) {
+      return rowHTML(p, fmtDate(p.latest.date) + (p.latest.note ? '. ' + esc(p.latest.note) : ''), mark(p.prev.condition) + '<span class="arrow" aria-label="now">→</span>' + mark(p.latest.condition));
+    }).join('');
+    $('dueSec').hidden = !due.length;
+    $('due').innerHTML = due.slice(0, 6).map(function (p) { return rowHTML(p, 'Last looked at ' + fmtDate(p.latest.date), mark(p.latest.condition)); }).join('');
+    $('lists').hidden = !ch.length && !due.length;
+    $('ctAll').textContent = ps.length || ''; $('ctCh').textContent = ch.length || ''; $('ctDue').textContent = due.length || '';
+    $('allSec').hidden = !ps.length;
+    $('emptySec').hidden = !!ps.length;
+    renderAll();
+    $('partList').innerHTML = ps.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('');
+  }
+  function renderAll() {
+    var q = pKey($('find').value);
+    var ps = parts().filter(function (p) { return !q || pKey(p.name).indexOf(q) >= 0; });
+    $('all').innerHTML = ps.map(function (p) {
+      var n = p.all.length;
+      return rowHTML(p, 'Last looked at ' + fmtDate(p.latest.date) + (n > 1 ? '. ' + n + ' checks' : ''), mark(p.latest.condition));
+    }).join('') || '<li class="mute" style="padding:16px 4px">No part matches.</li>';
+  }
+
+  /* ---------- views ---------- */
+  function show(view) {
+    if (Date.now() - toastAt > 1200) $('toast').hidden = true;
+    $('view-home').hidden = view !== 'home';
+    $('view-check').hidden = view !== 'check'; if (view !== 'check') { document.body.classList.remove('docked'); if (location.hash === '#check') history.replaceState(null, '', location.pathname + location.search); }
+    document.querySelectorAll('[data-nav],[data-navkey]').forEach(function (a) {
+      var on = view === 'check' ? a.getAttribute('data-navkey') === 'check' : a.getAttribute('data-nav') === 'home';
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- check flow ---------- */
+  var file = null, step = 1, result = null, partName = '';
+  function setStep(n) {
+    step = n;
+    ['step1', 'step2', 'step3'].forEach(function (id, i) { $(id).hidden = i + 1 !== n; });
+    $('dock').hidden = n === 1; document.body.classList.toggle('docked', n !== 1);
+    $('backBtn').hidden = n === 3 && !!result;
+    if (n === 2) { $('mainBtn').textContent = 'Check this photo'; $('mainBtn').disabled = false; }
+    if (n === 3) { $('mainBtn').textContent = 'Save to logbook'; $('mainBtn').disabled = !result; }
+    document.querySelectorAll('#stepper li').forEach(function (li, i) {
+      li.classList.toggle('done', i + 1 < n);
+      if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+    var h = $('step' + n).querySelector('h2'); if (h && n !== 3) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  function startCheck(name) {
+    file = null; result = null; partName = name || '';
+    $('part').value = partName; $('context').value = '';
+    $('err2').hidden = true; $('err3').hidden = true;
+    show('check'); setStep(1);
+    if (location.hash !== '#check') history.pushState(null, '', '#check');
+  }
+  function normalizeMime(f) {
+    var raw = (f.type || '').toLowerCase();
+    if (raw === 'image/jpg') return 'image/jpeg';
+    if (['image/jpeg', 'image/png', 'image/gif', 'image/webp'].indexOf(raw) >= 0) return raw;
+    var ext = (f.name || '').split('.').pop().toLowerCase();
+    return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' }[ext] || 'image/jpeg';
+  }
+  function takeFile(f) {
+    if (!f) return;
+    file = f;
+    var rd = new FileReader();
+    rd.onload = function (e) { $('previewImg').src = e.target.result; $('resImg').src = e.target.result; };
+    rd.readAsDataURL(f);
+    renderRecent();
+    setStep(2);
+  }
+  function renderRecent() {
+    var ps = parts().slice(0, 6);
+    $('recentWrap').hidden = !ps.length;
+    $('partLab').textContent = ps.length ? 'Or a new part' : 'Name the part';
+    $('recent').innerHTML = ps.map(function (p, i) {
+      return '<input type="radio" name="recentPart" id="rp' + i + '" value="' + esc(p.name) + '"' + (pKey(p.name) === pKey($('part').value) ? ' checked' : '') + '/><label for="rp' + i + '">' + tile(p.name, 'width:28px;height:28px;border-radius:4px') + esc(p.name) + '</label>';
+    }).join('');
+    lastHint();
+  }
+  function chosenPart() { return $('part').value.trim(); }
+  function lastHint() {
+    var p = partFor(chosenPart());
+    $('lastBox').hidden = !p;
+    if (p) $('lastBox').innerHTML = '<b>' + esc(p.name) + '</b> was ' + mark(p.latest.condition) + ' on ' + fmtDate(p.latest.date) + '. STEWRD will tell you what changed.';
+  }
+
+  /* ---------- AI ---------- */
+  var META = {
+    anthropic: { model: 'claude-opus-5-5', href: 'https://platform.claude.com/', name: 'Claude' },
+    openai: { model: 'gpt-4o', href: 'https://platform.openai.com/api-keys', name: 'ChatGPT' },
+    google: { model: 'gemini-3.8-flash', href: 'https://aistudio.google.com/apikey', name: 'Gemini' },
+    grok: { model: 'grok-4.7', href: 'https://console.x.ai/', name: 'Grok' },
+    mistral: { model: 'mistral-medium-latest', href: 'https://console.mistral.ai/api-keys', name: 'Mistral' }
+  };
+  function provider() { return $('provider').value; }
+  function keyName(p) { return 'stewrd_api_key_' + (p || provider()); }
+  function savedKey() { return (store.get(keyName()) || '').trim(); }
+  function keyHint() {
+    var m = META[provider()] || META.anthropic;
+    $('modelHint').innerHTML = 'Uses ' + esc(m.model) + '. <a href="' + m.href + '" target="_blank" rel="noopener">Get a key</a>';
+    var k = savedKey();
+    $('apiKey').value = ''; $('apiKey').placeholder = k ? 'Key saved. Paste a new one to replace it' : 'Paste your key';
+    $('keyState').textContent = k ? 'A key for ' + m.name + ' is saved in this browser.' : '';
+    $('keyForget').hidden = !k;
+  }
+
+  var SYSTEM = 'You are an AI assistant helping non-professional heritage property custodians understand the condition of their buildings. Your audience has no conservation training.\n\nAnalyse the photo and classify the overall condition using these definitions:\nGOOD: No visible defects, or only very minor surface marks or dust. No active deterioration. No immediate action needed. Examples: clean plaster, sound paintwork, intact masonry with no visible cracking, timber elements intact with no rot, windows and doors operating correctly.\nFAIR: Minor to moderate defects present but deterioration appears stable or slow. Routine maintenance by an owner or standard tradesperson is likely sufficient — no heritage specialist needed yet. Review within 12 months. Examples: paintwork weathered/faded/peeling (timber beneath is sound), window putty cracked/missing, superficial staining or soiling, hairline cracks under 1mm, slight efflorescence, small areas of missing mortar, minor biological growth not penetrating joints, gutters with minor debris buildup.\nPOOR: Significant defects affecting the building fabric that go beyond repainting, cleaning or minor sealing. A tradesperson with heritage experience is needed within 3–6 months. Do not attempt DIY repairs. Examples: timber repair needed (damaged sills/rails/frames), corroded or failing metal elements causing movement, widespread paint failure exposing bare timber/metal, active water ingress, large cracks wider than 2mm, spalling plaster, biological growth penetrating mortar joints, evidence of structural movement (doors/windows out of square).\nCRITICAL: Severe defects threatening structural integrity, occupant safety, or irreversible loss of heritage fabric. Seek specialist heritage professional advice urgently — do not attempt DIY repairs. Examples: major structural cracking/bulging/leaning walls, iron or steel structural elements severely corroded and causing masonry to move, active subsidence, roof or floor failure, significant biological invasion destroying historic surfaces, major water ingress into structural timber, parapet or chimney instability posing a fall risk.\n\nWhen uncertain between two levels, choose the more severe one.\n\nRespond with ONLY a valid JSON object — no markdown, no code fences:\n{"condition":"Good|Fair|Poor|Critical","confidence":"low|medium|high","summary":"One plain-English sentence, under 20 words, saying what you see.","detected_issues":["plain-English issue 1","issue 2"],"suggested_action":"One or two plain-English sentences ending with a verb.","reasoning":"One sentence explaining your rating."}';
+  function prompt(ctx) { return 'Assess the condition of the heritage element shown.' + (ctx ? '\n\nAssessor context: ' + ctx : ''); }
+  function strip(raw) { raw = (raw || '').trim(); if (raw.indexOf('```') === 0) { raw = raw.split('```')[1] || ''; if (raw.indexOf('json') === 0) raw = raw.slice(4); } return raw.trim(); }
+  function chat(url, model, key, b64, mime, ctx) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      body: JSON.stringify({ model: model, max_tokens: 1024, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }, { type: 'text', text: prompt(ctx) }] }] }) })
+      .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || 'The AI service answered ' + r.status); }); })
+      .then(function (d) { return strip(d.choices[0].message.content); });
+  }
+  var CALL = {
+    anthropic: function (b64, mime, key, ctx) {
+      return fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 1024, system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: prompt(ctx) }] }] }) })
+        .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || 'Anthropic answered ' + r.status); }); })
+        .then(function (d) { return strip(d.content[0].text); });
+    },
+    openai: function (b, m, k, c) { return chat('https://api.openai.com/v1/chat/completions', 'gpt-4o', k, b, m, c); },
+    grok: function (b, m, k, c) { return chat('https://api.x.ai/v1/chat/completions', 'grok-4.7', k, b, m, c); },
+    mistral: function (b, m, k, c) { return chat('https://api.mistral.ai/v1/chat/completions', 'mistral-medium-latest', k, b, m, c); },
+    google: function (b64, mime, key, ctx) {
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: prompt(ctx) }] }], generationConfig: { maxOutputTokens: 1024 } }) })
+        .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || 'Google answered ' + r.status); }); })
+        .then(function (d) { return strip(((((d.candidates || [])[0] || {}).content || {}).parts || [{}])[0].text); });
+    }
+  };
+  function toB64(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function (e) { res(e.target.result.split(',')[1]); }; r.onerror = rej; r.readAsDataURL(f); }); }
+
+  function runCheck() {
+    partName = chosenPart();
+    if (!partName) { $('err2').textContent = 'Pick a part, or type its name, so the check can go in your logbook.'; $('err2').hidden = false; $('part').setAttribute('aria-invalid', 'true'); $('part').focus(); return; }
+    $('err2').hidden = true;
+    if (!savedKey()) { openSheet('key'); return; }
+    if (navigator.onLine === false) {
+      $('err2').innerHTML = 'You are offline, so the AI cannot look at the photo now. <button type="button" class="linkish" id="offLog">Log it by hand instead</button>, or try again when you have signal.';
+      $('err2').hidden = false; $('offLog').onclick = function () { openSheet('log', partName); }; return;
+    }
+    result = null;
+    setStep(3);
+    $('waiting').hidden = false; $('result').hidden = true; $('err3').hidden = true; $('backBtn').hidden = false;
+    var prov = provider(), ctx = $('context').value.trim();
+    toB64(file).then(function (b64) { return (CALL[prov] || CALL.anthropic)(b64, normalizeMime(file), savedKey(), ctx); })
+      .then(function (raw) {
+        var r; try { r = JSON.parse(raw); } catch (e) { throw new Error('The AI gave an answer STEWRD could not read. Please try again.'); }
+        if (CONDS.indexOf(r.condition) < 0) r.condition = 'Fair';
+        r.model_used = prov + '/' + (META[prov] || META.anthropic).model;
+        r.captured_at = new Date().toISOString();
+        r.part = partName;
+        result = r; showResult(r);
+      })
+      .catch(function (err) {
+        $('waiting').hidden = true;
+        $('err3').innerHTML = esc(err.message) + ' <button type="button" class="linkish" id="retry">Try again</button> or <button type="button" class="linkish" id="fixKey">check your AI key</button>.';
+        $('err3').hidden = false;
+        $('retry').onclick = runCheck; $('fixKey').onclick = function () { openSheet('key'); };
+      });
+  }
+  function showResult(r) {
+    var p = partFor(r.part);
+    $('waiting').hidden = true; $('result').hidden = false;
+    $('resPart').textContent = r.part;
+    $('resGrade').innerHTML = mark(r.condition);
+    $('s3-h').textContent = r.summary || (r.detected_issues && r.detected_issues[0]) || r.reasoning || r.condition;
+    $('changeBox').innerHTML = p ? '<b>Changed since ' + fmtDate(p.latest.date) + ':</b> ' + (p.latest.condition === r.condition ? 'no change, still ' + mark(r.condition) : mark(p.latest.condition) + ' <span class="arrow">→</span> ' + mark(r.condition)) : 'First check of this part. Next time, STEWRD will tell you what changed.';
+    $('action').textContent = r.suggested_action || '';
+    $('who').textContent = WHO[r.condition];
+    $('sure').textContent = SURE[(r.confidence || 'low').toLowerCase()] || SURE.low;
+    $('issues').innerHTML = (r.detected_issues || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('');
+    $('reasoning').textContent = r.reasoning || '';
+    $('model').textContent = 'Checked by ' + r.model_used + ' on ' + fmtDate(r.captured_at) + '. Draft guidance, not professional advice.';
+    $('reportText').value = reportText(r);
+    $('mainBtn').disabled = false; $('mainBtn').textContent = 'Save to logbook';
+    var h = $('s3-h'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+  }
+  function reportText(r) {
+    var cap = new Date(r.captured_at), div = '─'.repeat(46), conf = r.confidence || '';
+    var L = ['STEWRD: Check a photo', div, 'Part:        ' + r.part, 'Condition:   ' + r.condition, 'Confidence:  ' + (conf.charAt(0).toUpperCase() + conf.slice(1)), ''];
+    if (r.summary) L.push(r.summary, '');
+    if (r.detected_issues && r.detected_issues.length) { L.push('Issues identified:'); r.detected_issues.forEach(function (i) { L.push('  • ' + i); }); L.push(''); }
+    if (r.suggested_action) L.push('Suggested action:', '  ' + r.suggested_action, '');
+    if (r.reasoning) L.push('Reasoning: ' + r.reasoning, '');
+    L.push('Model:    ' + r.model_used, 'Assessed: ' + cap.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + cap.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+    return L.join('\n');
+  }
+  function thumb() {
+    var img = $('previewImg'); if (!img || !img.naturalWidth) return '';
+    try { var c = document.createElement('canvas'), s = 96, k = Math.max(s / img.naturalWidth, s / img.naturalHeight); c.width = s; c.height = s;
+      var w = img.naturalWidth * k, h = img.naturalHeight * k; c.getContext('2d').drawImage(img, (s - w) / 2, (s - h) / 2, w, h); return c.toDataURL('image/jpeg', 0.7); } catch (e) { return ''; }
+  }
+  function saveResult() {
+    if (!result) return;
+    var prev = partFor(result.part);
+    var ok = addEntry({ part: result.part, condition: result.condition, note: $('context').value.trim() || result.summary || '', source: 'photo check',
+      issues: result.detected_issues || [], action: result.suggested_action || '', model: result.model_used || '', thumb: thumb() });
+    if (ok) { show('home'); toast('Saved to your logbook. ' + changeWords(prev && prev.latest, result.condition)); result = null; }
+  }
+
+  /* ---------- downloads ---------- */
+  function download(name, type, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  function exportCSV() {
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var rows = [['Part', 'Condition', 'Date', 'Source', 'Note', 'Issues', 'Suggested action']].concat(
+      lbLoad().entries.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (e) { return [e.part, e.condition, e.date.slice(0, 10), e.source, e.note, (e.issues || []).join('; '), e.action]; }));
+    download('stewrd-logbook-' + today() + '.csv', 'text/csv', rows.map(function (r) { return r.map(q).join(','); }).join('\n'));
+  }
+  function exportJSON() { download('stewrd-logbook-' + today() + '.json', 'application/json', JSON.stringify(lbLoad(), null, 2)); }
+
+  /* ---------- sheets ---------- */
+  var opener = null, openId = null;
+  function openSheet(id, part) {
+    closeSheet(true);
+    opener = document.activeElement; openId = id;
+    if (id === 'history') fillHistory(part);
+    if (id === 'log') { $('mPart').value = part || ''; $('mNote').value = ''; $('mErr').hidden = true; document.querySelectorAll('input[name="mCond"]').forEach(function (r) { r.checked = false; }); mHint(); }
+    if (id === 'key') keyHint();
+    $('scrim').hidden = false; $('sheet-' + id).hidden = false;
+    var f = $('sheet-' + id).querySelector(id === 'log' ? '#mPart' : (id === 'key' ? '#apiKey' : '.sheet-close'));
+    if (f) f.focus();
+  }
+  function closeSheet(silent) {
+    if (!openId) return;
+    $('sheet-' + openId).hidden = true; $('scrim').hidden = true; openId = null;
+    if (!silent && opener && opener.focus) opener.focus();
+  }
+  function fillHistory(name) {
+    var p = partFor(name); if (!p) return;
+    $('histTile').innerHTML = tile(p.name, 'width:72px;height:72px;border-radius:8px');
+    $('hist-h').textContent = p.name;
+    $('histNow').innerHTML = mark(p.latest.condition) + ' <span class="mute">since ' + fmtDate(p.latest.date) + '</span>';
+    $('histList').innerHTML = p.all.map(function (e) {
+      var bits = [];
+      if (e.note) bits.push('<p style="margin-top:6px">' + esc(e.note) + '</p>');
+      if (e.action) bits.push('<p class="mute" style="margin-top:4px">Next step: ' + esc(e.action) + '</p>');
+      bits.push('<p class="mute" style="margin-top:4px;font-size:16px">' + (e.source === 'manual' ? 'Logged by hand' : 'Photo check') + '</p>');
+      return '<div class="when"><time datetime="' + esc(e.date) + '">' + fmtDate(e.date) + '</time><div>' + mark(e.condition) + bits.join('') + (e.thumb ? '<img class="thumb" src="' + e.thumb + '" alt="Photo from this check"/>' : '') + '</div></div>';
+    }).join('');
+    $('histCheck').onclick = function () { closeSheet(true); startCheck(p.name); };
+    $('histLog').onclick = function () { openSheet('log', p.name); };
+  }
+  function mHint() { var p = partFor($('mPart').value); $('mHint').textContent = p ? 'Last looked at ' + fmtDate(p.latest.date) + ': ' + p.latest.condition + '.' : ''; }
+
+  var toastT = 0, toastAt = 0;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 4000); toastAt = Date.now(); }
+
+  /* ---------- wire up ---------- */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-go],[data-open],[data-close],[data-part],[data-step],[data-nav]');
+    if (!t) return;
+    if (t.hasAttribute('data-nav')) {
+      ev.preventDefault(); show('home');
+      var id = t.getAttribute('data-nav'), el = id !== 'home' && $(id);
+      if (el && !el.hidden) el.scrollIntoView({ block: 'start' });
+      else if (el) toast(id === 'changedSec' ? 'Nothing has changed since last time.' : id === 'dueSec' ? 'Nothing is due for a look.' : 'Nothing logged yet.');
+      return;
+    }
+    if (t.hasAttribute('data-close')) { closeSheet(); return; }
+    if (t.hasAttribute('data-go')) { startCheck(); return; }
+    if (t.hasAttribute('data-open')) { openSheet(t.getAttribute('data-open')); return; }
+    if (t.hasAttribute('data-step')) { setStep(+t.getAttribute('data-step')); return; }
+    if (t.hasAttribute('data-part')) { openSheet('history', t.getAttribute('data-part')); }
+  });
+  $('scrim').addEventListener('click', function () { closeSheet(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheet(); });
+  ['camIn', 'fileIn'].forEach(function (id) { $(id).addEventListener('change', function () { takeFile(this.files[0]); this.value = ''; }); });
+  var dz = $('dropZone');
+  dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', function () { dz.classList.remove('over'); });
+  dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); takeFile(e.dataTransfer.files[0]); });
+  $('recent').addEventListener('change', function (e) { if (e.target.name === 'recentPart') { $('part').value = e.target.value; lastHint(); } });
+  $('part').addEventListener('input', function () { $('err2').hidden = true; $('part').removeAttribute('aria-invalid'); document.querySelectorAll('input[name="recentPart"]').forEach(function (r) { r.checked = pKey(r.value) === pKey($('part').value); }); lastHint(); });
+  $('mainBtn').addEventListener('click', function () { if (step === 2) runCheck(); else if (step === 3) saveResult(); });
+  $('backBtn').addEventListener('click', function () { if (step > 1) setStep(step - 1); });
+  $('againBtn').addEventListener('click', function () { startCheck(); });
+  $('copyBtn').addEventListener('click', function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText($('reportText').value).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy as text'; }, 1800); }); });
+  $('saveJsonBtn').addEventListener('click', function () { if (result) download('stewrd-condition-' + today() + '.json', 'application/json', JSON.stringify(result, null, 2)); });
+  ['csvBtn', 'csvBtn2'].forEach(function (id) { $(id).addEventListener('click', exportCSV); });
+  ['jsonBtn', 'jsonBtn2'].forEach(function (id) { $(id).addEventListener('click', exportJSON); });
+  $('find').addEventListener('input', renderAll);
+  $('clearBtn').addEventListener('click', function () {
+    var b = this;
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Select again to clear everything'; setTimeout(function () { b.dataset.armed = ''; b.textContent = 'Clear logbook'; }, 4000); return; }
+    store.del(LB_KEY); b.dataset.armed = ''; b.textContent = 'Clear logbook'; render(); toast('Logbook cleared.');
+  });
+  $('mPart').addEventListener('input', mHint);
+  $('logForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var part = $('mPart').value.trim(), sel = document.querySelector('input[name="mCond"]:checked');
+    if (!part || !sel) { $('mErr').textContent = 'Add the name of the part and pick how it is.'; $('mErr').hidden = false; return; }
+    var prev = partFor(part);
+    if (addEntry({ part: part, condition: sel.value, note: $('mNote').value.trim(), source: 'manual' })) { closeSheet(); show('home'); toast('Logged. ' + changeWords(prev && prev.latest, sel.value)); }
+  });
+  $('provider').addEventListener('change', function () { store.set('stewrd_provider', provider()); keyHint(); });
+  $('keySave').addEventListener('click', function () {
+    var k = $('apiKey').value.trim();
+    if (k.length > 8) store.set(keyName(), k);
+    if (!savedKey()) { $('keyState').textContent = 'Paste a key first.'; $('apiKey').focus(); return; }
+    closeSheet(true);
+    if (!$('view-check').hidden && step === 2 && file) runCheck(); else toast('Key saved in this browser.');
+  });
+  $('keyToLog').addEventListener('click', function () { var pn = $('part') ? $('part').value.trim() : ''; openSheet('log', pn); });
+  $('keyForget').addEventListener('click', function () { store.del(keyName()); keyHint(); toast('Key removed from this browser.'); });
+
+  /* the browser's Back button leaves a check, and #check opens one */
+  window.addEventListener('popstate', function () { if (location.hash !== '#check' && !$('view-check').hidden) { closeSheet(true); show('home'); } else if (location.hash === '#check' && $('view-check').hidden) startCheck(); });
+  /* keep Tab inside an open sheet */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Tab' || !openId) return;
+    var f = Array.prototype.filter.call($('sheet-' + openId).querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'), function (el) { return el.offsetParent !== null; });
+    if (!f.length) return; var a = f[0], z = f[f.length - 1];
+    if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
+  });
+  var sp = store.get('stewrd_provider'); if (sp && META[sp]) $('provider').value = sp;
+  render();
+  if (location.hash === '#check') startCheck();
+})();
