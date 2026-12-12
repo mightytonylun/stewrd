@@ -80,6 +80,13 @@ section { padding: clamp(96px, 12vw, 168px) 0; }
 .glass { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
   border: 1px solid var(--glass-line); box-shadow: var(--glass-edge); color: var(--cream); }
 
+/* inside the dark method chapter the ground is flat black, so the cards and rail skip the live blur (same look, far less work while the floor animates) */
+.method .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(44, 40, 35, .72); }
+
+/* no lone words: headings balance their lines, short text avoids a last word on its own */
+h1, h2, h3, .lede, .next-line, .statement-h, .next-big, .step-word, .rnext-t, .wn-t { text-wrap: balance; }
+p, li, figcaption, blockquote { text-wrap: pretty; }
+
 /* buttons: one solid per screen */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 24px; border-radius: 14px;
@@ -254,7 +261,8 @@ ul.card-list li .cond { white-space: nowrap; }
   .js .rail a:hover { color: var(--cream); background: var(--hover-dark); }
   .js .rail a[aria-current="step"] { background: var(--cream); color: var(--black); }
 
-  /* the floor relights with each step */
+  /* the floor relights with each step; each part keeps its own layer, so a step change only recomposites */
+  .js .method .part, .js .method .mark { will-change: transform, opacity; backface-visibility: hidden; }
   .js .method .mark { opacity: 0; transform: translateZ(0) rotateZ(40deg) rotateX(-56deg) scale(.4); }
   .js .method[data-step="0"] .walk::after { animation: walk 3.6s linear infinite; animation-delay: calc(var(--w) * .24s); }
   .js .method[data-step="1"] .part:not(.focus) { opacity: .62; }
@@ -282,7 +290,7 @@ ul.card-list li .cond { white-space: nowrap; }
 .place-tile { grid-column: 1; grid-row: 1 / span 2; display: block; width: 64px; height: 64px; transition: transform .7s var(--ease-out); }
 .place-tile .tile { width: 100%; height: 100%; display: block; border-radius: 4px; box-shadow: var(--shadow-tile); }
 .place:hover .place-tile { transform: rotate(90deg); }
-.place h3 { margin-top: 0; }
+.place h3 { margin-top: 0; font-size: clamp(19px, 1.75vw, 24px); }
 .place p { color: var(--mute); margin-top: 8px; max-width: 22em; }
 @media (prefers-reduced-motion: reduce) { .place:hover .place-tile { transform: none; } }
 @media (max-width: 860px) { .place-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

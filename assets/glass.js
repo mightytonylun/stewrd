@@ -30,7 +30,14 @@
       p.classList.toggle('lite', n > 0 && light * 2 > n);
     });
   }
-  function q() { if (!queued) { queued = true; requestAnimationFrame(check); } }
+  /* at most about eight checks a second, and one after scrolling stops: hit-testing every frame made scrolling heavy */
+  var last = 0, timer = 0;
+  function q() {
+    if (queued) return; queued = true;
+    var wait = Math.max(0, 120 - (performance.now() - last));
+    clearTimeout(timer);
+    timer = setTimeout(function () { requestAnimationFrame(function () { last = performance.now(); check(); }); }, wait);
+  }
   addEventListener('scroll', q, { passive: true }); addEventListener('resize', q);
   new MutationObserver(q).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
   check(); setTimeout(check, 300);
