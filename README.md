@@ -88,6 +88,8 @@ Each function does one job. The numbered agents are now named for what they do.
 | Function | What it's for | Status | Open |
 |---|---|---|---|
 | **Read your documents**<br><sub>Heritage Document Analyser (A0)</sub> | Reads a place's plans, condition reports and significance statements, and drafts a plain-English brief and the walk-round prompts. Set up once. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
+| **Ask the plan** | "I'm about to do this, what applies?" The plan's policies, consents and people to ask for one job or event, from a living plan set up from the CMP. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
+| **Report back** | Turns a period of everyday care into a short report for the next condition report or plan review. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
 | **Check a photo**<br><sub>Condition Assessor, formerly Agent 1</sub> | Your logbook of every part you've checked. Take a photo, and the AI rates it Good, Fair, Poor or Critical, says what changed since last time and who should act. Each part keeps its history and the date it was last checked, and you can **log something** by hand with no photo or key. Exports CSV and JSON. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
 | **Fill in a condition report**<br><sub>Condition Report Digitiser, formerly Agent 2</sub> | Walk round the place one part at a time, ten parts in all, and finish with a report you can print or share. Works offline. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
 | **What matters most**<br><sub>Maintenance Planner (A3)</sub> | Ranks repairs by urgency, cost and the risk of leaving them. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
@@ -187,8 +189,9 @@ in any modern browser. Each tool is one web page, with no account, no build step
 - **On a phone:** Check a photo has a *Take photo* button that opens the rear camera directly,
   and its logbook works with no API key. The demo works on phones too.
 - **On a tablet:** Fill in a condition report is designed for tablets on site.
-- **For the documents:** Read your documents runs in Claude Code as part of
-  [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills).
+- **In your AI agent:** [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) has Read
+  your documents, Ask the plan and Report back, with a check-up that reads your logbook export.
+  It works in Claude, Codex, Cursor, Gemini CLI, GitHub Copilot and other agents.
 
 ## Status
 
@@ -197,7 +200,8 @@ in any modern browser. Each tool is one web page, with no account, no build step
 >
 > - **Works today:** Check a photo, with its logbook (last-checked dates, Changed since last
 >   time, Log something by hand); Fill in a condition report; the Waller House demo on laptop
->   and phone; Read your documents as `heritage-brief` in STEWRD Skills.
+>   and phone; Read your documents, Ask the plan and Report back in STEWRD Skills (the last two are new and
+>   not yet tested on a real place).
 > - **Partly there:** What matters most and Plan the work are shown in the demo with results
 >   prepared in advance; they aren't tools of their own yet.
 > - **Next:** Log something in every tool, the walk round as home, and bringing the Catalogue and Place model from the demo into the live tools. See the
