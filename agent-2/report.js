@@ -418,7 +418,7 @@ function summaryHtml(sec) {
     ['csv', 'Spreadsheet (CSV)', 'Outside parts, rooms and defects, one per row', 'Download'],
     ['json', 'Full copy (JSON)', 'To keep, or to open on another device', 'Download'],
   ];
-  return `<section class="pn"><div class="pn-h"><h2>The place, at a glance</h2></div><div class="pn-b" id="glance">${glanceHtml()}</div></section>
+  return `<section class="pn"><div class="pn-h"><h2>Every part rated</h2></div><div class="pn-b" id="glance">${glanceHtml()}</div></section>
     <section class="pn"><div class="pn-h"><h2>Your summary</h2></div><div class="pn-b">
     ${gradePicker('cond_10', CONDITIONS.filter(c => c !== 'N/A'), getField(10, 'overallCondition'), GRADE_WORDS, 'Overall, the place is', true)}
     ${fieldsHtml(sec)}</div></section>
