@@ -1,13 +1,12 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
-    <img src="docs/readme/banner-light.png" alt="STEWRD: a logbook for a place that tells you what to look after next, and why" width="100%">
+    <img src="docs/readme/banner-light.png" alt="STEWRD. STEWRD helps the people who look after heritage places turn the records they already have into a clear next step for care." width="100%">
   </picture>
 </h1>
 
 <p align="center">
-  Free tools that help volunteers, owners and community groups<br>
-  walk round a heritage place, log what has changed and see what matters most.
+  Walk round, log what's changed, and see what to look after next, and why.
 </p>
 
 <p align="center">
@@ -90,8 +89,8 @@ Each function does one job. The numbered agents are now named for what they do.
 | Function | What it's for | Status | Open |
 |---|---|---|---|
 | **Read your documents**<br><sub>Heritage Document Analyser (A0)</sub> | Reads a place's plans, condition reports and significance statements, and drafts a plain-English brief and the walk-round prompts. Set up once. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
-| **Check a photo**<br><sub>Condition Assessor, formerly Agent 1</sub> | Photograph a part of the place; the AI rates it Good, Fair, Poor or Critical with a plain next step. Includes **your logbook**: each part keeps its history, the date it was last checked and what changed since last time, and you can **log something** by hand with no photo or key. Exports CSV and JSON. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
-| **Fill in a condition report**<br><sub>Condition Report Digitiser, formerly Agent 2</sub> | A guided ten-section form for the site visit. Saves sessions, works offline and exports to text. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
+| **Check a photo**<br><sub>Condition Assessor, formerly Agent 1</sub> | Your logbook of every part you've checked. Take a photo, and the AI rates it Good, Fair, Poor or Critical, says what changed since last time and who should act. Each part keeps its history and the date it was last checked, and you can **log something** by hand with no photo or key. Exports CSV and JSON. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
+| **Fill in a condition report**<br><sub>Condition Report Digitiser, formerly Agent 2</sub> | Walk round the place one part at a time, ten parts in all, and finish with a report you can print or share. Works offline. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
 | **What matters most**<br><sub>Maintenance Planner (A3)</sub> | Ranks repairs by urgency, cost and the risk of leaving them. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
 | **Plan the work** | A care plan of small jobs, or deliberate non-action. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
 | **Catalogue**<br><sub>replaces the Archive Organiser (A4)</sub> | Management files, drawings, objects and photos, each linked to the part of the place it is about. | Planned | |
