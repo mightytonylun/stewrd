@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="https://mightytonylun.github.io/stewrd/"><img alt="Open the site" src="https://img.shields.io/badge/Open-the%20site-23201C?style=flat-square"></a>
-  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=5A534A&label=Release"></a>
   <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-5A534A?style=flat-square">
   <a href="LICENSE.md"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-5A534A?style=flat-square"></a>
 </p>
@@ -183,9 +182,7 @@ and heritage professionals who want a lightweight tool to leave with non-special
 ## Get started
 
 Nothing to install. Open the [site](https://mightytonylun.github.io/stewrd/)
-in any modern browser, or download a single HTML file from
-[Releases](https://github.com/mightytonylun/stewrd/releases) and open it
-locally. Each tool is one web page, with no account, no build step and no server.
+in any modern browser. Each tool is one web page, with no account, no build step and no server.
 
 - **On a phone:** Check a photo has a *Take photo* button that opens the rear camera directly,
   and its logbook works with no API key. The demo works on phones too.
