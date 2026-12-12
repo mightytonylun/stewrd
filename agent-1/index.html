@@ -4,13 +4,14 @@
   <meta charset="UTF-8"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Condition Assessor · STEWRD Heritage Copilot</title>
+  <title>Check a photo · STEWRD</title>
+  <link rel="icon" href="../assets/stewrd-mark.svg" type="image/svg+xml"/>
   <meta name="description" content="Photograph a part of a heritage building and get its condition (Good, Fair, Poor or Critical) and a plain-English next step. Free, in the browser, from STEWRD Heritage Copilot."/>
   <link rel="canonical" href="https://mightytonylun.github.io/stewrd/agent-1/"/>
   <meta property="og:url" content="https://mightytonylun.github.io/stewrd/agent-1/"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@300;400;500;510;590;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <style>
 /* ── Design tokens ─────────────────────────────────────────────────── */
 :root {
@@ -591,36 +592,139 @@ footer a:hover { color:var(--accent); }
 .cond-poor .cond-pill-dot{width:15px;height:15px;border-radius:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14.7%206.3a4%204%200%200%200-5.4%205.4L4%2017l3%203%205.3-5.3a4%204%200%200%200%205.4-5.4l-2.4%202.4-2.6-.4-.4-2.6z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14.7%206.3a4%204%200%200%200-5.4%205.4L4%2017l3%203%205.3-5.3a4%204%200%200%200%205.4-5.4l-2.4%202.4-2.6-.4-.4-2.6z%22/%3E%3C/svg%3E") center/contain no-repeat;}
 .cond-crit .cond-pill-dot{width:15px;height:15px;border-radius:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l10%2018H2z%22/%3E%3Cpath%20d%3D%22M12%2010v5M12%2018v.01%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l10%2018H2z%22/%3E%3Cpath%20d%3D%22M12%2010v5M12%2018v.01%22/%3E%3C/svg%3E") center/contain no-repeat;}
 </style>
+<style>
+/* ── December 2026 redesign ────────────────────────────────────────
+   Two materials: tiles (a tile is a part of the place; glaze = condition)
+   and clear liquid glass (floating controls only). One solid button per screen.
+   Atkinson Hyperlegible, nothing under 15px. Muted colours from real tiled floors. */
+:root {
+  --font-serif: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:  "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+}
+.theme-custodian {
+  --bg:#F5F0E6; --bg-sunk:#ECE5D7; --surface:#FBF8F2; --surface-2:#F3EDE2; --surface-3:#FFFFFF;
+  --ink:#23201C; --ink-2:#3C362F; --ink-3:#5A534A; --ink-4:#5A534A;
+  --accent:#23201C; --brand:#5A534A; --accent-hi:#000; --accent-lo:#000; --on-accent:#F5F0E6;
+  --accent-wash:rgba(35,32,28,.06); --moss:#5A534A; --moss-wash:rgba(35,32,28,.06);
+  --line:rgba(35,32,28,.14); --line-strong:rgba(35,32,28,.5); --line-soft:rgba(35,32,28,.06);
+  --focus-ring:0 0 0 3px #6F8FB0;
+  --cond-good-bg:#8DAE8E; --cond-good-fg:#23201C;
+  --cond-fair-bg:#D2AE5E; --cond-fair-fg:#23201C;
+  --cond-poor-bg:#C27650; --cond-poor-fg:#23201C;
+  --cond-crit-bg:#6B3F4B; --cond-crit-fg:#F7F1E6;
+}
+@media screen and (prefers-color-scheme: dark) {
+  .theme-custodian {
+    --bg:#171512; --bg-sunk:#110F0D; --surface:#221F1B; --surface-2:#2A2621; --surface-3:#302B25;
+    --ink:#EFE8DC; --ink-2:#DDD4C6; --ink-3:#BDB3A3; --ink-4:#BDB3A3;
+    --accent:#EFE8DC; --accent-hi:#fff; --accent-lo:#fff; --on-accent:#171512; --brand:#BDB3A3;
+    --line:rgba(239,232,220,.12); --line-strong:rgba(239,232,220,.45); --line-soft:rgba(239,232,220,.06);
+    --cond-good-bg:#8DAE8E; --cond-good-fg:#23201C; --cond-fair-bg:#D2AE5E; --cond-fair-fg:#23201C;
+    --cond-poor-bg:#C27650; --cond-poor-fg:#23201C; --cond-crit-bg:#7E4E5B; --cond-crit-fg:#F7F1E6;
+  }
+}
+html, body { font-size:17px; }
+.page { max-width:640px !important; }
+.col { max-width:640px !important; }
+.eyebrow { text-transform:none !important; letter-spacing:0 !important; font-size:15px !important; font-weight:700 !important; color:var(--ink-3) !important; }
+.field-label, .sunk-label { text-transform:none !important; letter-spacing:0 !important; font-size:15px !important; }
+.field-input { font-size:17px !important; min-height:48px; }
+.btn { font-size:17px !important; min-height:52px; border-radius:14px !important; font-weight:700 !important; }
+.btn-primary { background:var(--ink) !important; color:var(--bg) !important; }
+.btn-line { background:transparent; color:var(--ink); border:1.5px solid var(--line-strong); }
+.btn-line:hover { border-color:var(--ink); }
+.cond-pill { font-weight:700 !important; box-shadow:inset 0 1px 1px rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.16); }
+.meta-item, .conf-label, .field-hint, .field-hint-line, .pill, footer { font-size:15px !important; }
+.topbar { gap:10px !important; }
+.topbar .mark { width:34px; height:34px; flex:none; }
+.topbar-name { font-family:var(--font-sans) !important; font-weight:700 !important; letter-spacing:.06em; font-size:18px !important; }
+.topbar-name span { display:none !important; }
+.topbar-badge { text-transform:none !important; letter-spacing:0 !important; font-size:15px !important; font-weight:700 !important; font-family:var(--font-sans) !important; border:1.5px solid var(--line-strong) !important; background:transparent !important; color:var(--ink) !important; }
+.page-title { font-weight:700; font-size:32px; line-height:1.1; letter-spacing:-.02em; color:var(--ink); margin-bottom:10px; }
+.page-sub { font-size:17px; color:var(--ink-3); line-height:1.55; margin-bottom:28px; }
+.was { font-size:15px; color:var(--ink-3); }
+
+/* tiles */
+.tile { display:inline-block; flex:none; transform:rotate(45deg); filter:drop-shadow(0 4px 6px rgba(35,32,28,.25)); }
+.cond-word { display:inline-flex; align-items:center; gap:8px; font-weight:700; }
+.chip { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; font-size:12px; color:#23201C; box-shadow:inset 0 1px 1px rgba(255,255,255,.6), inset 0 -2px 3px rgba(0,0,0,.18); }
+.chip.Good { background:#8DAE8E; } .chip.Fair { background:#D2AE5E; } .chip.Poor { background:#C27650; } .chip.Critical { background:#6B3F4B; color:#F7F1E6; }
+
+/* change since last time */
+.change-box { display:none; margin:18px 0 6px; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line-strong); font-size:17px; }
+.change-box b { font-weight:700; }
+.last-hint { font-size:15px; color:var(--ink-3); margin:6px 0 0; min-height:1em; }
+
+/* logbook */
+.logbook { margin-top:40px; padding-top:28px; border-top:2px solid var(--ink); }
+.logbook h2 { font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1.1; }
+.logbook .sub { color:var(--ink-3); margin:8px 0 18px; }
+.lb-floor { display:flex; flex-wrap:wrap; gap:14px 10px; padding:18px 14px; margin-bottom:18px; border-radius:18px; background:radial-gradient(120% 90% at 70% 20%,#3A332C 0%,#1E1B18 60%); min-height:72px; align-items:center; }
+.lb-floor .empty { color:#C3B9A9; font-size:15px; }
+.lb-group-h { font-size:19px; font-weight:700; margin:22px 0 4px; display:flex; justify-content:space-between; align-items:baseline; }
+.lb-group-h span { font-size:15px; color:var(--ink-3); font-weight:400; }
+.lb-row { display:flex; gap:14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+.lb-row .tw { width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex:none; }
+.lb-row .txt { flex:1; min-width:0; }
+.lb-row .txt b { font-size:17px; display:block; }
+.lb-row .txt p { font-size:15px; color:var(--ink-3); margin:0; }
+.lb-row .when { font-size:15px; color:var(--ink-3); white-space:nowrap; }
+.lb-row img { width:44px; height:44px; object-fit:cover; border-radius:8px; flex:none; }
+.lb-tools { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.lb-tools .btn { flex:1 1 auto; min-height:46px; font-size:15px !important; }
+.log-form { margin-top:22px; padding:18px; border-radius:18px; background:var(--surface); border:1px solid var(--line); }
+.log-form h3 { font-size:21px; font-weight:700; margin-bottom:12px; }
+.cond-choice { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:6px 0 14px; }
+.cond-choice label { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px; border-radius:12px; border:1.5px solid var(--line); cursor:pointer; font-weight:700; font-size:15px; }
+.cond-choice input { position:absolute; opacity:0; pointer-events:none; }
+.cond-choice input:checked + label { border-color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink); }
+.cond-choice input:focus-visible + label { box-shadow:var(--focus-ring); }
+@media (max-width:420px){ .cond-choice { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* floating glass bar: Log something from anywhere on the page */
+.float-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:40; display:flex; gap:8px; align-items:center; padding:8px; border-radius:24px; width:min(calc(100% - 24px), 520px);
+  background:rgba(30,27,24,.55); -webkit-backdrop-filter:blur(4px) saturate(1.8) brightness(1.05); backdrop-filter:blur(4px) saturate(1.8) brightness(1.05);
+  border:1px solid rgba(255,255,255,.35); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), 0 22px 44px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.2); }
+.float-bar a { display:flex; align-items:center; justify-content:center; min-height:50px; padding:0 16px; border-radius:16px; font-weight:700; font-size:17px; text-decoration:none; color:#F5F0E6; }
+.float-bar a.main { flex:1; border:1.5px solid rgba(245,240,230,.6); }
+.float-bar a:hover { background:rgba(255,255,255,.12); }
+body { padding-bottom:96px; }
+#stw-notice { bottom:96px !important; }
+.topbar { max-width:640px !important; }
+.eyebrow, .topbar-badge, .conf-label, .sunk-label, .meta-item { font-family:var(--font-sans) !important; }
+.field-label, .field-hint-line, .key-chip, .key-chip-change, .coaching-card-text, .drop-label, .preview-clear, .spinner-wrap, .error-box,
+.conf-label, .sunk-label, .pill, .reasoning-text, .meta-item, footer { font-size:15px !important; }
+.cond-pill { font-size:16px !important; }
+.report-textarea { font-size:14px !important; }
+#stw-notice { background:#1E1B18 !important; color:#F5F0E6 !important; font:400 15px/1.5 "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif !important; border-radius:18px !important; }
+#stw-notice .stw-n-ok { font:700 15px "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif !important; background:#F5F0E6 !important; color:#23201C !important; border-radius:12px !important; min-height:44px; }
+.float-bar a { white-space:nowrap; }
+.btn-row { flex-wrap:wrap; } .btn-row .btn { white-space:nowrap; flex:1 1 auto !important; padding:0 14px; }
+</style>
 </head>
 
-<body class="theme-custodian">
+<body class="theme-custodian" id="top">
 <div class="page">
 
   <!-- Top bar -->
   <div class="topbar">
-    <!-- Keystone arch mark (SVG, stroke-only per spec) -->
-    <svg class="topbar-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M6 28 V16 a10 10 0 0 1 20 0 V28" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-      <path d="M14 28 V19 a2 2 0 0 1 4 0 V28" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="16" cy="14" r="1.4" fill="var(--ink)"/>
-    </svg>
-    <div class="topbar-name">
+    <img class="mark" src="../assets/stewrd-mark.svg" alt="" width="34" height="34"/>
+    <a href="../" class="topbar-name" style="text-decoration:none;color:inherit">
       STEWRD
       <span>Heritage Copilot</span>
-    </div>
-    <div class="topbar-badge">Agent 1</div>
+    </a>
+    <div class="topbar-badge">Check a photo</div>
   </div>
 
   <div class="col">
 
     <!-- Page heading -->
-    <div class="eyebrow">Condition Assessor</div>
-    <p style="font-family:var(--font-serif);font-weight:500;font-size:28px;line-height:1.15;letter-spacing:-0.02em;color:var(--ink);margin-bottom:var(--s-2);">What condition is this part of the building in?</p>
-    <p style="font-size:15px;color:var(--ink-3);line-height:1.60;margin-bottom:var(--s-7);">Upload a photo. The AI will classify its condition and tell you what to do next. No conservation training required.</p>
+    <h1 class="page-title">Check a photo</h1>
+    <p class="page-sub">Photograph a part of the place. The AI says whether it is Good, Fair, Poor or Critical and who should act next. Name the part and the check goes into your logbook, so next time you can see what changed. <span class="was">Condition Assessor, formerly Agent 1.</span></p>
 
     <!-- Model settings -->
     <div class="panel">
-      <div class="eyebrow">Model settings</div>
+      <div class="eyebrow">AI settings</div>
       <div class="field-row">
         <div>
           <label class="field-label" for="provider">AI Provider</label>
@@ -643,7 +747,7 @@ footer a:hover { color:var(--accent); }
         </div>
       </div>
       <p class="field-hint-line" id="modelHint">
-        Using <span style="font-family:var(--font-mono);font-size:11px;">claude-opus-5-5</span> &nbsp;·&nbsp;
+        Using <span style="font-family:var(--font-mono);font-size:14px;">claude-opus-5-5</span> &nbsp;·&nbsp;
         <a href="https://platform.claude.com/" target="_blank">Get a key →</a>
       </p>
     </div>
@@ -705,20 +809,24 @@ footer a:hover { color:var(--accent); }
           <button class="preview-clear" onclick="clearPhoto()">✕</button>
         </div>
 
-        <label class="field-label" for="context" style="margin-bottom:var(--s-1);">Context <span class="field-hint">— helps the AI</span></label>
+        <label class="field-label" for="part" style="margin-bottom:var(--s-1);">Which part is this?</label>
+        <input class="field-input" id="part" list="partList" placeholder="e.g. East window, Kitchen ceiling" autocomplete="off" oninput="showLastHint('part','partHint')"/>
+        <datalist id="partList"></datalist>
+        <p class="last-hint" id="partHint" aria-live="polite"></p>
+        <label class="field-label" for="context" style="margin:var(--s-3) 0 var(--s-1);">Anything else to know? <span class="field-hint">Helps the AI</span></label>
         <textarea class="field-input" id="context" rows="2" placeholder="e.g. First floor ceiling, plaster, past water ingress from roof now repaired" style="resize:vertical;"></textarea>
       </div>
     </div>
 
     <!-- CTA -->
     <button class="btn btn-primary" id="analyseBtn" onclick="runAnalysis()" disabled>
-      Assess condition
+      Check this photo
     </button>
 
     <!-- Spinner -->
     <div class="spinner-wrap" id="spinner">
       <div class="spinner"></div>
-      Analysing photo…
+      Checking the photo…
     </div>
 
     <!-- Error -->
@@ -746,6 +854,7 @@ footer a:hover { color:var(--accent); }
 
         <!-- 2. Plain-English diagnosis (Fraunces) -->
         <div class="diagnosis" id="diagnosis"></div>
+        <div class="change-box" id="changeBox" aria-live="polite"></div>
 
         <!-- 3. Sunk box — what we saw + suggested next step -->
         <div class="sunk-box" id="sunkBox">
@@ -769,22 +878,66 @@ footer a:hover { color:var(--accent); }
         <div class="sunk-label" style="margin-bottom:var(--s-2);">Copy to your notes or email</div>
         <textarea class="report-textarea" id="reportTextarea" readonly spellcheck="false"></textarea>
         <div class="btn-row" style="margin-top:var(--s-3);">
-          <button class="btn btn-primary" onclick="copyReport()" id="copyBtn" style="flex:2;">Copy text</button>
+          <button class="btn btn-line" onclick="copyReport()" id="copyBtn" style="flex:2;">Copy text</button>
           <button class="btn btn-ghost" onclick="saveJSON()">Save JSON</button>
-          <button class="btn btn-ghost" onclick="resetForm()">Retake</button>
+          <button class="btn btn-ghost" onclick="resetForm()">Check another</button>
+        </div>
+        <button class="btn btn-primary" id="logBtn" onclick="logResult()" style="width:100%;margin-top:var(--s-3);">Log it in the logbook</button>
+        <div>
         </div>
 
       </div>
     </div>
 
+    <!-- Logbook -->
+    <section class="logbook" id="logbook" aria-labelledby="lbTitle">
+      <h2 id="lbTitle">Your logbook</h2>
+      <p class="sub">Every part you log, with the date it was last checked and what changed since last time. Kept only in this browser.</p>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lbgl" x1="0" y1="0" x2="1" y2="1"><stop offset=".1" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs></svg>
+      <div class="lb-floor" id="lbFloor" role="img"></div>
+      <div id="lbChanged"></div>
+      <div id="lbNeed"></div>
+      <div id="lbAll"></div>
+      <div class="lb-tools" id="lbTools">
+        <button class="btn btn-line" type="button" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-line" type="button" onclick="exportJSON()">Export JSON</button>
+        <button class="btn btn-ghost" type="button" id="clearBtn" onclick="clearLogbook()">Clear logbook</button>
+      </div>
+
+      <form class="log-form" id="logSomething" onsubmit="logManual(event)">
+        <h3>Log something</h3>
+        <p class="sub" style="margin-top:0">Spotted a change? Log it by hand. No photo or API key needed.</p>
+        <label class="field-label" for="mPart">Which part?</label>
+        <input class="field-input" id="mPart" list="partList" placeholder="e.g. Front steps" autocomplete="off" oninput="showLastHint('mPart','mHint')"/>
+        <p class="last-hint" id="mHint" aria-live="polite"></p>
+        <fieldset style="border:0;margin-top:var(--s-3)"><legend class="field-label">How is it now?</legend>
+          <div class="cond-choice">
+            <input type="radio" name="mCond" id="mc-g" value="Good"/><label for="mc-g"><span class="chip Good" aria-hidden="true">●</span>Good</label>
+            <input type="radio" name="mCond" id="mc-f" value="Fair"/><label for="mc-f"><span class="chip Fair" aria-hidden="true">▲</span>Fair</label>
+            <input type="radio" name="mCond" id="mc-p" value="Poor"/><label for="mc-p"><span class="chip Poor" aria-hidden="true">■</span>Poor</label>
+            <input type="radio" name="mCond" id="mc-c" value="Critical"/><label for="mc-c"><span class="chip Critical" aria-hidden="true">✖</span>Critical</label>
+          </div>
+        </fieldset>
+        <label class="field-label" for="mNote">What did you notice?</label>
+        <textarea class="field-input" id="mNote" rows="2" placeholder="e.g. New crack beside the door frame"></textarea>
+        <button class="btn btn-line" type="submit" style="width:100%;margin-top:var(--s-3)">Log it</button>
+        <p class="last-hint" id="mMsg" aria-live="polite"></p>
+      </form>
+    </section>
+
   </div><!-- /col -->
 
   <footer>
-    <a href="../">STEWRD Heritage Copilot</a> · Agent 1 · Condition Assessor<br/>
+    <a href="../">STEWRD</a>: Check a photo (Condition Assessor)<br/>
     © 2026 Yilun Zhu · Free for non-commercial use under the <a href="https://github.com/mightytonylun/stewrd/blob/main/LICENSE.md" target="_blank" rel="noopener">PolyForm Noncommercial licence</a>
   </footer>
 
 </div><!-- /page -->
+
+<nav class="float-bar" aria-label="Quick actions">
+  <a class="main" href="#logSomething" onclick="setTimeout(()=>document.getElementById('mPart').focus({preventScroll:true}),400)">Log something</a>
+  <a href="#logbook">Logbook</a>
+</nav>
 
 <script>
 /* ── State ─────────────────────────────────────────────────────── */
@@ -896,7 +1049,7 @@ const PROVIDER_META = {
 function updateHint() {
   const meta = PROVIDER_META[provider()] || PROVIDER_META.anthropic;
   document.getElementById('modelHint').innerHTML =
-    `Using <span style="font-family:var(--font-mono);font-size:11px;">${meta.model}</span> &nbsp;·&nbsp; <a href="${meta.href}" target="_blank">Get a key →</a>`;
+    `Using <span style="font-family:var(--font-mono);font-size:14px;">${meta.model}</span> &nbsp;·&nbsp; <a href="${meta.href}" target="_blank">Get a key →</a>`;
 }
 
 /* ── Prompt ────────────────────────────────────────────────────── */
@@ -1118,6 +1271,8 @@ function renderResult(r) {
 
   // Populate report text for copy-paste
   document.getElementById('reportTextarea').value = buildReportText(r);
+  showChange(r);
+  const lb = document.getElementById('logBtn'); lb.disabled = false; lb.textContent = 'Log it in the logbook';
 
   document.getElementById('result').style.display = 'block';
   document.getElementById('result').scrollIntoView({ behavior:'smooth', block:'start' });
@@ -1137,7 +1292,7 @@ function buildReportText(r) {
   const div = '\u2500'.repeat(46);
   const conf = r.confidence || '';
   const lines = [
-    'STEWRD Heritage Copilot \u2014 Condition Assessment',
+    'STEWRD: Check a photo',
     div,
     `Condition:   ${r.condition || '\u2014'}`,
     `Confidence:  ${conf.charAt(0).toUpperCase() + conf.slice(1) || '\u2014'}`,
@@ -1157,6 +1312,8 @@ function buildReportText(r) {
     lines.push(`Reasoning: ${r.reasoning}`);
     lines.push('');
   }
+  const partName = document.getElementById('part').value.trim();
+  if (partName) lines.splice(2, 0, `Part:        ${partName}`);
   lines.push(`Model:    ${r.model_used || '\u2014'}`);
   lines.push(`Assessed: ${timeStr} \u00b7 ${dateStr}`);
   return lines.join('\n');
@@ -1186,6 +1343,147 @@ function saveJSON() {
 }
 
 window.addEventListener('DOMContentLoaded', initKey);
+</script>
+<script>
+/* ── Logbook: every check is kept, by part and date, in this browser ──
+   Shared key so other STEWRD tools can read the same logbook later.     */
+const LB_KEY = 'stewrd_logbook_v1';
+const CONDS = ['Good','Fair','Poor','Critical'];
+const SYM = { Good:'●', Fair:'▲', Poor:'■', Critical:'✖' };
+const GLAZE = { Good:'#8DAE8E', Fair:'#D2AE5E', Poor:'#C27650', Critical:'#6B3F4B' };
+
+function lbLoad() { try { const d = JSON.parse(localStorage.getItem(LB_KEY)); return d && Array.isArray(d.entries) ? d : { entries: [] }; } catch (e) { return { entries: [] }; } }
+function lbSave(d) { try { localStorage.setItem(LB_KEY, JSON.stringify(d)); return true; } catch (e) { alertBox('Your browser storage is full. Export the logbook, then remove some photos.'); return false; } }
+function alertBox(msg) { const b = document.getElementById('errorBox'); b.style.display = 'block'; b.textContent = msg; }
+function pKey(n) { return (n || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function fmtDate(iso) { return new Date(iso).toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' }); }
+function tileSVG(cond, s) {
+  const c = GLAZE[cond] || '#B9AE98';
+  return `<svg class="tile" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="10" fill="${c}"/><path d="M50 12L88 50L50 88L12 50Z" fill="none" stroke="rgba(35,32,28,.16)" stroke-width="3"/><circle cx="50" cy="50" r="10" fill="rgba(251,248,242,.22)"/><rect width="100" height="100" rx="10" fill="url(#lbgl)"/><rect x="1.5" y="1.5" width="97" height="97" rx="9" fill="none" stroke="rgba(35,32,28,.3)" stroke-width="2"/></svg>`;
+}
+function condWord(cond) { return `<span class="cond-word"><span class="chip ${esc(cond)}" aria-hidden="true">${SYM[cond] || '?'}</span>${esc(cond)}</span>`; }
+
+/* parts: latest entry first, with the one before it */
+function parts() {
+  const by = {};
+  lbLoad().entries.forEach(e => { (by[pKey(e.part)] = by[pKey(e.part)] || []).push(e); });
+  return Object.values(by).map(list => {
+    list.sort((a, b) => b.date.localeCompare(a.date));
+    return { name: list[0].part, latest: list[0], prev: list[1] || null, count: list.length };
+  }).sort((a, b) => b.latest.date.localeCompare(a.latest.date));
+}
+function lastFor(name) { const k = pKey(name); return parts().find(p => pKey(p.name) === k) || null; }
+function changeWords(prev, now) {
+  if (!prev) return 'First check of this part.';
+  const d = CONDS.indexOf(now) - CONDS.indexOf(prev.condition);
+  const was = `Was ${prev.condition} on ${fmtDate(prev.date)}`;
+  if (d > 0) return `${was}, now ${now}. It has got worse.`;
+  if (d < 0) return `${was}, now ${now}. It has improved.`;
+  return `${was}. No change in condition.`;
+}
+
+function addEntry(e) {
+  const d = lbLoad();
+  e.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  e.date = e.date || new Date().toISOString();
+  d.entries.push(e);
+  if (!lbSave(d)) { d.entries.pop(); return false; }
+  renderLogbook();
+  return true;
+}
+
+function row(p, line) {
+  const pic = p.latest.thumb ? `<img src="${p.latest.thumb}" alt="">` : '';
+  return `<div class="lb-row"><div class="tw">${tileSVG(p.latest.condition, 30)}</div><div class="txt"><b>${esc(p.name)}</b><p>${condWord(p.latest.condition)} ${line ? ' &nbsp;' + esc(line) : ''}</p></div>${pic}<span class="when">${fmtDate(p.latest.date)}</span></div>`;
+}
+
+function renderLogbook() {
+  const ps = parts();
+  const floor = document.getElementById('lbFloor');
+  floor.innerHTML = ps.length ? ps.map(p => `<span title="${esc(p.name)}: ${esc(p.latest.condition)}">${tileSVG(p.latest.condition, 34)}</span>`).join('')
+    : '<span class="empty">No parts logged yet. Each part you log becomes one tile here.</span>';
+  floor.setAttribute('aria-label', ps.length ? `${ps.length} parts: ` + CONDS.map(c => `${ps.filter(p => p.latest.condition === c).length} ${c}`).join(', ') : 'No parts logged yet');
+  const changed = ps.filter(p => p.prev && p.prev.condition !== p.latest.condition);
+  document.getElementById('lbChanged').innerHTML = changed.length
+    ? `<div class="lb-group-h">Changed since last time <span>${changed.length}</span></div>` + changed.map(p => row(p, `was ${p.prev.condition}`)).join('') : '';
+  const need = ps.filter(p => p.latest.condition === 'Poor' || p.latest.condition === 'Critical').sort((a, b) => CONDS.indexOf(b.latest.condition) - CONDS.indexOf(a.latest.condition));
+  document.getElementById('lbNeed').innerHTML = need.length
+    ? `<div class="lb-group-h">Needs action <span>${need.length}</span></div>` + need.map(p => row(p, '')).join('') : '';
+  document.getElementById('lbAll').innerHTML = ps.length
+    ? `<div class="lb-group-h">Every part, last checked <span>${ps.length}</span></div>` + ps.map(p => row(p, p.count > 1 ? `${p.count} checks` : '')).join('') : '';
+  document.getElementById('partList').innerHTML = ps.map(p => `<option value="${esc(p.name)}">`).join('');
+  document.getElementById('lbTools').style.display = ps.length ? 'flex' : 'none';
+}
+
+function showLastHint(inputId, hintId) {
+  const p = lastFor(document.getElementById(inputId).value);
+  document.getElementById(hintId).textContent = p ? `Last checked ${fmtDate(p.latest.date)}: ${p.latest.condition}.` : '';
+}
+
+/* manual log: no photo or API key needed */
+function logManual(ev) {
+  ev.preventDefault();
+  const part = document.getElementById('mPart').value.trim();
+  const sel = document.querySelector('input[name="mCond"]:checked');
+  const note = document.getElementById('mNote').value.trim();
+  const msg = document.getElementById('mMsg');
+  if (!part || !sel) { msg.textContent = 'Add the name of the part and pick its condition.'; return; }
+  const prev = lastFor(part);
+  if (addEntry({ part, condition: sel.value, note, source: 'manual' })) {
+    msg.textContent = `Logged. ${changeWords(prev && prev.latest, sel.value)}`;
+    document.getElementById('mNote').value = '';
+    sel.checked = false;
+    document.getElementById('mHint').textContent = '';
+  }
+}
+
+/* log the AI check */
+function makeThumb() {
+  const img = document.getElementById('previewImg');
+  if (!img || !img.naturalWidth) return '';
+  try {
+    const c = document.createElement('canvas'), s = 96, r = Math.max(s / img.naturalWidth, s / img.naturalHeight);
+    c.width = s; c.height = s;
+    const w = img.naturalWidth * r, h = img.naturalHeight * r;
+    c.getContext('2d').drawImage(img, (s - w) / 2, (s - h) / 2, w, h);
+    return c.toDataURL('image/jpeg', 0.7);
+  } catch (e) { return ''; }
+}
+function showChange(r) {
+  const box = document.getElementById('changeBox');
+  const part = document.getElementById('part').value.trim();
+  if (!part) { box.style.display = 'block'; box.innerHTML = 'Add <b>which part this is</b> above to keep this check in your logbook and compare it next time.'; return; }
+  const p = lastFor(part);
+  box.style.display = 'block';
+  box.innerHTML = `<b>${esc(part)}</b>. ${esc(changeWords(p && p.latest, r.condition))}`;
+}
+function logResult() {
+  if (!lastResult) return;
+  const partEl = document.getElementById('part');
+  const part = partEl.value.trim();
+  if (!part) { partEl.focus(); partEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('partHint').textContent = 'Name the part first, for example "East window" or "Kitchen ceiling".'; return; }
+  const cond = CONDS.includes(lastResult.condition) ? lastResult.condition : 'Fair';
+  const ok = addEntry({ part, condition: cond, note: document.getElementById('context').value.trim(), source: 'photo check',
+    issues: lastResult.detected_issues || [], action: lastResult.suggested_action || '', model: lastResult.model_used || '', thumb: makeThumb() });
+  if (ok) { const b = document.getElementById('logBtn'); b.textContent = 'Logged'; b.disabled = true; document.getElementById('logbook').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+/* export and clear */
+function download(name, type, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function exportCSV() {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = [['Part','Condition','Date','Source','Note','Issues','Suggested action']].concat(
+    lbLoad().entries.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.part, e.condition, e.date.slice(0, 10), e.source, e.note, (e.issues || []).join('; '), e.action]));
+  download(`stewrd-logbook-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv', rows.map(r => r.map(q).join(',')).join('\n'));
+}
+function exportJSON() { download(`stewrd-logbook-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', JSON.stringify(lbLoad(), null, 2)); }
+function clearLogbook() {
+  const b = document.getElementById('clearBtn');
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again to clear everything'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Clear logbook'; }, 4000); return; }
+  localStorage.removeItem(LB_KEY); b.dataset.armed = ''; b.textContent = 'Clear logbook'; renderLogbook();
+}
+window.addEventListener('DOMContentLoaded', renderLogbook);
 </script>
 <!-- STEWRD use-with-care notice -->
 <div id="stw-notice" role="note" aria-label="Use with care" hidden>

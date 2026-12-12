@@ -6,16 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Heritage Copilot">
-  <meta name="theme-color" content="#f7f1e4">
-  <title>Condition Report Digitiser · STEWRD Heritage Copilot</title>
+  <meta name="apple-mobile-web-app-title" content="STEWRD report">
+  <meta name="theme-color" content="#F5F0E6">
+  <title>Fill in a condition report · STEWRD</title>
+  <link rel="icon" href="../assets/stewrd-mark.svg" type="image/svg+xml"/>
   <meta name="description" content="A guided ten-section on-site form for recording the condition of a heritage place. Works offline and exports to text. Free, from STEWRD Heritage Copilot."/>
   <link rel="canonical" href="https://mightytonylun.github.io/stewrd/agent-2/"/>
   <meta property="og:url" content="https://mightytonylun.github.io/stewrd/agent-2/"/>
 
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <style>
     /* ═══════════════════════════════════════════════════
        STEWRD DESIGN TOKENS — Custodian Theme
@@ -953,6 +954,35 @@
 .cond-badge.poor::before,.cond-pill[data-cond='Poor']::before{content:'';display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14.7%206.3a4%204%200%200%200-5.4%205.4L4%2017l3%203%205.3-5.3a4%204%200%200%200%205.4-5.4l-2.4%202.4-2.6-.4-.4-2.6z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14.7%206.3a4%204%200%200%200-5.4%205.4L4%2017l3%203%205.3-5.3a4%204%200%200%200%205.4-5.4l-2.4%202.4-2.6-.4-.4-2.6z%22/%3E%3C/svg%3E") center/contain no-repeat;}
 .cond-badge.critical::before,.cond-pill[data-cond='Critical']::before{content:'';display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l10%2018H2z%22/%3E%3Cpath%20d%3D%22M12%2010v5M12%2018v.01%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l10%2018H2z%22/%3E%3Cpath%20d%3D%22M12%2010v5M12%2018v.01%22/%3E%3C/svg%3E") center/contain no-repeat;}
 </style>
+<style>
+/* December 2026 redesign: palette and type only; layout unchanged here.
+   Muted colours from real tiled floors, one dark solid main button, Atkinson Hyperlegible. */
+:root { --font-serif:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif; --font-sans:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif; }
+.theme-custodian {
+  --bg:#F5F0E6; --bg-sunk:#ECE5D7; --surface:#FBF8F2; --surface-2:#F3EDE2; --surface-3:#FFFFFF;
+  --ink:#23201C; --ink-2:#3C362F; --ink-3:#5A534A; --ink-4:#5A534A;
+  --accent:#23201C; --brand:#5A534A; --accent-hi:#000; --accent-lo:#23201C; --on-accent:#F5F0E6;
+  --accent-wash:rgba(35,32,28,.06); --moss:#5A534A; --moss-wash:rgba(35,32,28,.06);
+  --line:rgba(35,32,28,.14); --line-strong:rgba(35,32,28,.45); --line-soft:rgba(35,32,28,.06);
+  --focus-ring:0 0 0 3px #6F8FB0;
+  --cond-good-bg:#8DAE8E; --cond-good-fg:#23201C; --cond-fair-bg:#D2AE5E; --cond-fair-fg:#23201C;
+  --cond-poor-bg:#C27650; --cond-poor-fg:#23201C; --cond-crit-bg:#6B3F4B; --cond-crit-fg:#F7F1E6;
+}
+@media screen and (prefers-color-scheme: dark) {
+  .theme-custodian {
+    --bg:#171512; --bg-sunk:#110F0D; --surface:#221F1B; --surface-2:#2A2621; --surface-3:#302B25;
+    --ink:#EFE8DC; --ink-2:#DDD4C6; --ink-3:#BDB3A3; --ink-4:#BDB3A3;
+    --accent:#EFE8DC; --accent-hi:#fff; --accent-lo:#EFE8DC; --on-accent:#171512; --brand:#BDB3A3;
+    --line:rgba(239,232,220,.12); --line-strong:rgba(239,232,220,.45); --line-soft:rgba(239,232,220,.06);
+    --cond-good-bg:#8DAE8E; --cond-good-fg:#23201C; --cond-fair-bg:#D2AE5E; --cond-fair-fg:#23201C;
+    --cond-poor-bg:#C27650; --cond-poor-fg:#23201C; --cond-crit-bg:#7E4E5B; --cond-crit-fg:#F7F1E6;
+  }
+}
+.sidebar-brand img, .topbar-left img.mark { flex:none; }
+.pipeline-step .st { margin-left:auto; font-size:12px; opacity:.8; }
+#stw-notice { background:#1E1B18 !important; color:#F5F0E6 !important; font:400 15px/1.5 "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif !important; border-radius:18px !important; }
+#stw-notice .stw-n-ok { font:700 15px "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif !important; background:#F5F0E6 !important; color:#23201C !important; border-radius:12px !important; min-height:44px; }
+</style>
 </head>
 <body class="theme-custodian">
 
@@ -962,18 +992,14 @@
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-logo">
     <div class="sidebar-brand">
-      <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M6 28 V16 a10 10 0 0 1 20 0 V28" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M14 28 V19 a2 2 0 0 1 4 0 V28" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="16" cy="14" r="1.4" fill="var(--ink)"/>
-      </svg>
+      <img class="mark" src="../assets/stewrd-mark.svg" alt="" width="28" height="28"/>
       <div class="sidebar-brand-text">
         <div class="sidebar-brand-name">STEWRD</div>
-        <div class="sidebar-brand-sub">Heritage Copilot</div>
+        <div class="sidebar-brand-sub"><a href="../" style="color:inherit">Back to STEWRD</a></div>
       </div>
     </div>
-    <h1>Condition Report Digitiser</h1>
-    <div class="tagline">Agent 2 · On-site field tool</div>
+    <h1>Fill in a condition report</h1>
+    <div class="tagline">For the site visit. Condition Report Digitiser, formerly Agent 2</div>
   </div>
 
   <div class="sidebar-session">
@@ -997,27 +1023,15 @@
 
   <!-- STEWRD Pipeline -->
   <div class="stewrd-pipeline">
-    <div class="pipeline-label">STEWRD Pipeline</div>
+    <div class="pipeline-label">Other STEWRD functions</div>
     <div class="pipeline-steps">
-      <div class="pipeline-step current">
-        <div class="pipeline-step-num">2</div>
-        Condition Digitiser
-      </div>
+      <div class="pipeline-step current">Fill in a condition report</div>
       <div class="pipeline-connector"></div>
-      <div class="pipeline-step">
-        <div class="pipeline-step-num">1</div>
-        Condition Assessor (AI)
-      </div>
+      <a class="pipeline-step" href="../agent-1/" style="text-decoration:none;color:inherit">Check a photo, and your logbook</a>
       <div class="pipeline-connector"></div>
-      <div class="pipeline-step">
-        <div class="pipeline-step-num">3</div>
-        Maintenance Planner
-      </div>
+      <a class="pipeline-step" href="../demo/" style="text-decoration:none;color:inherit">What matters most <span class="st">in the demo</span></a>
       <div class="pipeline-connector"></div>
-      <div class="pipeline-step">
-        <div class="pipeline-step-num">4</div>
-        Archive Organiser
-      </div>
+      <a class="pipeline-step" href="../roadmap.html" style="text-decoration:none;color:inherit">Catalogue <span class="st">planned</span></a>
     </div>
   </div>
 </aside>
@@ -1027,11 +1041,7 @@
 ═══════════════════════════════════════════════════ -->
 <header class="topbar" id="topbar">
   <div class="topbar-left">
-    <svg class="topbar-mark" width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M6 28 V16 a10 10 0 0 1 20 0 V28" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-      <path d="M14 28 V19 a2 2 0 0 1 4 0 V28" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="16" cy="14" r="1.4" fill="var(--ink)"/>
-    </svg>
+    <img class="mark" src="../assets/stewrd-mark.svg" alt="" width="28" height="28"/>
     <div class="topbar-logo">STEWRD<span>Heritage Copilot</span></div>
     <div class="topbar-session-name" id="topbarSessionName">Untitled</div>
   </div>
@@ -1574,7 +1584,7 @@ function renderSection(id) {
         <span class="demo-badge">Demo</span>
         <div class="demo-banner-text">
           <strong>Thornton Cottage, Ballarat VIC</strong><br>
-          <span>Sample assessment — STEWRD Agent 2: Condition Report Digitiser</span>
+          <span>Sample assessment: STEWRD, Fill in a condition report</span>
         </div>
       </div>
       <button class="btn-demo-dismiss" onclick="dismissDemo()">Clear Demo</button>
@@ -3457,8 +3467,8 @@ self.addEventListener('fetch', e => {
 ═══════════════════════════════════════════════════ */
 function injectManifest() {
   const manifest = {
-    name: 'Heritage Copilot — Agent 2',
-    short_name: 'Copilot',
+    name: 'STEWRD: Fill in a condition report',
+    short_name: 'STEWRD report',
     description: 'Heritage property condition assessment tool',
     start_url: location.pathname,
     display: 'standalone',
