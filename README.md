@@ -140,7 +140,7 @@ The Waller House demo runs one full check-up, with the functions working togethe
       <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/">Open it on your phone</a></sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The demo on a laptop: the Waller House overview in the app, with a side rail, key figures, the parts to look after first, and the place" width="100%"></a><br>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The demo on a laptop: the Waller House overview in the app, with a side rail, key figures, and the house in 3D with a mark for the condition in each room" width="100%"></a><br>
       <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Open the demo</a></sub>
     </td>
   </tr>
