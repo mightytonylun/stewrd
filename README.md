@@ -258,6 +258,14 @@ stewrd/
   </picture>
 </p>
 
+## Shaped around your place
+
+STEWRD can be set up as a Heritage Stewardship Model for your place. Every place is looked after in its own way, so the model is built around yours: its parts, rooms or features, the walk round your people already do, the reports your committee or funder asks for, and how you plan the work.
+
+## Get in touch
+
+Questions, or a place you'd like a Heritage Stewardship Model for? [Message me on LinkedIn](https://www.linkedin.com/in/yilun-zhu-archipadawan).
+
 ## Licence and credits
 
 STEWRD is free for non-commercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
