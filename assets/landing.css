@@ -32,6 +32,10 @@
                 inset 0 0 22px rgba(255,255,255,.08), 0 22px 44px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.2);
   --glass-line: rgba(255, 255, 255, .28);
   --lift-shadow: drop-shadow(-10px 26px 18px rgba(0,0,0,.55));
+  --shadow-tile: 0 10px 24px rgba(35,32,28,.18);
+  --shadow-shot: 0 30px 60px rgba(35,32,28,.22), 0 2px 6px rgba(35,32,28,.1);
+  --shadow-phone: 0 24px 48px rgba(35,32,28,.3);
+  --hover-dark: rgba(255,255,255,.1);
 
   --wrap: 1200px;
   --gutter: clamp(20px, 4vw, 40px);
@@ -96,7 +100,7 @@ section { padding: clamp(96px, 12vw, 168px) 0; }
 .brand svg { width: 40px; height: 40px; flex: none; }
 .top nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .top nav a { text-decoration: none; font-weight: 700; font-size: var(--t-small); padding: 12px 12px; border-radius: 12px; transition: background-color .2s; }
-.top nav a:hover { background: rgba(255,255,255,.12); }
+.top nav a:hover { background: var(--hover-dark); }
 .top nav .nav-gh { border: 1.5px solid var(--dash); margin-left: 6px; }
 .top :focus-visible { outline-color: var(--focus-dark); }
 @media (max-width: 860px) { .top nav a:not(.nav-gh) { display: none; } }
@@ -202,14 +206,15 @@ ol.card-list { list-style: decimal; padding-left: 1.3em; }
 
 /* the rail: floats, only while pinned */
 .rail { display: none; }
-.method-loop { margin-top: 72px; font-size: var(--t-lede); color: var(--cream-mute); max-width: 40em; }
+.method-loop { margin-top: 72px; }
+.method-loop p { font-size: var(--t-lede); color: var(--cream-mute); max-width: 40em; }
 
 @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
   .js .method { padding-top: 0; }
   .js .method-track { height: 460vh; position: relative; }
   .js .method-pin { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; }
   .js .method-pin > .wrap { width: 100%; }
-  .js .method-h .w { opacity: .35; }
+  .js .method-h .w { opacity: .55; }
   .js .method[data-step="0"] .method-h .w0, .js .method[data-step="1"] .method-h .w1,
   .js .method[data-step="2"] .method-h .w2, .js .method[data-step="3"] .method-h .w3 { opacity: 1; }
   .js .steps { display: block; position: relative; min-height: 420px; margin-top: 40px; }
@@ -224,7 +229,7 @@ ol.card-list { list-style: decimal; padding-left: 1.3em; }
   .js .rail ol { display: flex; gap: 4px; }
   .js .rail a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: var(--t-small); color: var(--cream-mute); transition: background-color .2s, color .2s; }
   .js .rail a b { font-size: 18px; }
-  .js .rail a:hover { color: var(--cream); background: rgba(255,255,255,.08); }
+  .js .rail a:hover { color: var(--cream); background: var(--hover-dark); }
   .js .rail a[aria-current="step"] { background: var(--cream); color: var(--black); }
 
   /* the floor relights with each step */
@@ -251,7 +256,7 @@ ol.card-list { list-style: decimal; padding-left: 1.3em; }
 .places { background: var(--paper-2); }
 .place-list { margin-top: 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 40px; }
 .place-tile { display: block; width: 112px; height: 112px; transition: transform .7s var(--ease-out); }
-.place-tile .tile { width: 100%; height: 100%; display: block; border-radius: 4px; box-shadow: 0 10px 24px rgba(35,32,28,.18); }
+.place-tile .tile { width: 100%; height: 100%; display: block; border-radius: 4px; box-shadow: var(--shadow-tile); }
 .place:hover .place-tile { transform: rotate(90deg); }
 .place h3 { margin-top: 24px; }
 .place p { color: var(--mute); margin-top: 8px; max-width: 22em; }
@@ -266,9 +271,9 @@ ol.card-list { list-style: decimal; padding-left: 1.3em; }
 .demo-head .lede { margin: 0; }
 .demo-head .actions { margin: 0; justify-self: end; }
 .shots { position: relative; margin-top: 64px; padding-right: clamp(0px, 8vw, 120px); }
-.shot img { border-radius: 18px; box-shadow: 0 30px 60px rgba(35,32,28,.22), 0 2px 6px rgba(35,32,28,.1); }
+.shot img { border-radius: 18px; box-shadow: var(--shadow-shot); }
 .phone { position: absolute; right: 0; bottom: -40px; width: clamp(120px, 18vw, 230px); }
-.phone img { border-radius: 26px; box-shadow: 0 24px 48px rgba(35,32,28,.3); border: 6px solid var(--black); }
+.phone img { border-radius: 26px; box-shadow: var(--shadow-phone); border: 6px solid var(--black); }
 .shot, .phone { display: block; transition: transform .4s var(--ease-out); }
 .shot:hover, .phone:hover { transform: translateY(-4px); }
 @media (max-width: 860px) { .demo-head { grid-template-columns: minmax(0, 1fr); } .demo-head .actions { justify-self: start; } }
@@ -327,5 +332,6 @@ ol.card-list { list-style: decimal; padding-left: 1.3em; }
 .foot-h { font-size: var(--t-h2); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
 .foot-grid > div:first-child a { display: inline-block; margin-top: 16px; font-weight: 700; font-size: 20px; }
 .foot-legal { display: grid; gap: 10px; color: var(--mute); font-size: var(--t-small); }
-.foot-links { display: grid; gap: 10px; align-content: start; font-weight: 700; }
+.foot-links { display: grid; gap: 0; align-content: start; font-weight: 700; }
+.foot-links a { display: inline-block; padding: 10px 0; }
 @media (max-width: 860px) { .foot-grid { grid-template-columns: minmax(0, 1fr); } .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } .strip .cell:nth-child(n+7) { display: none; } }
