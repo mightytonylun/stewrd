@@ -273,7 +273,7 @@
     $('sure').textContent = SURE[(r.confidence || 'low').toLowerCase()] || SURE.low;
     $('issues').innerHTML = (r.detected_issues || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('');
     $('reasoning').textContent = r.reasoning || '';
-    $('model').textContent = 'Checked by ' + r.model_used + ' on ' + fmtDate(r.captured_at) + '. Draft guidance, not professional advice.';
+    $('model').textContent = 'Checked by ' + r.model_used + ' on ' + fmtDate(r.captured_at) + '. Preliminary suggestions, not professional advice.';
     $('reportText').value = reportText(r);
     $('mainBtn').disabled = false; $('mainBtn').textContent = 'Save to logbook';
     var h = $('s3-h'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });

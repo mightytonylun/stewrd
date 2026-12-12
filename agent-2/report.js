@@ -582,7 +582,7 @@ function reportHtml() {
     h += '</table>';
     if (id === 9) { const t = list.reduce((s, e) => s + (parseFloat(e.estimatedCost) || 0), 0); if (t > 0) h += `<p><b>Rough total:</b> $${t.toLocaleString('en-AU')}</p>`; }
   });
-  h += `<p class="foot">Made with STEWRD, Fill in a condition report (mightytonylun.github.io/stewrd). Draft guidance, not professional advice. For significant fabric, safety or structural concerns, ask a qualified heritage practitioner.${sum.reportedBy ? ` Prepared by ${esc(sum.reportedBy)}${sum.reportDate ? `, ${esc(niceDate(sum.reportDate))}` : ''}.` : ''}</p></body></html>`;
+  h += `<p class="foot">Made with STEWRD, Fill in a condition report (mightytonylun.github.io/stewrd). Preliminary suggestions, not professional advice. For significant fabric, safety or structural concerns, ask a qualified heritage practitioner.${sum.reportedBy ? ` Prepared by ${esc(sum.reportedBy)}${sum.reportDate ? `, ${esc(niceDate(sum.reportDate))}` : ''}.` : ''}</p></body></html>`;
   return h;
 }
 

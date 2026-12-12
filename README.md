@@ -209,7 +209,7 @@ in any modern browser. Each tool is one web page, with no account, no build step
 
 **Use with care.** STEWRD is a copilot, not a conservator.
 
-- **Draft guidance only.** Every output is a draft for a person to review. AI can misread a photo
+- **Preliminary suggestions only.** What STEWRD gives you is a preliminary suggestion for a person to review. AI can misread a photo
   or a document, so check what it tells you.
 - **Call a professional.** For significant fabric, safety or structural concerns, or anything that
   may need a heritage permit, consult a qualified heritage practitioner before acting.
@@ -219,11 +219,12 @@ in any modern browser. Each tool is one web page, with no account, no build step
 
 ## Research
 
-- **Everyday Care at the Waller House.** Oral presentation, ICOMOS General Assembly 2026,
-  Kuching, 21 October 2026. Introduces the NRRT care cycle through a volunteer-led check-up of
+- **Everyday Care, Living Heritage: A Preventive Conservation Cycle for the Waller House.** Oral presentation, ICOMOS General Assembly 2026
+  Scientific Symposium, Kuching, 21 October 2026. Introduces the NRRT care cycle through a volunteer-led check-up of
   the Waller House, with STEWRD as its working toolset.
 - **Present but Unread: Conservation Documentation and the Making of Architectural Absence.**
-  Paper, SAHANZ 2026, Melbourne, 7 to 9 December 2026. Accepted after peer review.
+  Conference presentation, 2026 AUHPH SAHANZ Conference "Absence", Melbourne, 9 December 2026.
+  Paper forthcoming in the proceedings.
 
 The [research page](https://mightytonylun.github.io/stewrd/research.html) is the project's
 public research record: the gap STEWRD works on, what comes after the archive, the Waller House
