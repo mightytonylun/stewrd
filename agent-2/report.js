@@ -501,6 +501,67 @@ function showToast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3600);
 }
 
+/* ---------- the printable report (Print, and the Word document) ---------- */
+function reportHtml() {
+  const v = (x) => (x && x !== '—') ? esc(x).replace(/\n/g, '<br>') : '<span class="no">Not recorded</span>';
+  const g = (c, risk) => {
+    if (!c) return '<span class="no">Not rated</span>';
+    if (c === 'N/A') return 'Not applicable';
+    const k = gradeOf(c);
+    return `<span class="g ${k}">${SYMS[k]}</span> ${esc(c)}${risk ? ' risk' : ''}`;
+  };
+  const p = formData[1] || {}, sum = formData[10] || {};
+  let h = `<!DOCTYPE html><html lang="en-AU"><head><meta charset="UTF-8"><title>${esc(shownName(currentSessionName))}: condition report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+  body{font:16px/1.5 "Atkinson Hyperlegible",Arial,sans-serif;color:#23201C;background:#fff;max-width:820px;margin:32px auto;padding:0 24px}
+  h1{font-size:34px;line-height:1.1;margin:0 0 6px} h2{font-size:22px;margin:34px 0 10px;padding-top:14px;border-top:2px solid #23201C}
+  .meta{color:#5A534A;margin:0 0 4px} table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #D9D1C3} th{font-weight:700;background:#F5F0E6}
+  td.k{width:38%;color:#5A534A}
+  .g{display:inline-block;width:18px;height:18px;border-radius:4px;text-align:center;font-size:11px;line-height:18px;color:#23201C}
+  .g.Good{background:#8DAE8E}.g.Fair{background:#D2AE5E}.g.Poor{background:#C27650}.g.Critical{background:#6B3F4B;color:#F5F0E6}
+  .no{color:#7A7166} .foot{margin-top:40px;color:#5A534A;font-size:13px;border-top:1px solid #D9D1C3;padding-top:10px}
+  @media print{body{margin:0;max-width:none} h2{break-after:avoid} tr{break-inside:avoid}}
+  </style></head><body>
+  <h1>Condition report: ${esc(shownName(currentSessionName))}</h1>
+  <p class="meta">${p.address ? esc(p.address).replace(/\n/g, ', ') : ''}</p>
+  <p class="meta">Visited ${p.date ? esc(niceDate(p.date)) : 'on a date not recorded'}${p.inspector ? ` by ${esc(p.inspector)}` : ''}${p.client ? `, for ${esc(p.client)}` : ''}.</p>`;
+  h += `<h2>Summary</h2><table>
+    <tr><td class="k">Overall, the place is</td><td>${g(sum.overallCondition)}</td></tr>
+    <tr><td class="k">What was found</td><td>${v(sum.overallNotes)}</td></tr>
+    <tr><td class="k">What should happen next</td><td>${v(sum.recommendations)}</td></tr>
+    <tr><td class="k">Urgent works</td><td>${v(sum.urgentWorks)}</td></tr>
+    <tr><td class="k">Next visit due</td><td>${v(sum.nextInspection)}</td></tr></table>`;
+  [1, 2, 3, 4, 5, 6].forEach(id => {
+    const sec = SECTIONS.find(s => s.id === id), fd = formData[id] || {};
+    h += `<h2>${COPY[id].title}</h2><table>`;
+    if (sec.condKey) h += `<tr><td class="k">${esc(COPY[id].q.replace('?', ''))}</td><td>${g(fd[sec.condKey], id === 5)}</td></tr>`;
+    sec.fields.forEach(f => {
+      let label = LABELS[`${id}.${f.key}`] || sentence(f.label);
+      if (f.key === 'notes') label = id === 1 ? label : 'What was noticed'; if (id === 1 && f.key === 'inspector') label = 'Visited by'; if (id === 1 && f.key === 'date') label = 'Date of the visit';
+      const raw = fd[f.key] || '';
+      h += `<tr><td class="k">${esc(label)}</td><td>${v((f.type === 'radio' || f.type === 'select') && raw ? optLabel(raw) : raw)}</td></tr>`;
+    });
+    h += '</table>';
+  });
+  [7, 8, 9].forEach(id => {
+    const list = complexData[id] || [];
+    h += `<h2>${COPY[id].title}</h2>`;
+    if (!list.length) { h += '<p class="no">Nothing recorded.</p>'; return; }
+    h += `<table><tr><th>Ref</th><th>${id === 8 ? 'Room' : id === 9 ? 'Where' : 'Part'}</th><th>Condition</th>${id === 9 ? '<th>How soon</th><th>Work to fix it</th><th>Rough cost</th>' : ''}<th>Notes</th></tr>`;
+    list.forEach(e => {
+      const n = (photoData[e.id] || []).length;
+      const cost = e.estimatedCost && parseFloat(e.estimatedCost) > 0 ? '$' + parseFloat(e.estimatedCost).toLocaleString('en-AU') : '<span class="no">None given</span>';
+      h += `<tr><td>${esc(e.ref)}</td><td>${esc(e.location)}</td><td>${g(e.condition)}</td>${id === 9 ? `<td>${v(e.priority)}</td><td>${v(e.suggestedWork)}</td><td>${cost}</td>` : ''}<td>${v(e.notes)}${n ? `<br><span class="no">${n} photo${n > 1 ? 's' : ''} kept on the device</span>` : ''}</td></tr>`;
+    });
+    h += '</table>';
+    if (id === 9) { const t = list.reduce((s, e) => s + (parseFloat(e.estimatedCost) || 0), 0); if (t > 0) h += `<p><b>Rough total:</b> $${t.toLocaleString('en-AU')}</p>`; }
+  });
+  h += `<p class="foot">Made with STEWRD, Fill in a condition report (mightytonylun.github.io/stewrd). Draft guidance, not professional advice. For significant fabric, safety or structural concerns, ask a qualified heritage practitioner.${sum.reportedBy ? ` Prepared by ${esc(sum.reportedBy)}${sum.reportDate ? `, ${esc(niceDate(sum.reportDate))}` : ''}.` : ''}</p></body></html>`;
+  return h;
+}
+
 /* ---------- start ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   loadAll();

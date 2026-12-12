@@ -98,9 +98,11 @@ Each function does one job. The numbered agents are now named for what they do.
 | **Place model** | A simple digital model of the place, a light digital twin, that its parts and records hang on. | Planned | |
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/agent-1/"><img src="docs/screenshots/check-a-photo-logbook.jpg" alt="The logbook in Check a photo: a dark strip of tiles, one per part, then the parts that changed since last time and the parts that need action, each with its condition and the date it was last checked" width="360"></a>
+  <a href="https://mightytonylun.github.io/stewrd/agent-1/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/check-a-photo-phone-dark.jpg"><img src="docs/screenshots/check-a-photo-phone.jpg" alt="Check a photo on a phone: your logbook, with a floor of tiles, one per part, each marked with its condition, and buttons to check a photo or log something" width="300"></picture></a>
+  &nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/agent-2/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/report-form-phone-dark.jpg"><img src="docs/screenshots/report-form-phone.jpg" alt="The report form on a phone: a strip of ten tiles for the ten parts, then one part on screen, Electrical, with four big choices from Good to Critical" width="300"></picture></a>
   <br>
-  <sub>The logbook in Check a photo: what changed since last time, what needs action, and when each part was last checked.</sub>
+  <sub>Check a photo opens on your logbook. The report form shows one part at a time, with the ten parts as a strip of tiles.</sub>
 </p>
 
 <details>
