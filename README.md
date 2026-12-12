@@ -123,12 +123,12 @@ The Waller House demo runs one full check-up, with the functions working togethe
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="The phone walk round for the Waller House: eight things to look at today, with Notice, Record, Read and Tend in a floating bar" width="100%"></a><br>
-      <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/phone.html">Phone demo →</a></sub>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-phone.png" alt="The phone walk round for the Waller House: eight things to look at today, with Notice, Record, Read and Tend in a floating bar" width="100%"></a><br>
+      <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/">Open it on your phone</a></sub>
     </td>
     <td width="50%" valign="top">
       <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo: the walk round's eight things to look at today beside the whole place as tiles, one per part, with a mark for its condition" width="100%"></a><br>
-      <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Laptop demo →</a></sub>
+      <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Open the demo</a></sub>
     </td>
   </tr>
 </table>
@@ -234,7 +234,7 @@ stewrd/
 ├── assets/         shared styles, the landing page's style and script, and the STEWRD mark
 ├── agent-1/        Check a photo, with the logbook
 ├── agent-2/        Fill in a condition report
-├── demo/           Waller House walkthrough (laptop and phone)
+├── demo/           Waller House check-up, on laptop and phone (phone.html redirects here)
 ├── docs/           screenshots for this README and the roadmap
 └── archive/        earlier builds of Agent 2 and the development log
 ```
