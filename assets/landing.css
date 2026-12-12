@@ -163,6 +163,17 @@ section { padding: clamp(96px, 12vw, 168px) 0; }
 }
 @keyframes tick { to { transform: translateX(-100%); } }
 
+/* ---------- what's next: the gap between records and use ---------- */
+.next-q { background: var(--paper); }
+.next-h { font-size: var(--t-lede); font-weight: 700; letter-spacing: 0; color: var(--mute); max-width: none; }
+.made { margin-top: 28px; border-top: 2px solid var(--ink); }
+.made li { font-size: var(--t-h2); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+.next-big { font-size: var(--t-hero); font-weight: 700; letter-spacing: -.045em; line-height: .95; margin-top: clamp(56px, 8vw, 112px); }
+.next-body { margin-top: 32px; margin-left: auto; max-width: 30em; }
+.next-body p { font-size: var(--t-lede); color: var(--mute); }
+.next-body a { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--ink); }
+.statement { border-top: 1px solid var(--line); }
+
 /* ---------- statement ---------- */
 .statement { background: var(--paper); }
 .statement-h { font-size: var(--t-display); max-width: 16ch; letter-spacing: -.035em; }
