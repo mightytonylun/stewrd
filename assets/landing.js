@@ -1,0 +1,77 @@
+/* STEWRD landing: one pinned chapter, a pointer-led lifted tile, reveal-once, a pausable ticker, copy citation. */
+(function () {
+  var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  var wide = window.matchMedia('(min-width: 64rem)');
+
+  /* reveal once */
+  var seen = document.querySelectorAll('[data-reveal], .strip');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-seen'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -15%' });
+    seen.forEach(function (el) { io.observe(el); });
+  } else { seen.forEach(function (el) { el.classList.add('is-seen'); }); }
+
+  /* the lifted tile answers the pointer, gently */
+  var lifted = document.querySelector('.lifted-in');
+  var hero = document.querySelector('.hero');
+  if (lifted && hero) {
+    var raf = 0;
+    hero.addEventListener('pointermove', function (ev) {
+      if (!motionOK.matches || ev.pointerType !== 'mouse') return;
+      var r = hero.getBoundingClientRect();
+      var x = ((ev.clientX - r.left) / r.width - .5) * 2, y = ((ev.clientY - r.top) / r.height - .5) * 2;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () { lifted.style.setProperty('--tx', x.toFixed(3)); lifted.style.setProperty('--ty', y.toFixed(3)); });
+    });
+    hero.addEventListener('pointerleave', function () { lifted.style.setProperty('--tx', 0); lifted.style.setProperty('--ty', 0); });
+  }
+
+  /* ticker pause */
+  var ticker = document.querySelector('.ticker'), pause = document.querySelector('.ticker-pause');
+  if (ticker && pause) pause.addEventListener('click', function () {
+    var on = ticker.classList.toggle('paused');
+    pause.setAttribute('aria-pressed', on ? 'true' : 'false');
+    pause.textContent = on ? 'Play' : 'Pause';
+  });
+
+  /* the pinned method chapter: scroll picks the step */
+  var method = document.querySelector('.method'), track = document.querySelector('.method-track');
+  var steps = document.querySelectorAll('.step'), links = document.querySelectorAll('.rail a');
+  var current = -1;
+  function pinned() { return motionOK.matches && wide.matches; }
+  function setStep(i) {
+    if (i === current) return; current = i;
+    method.setAttribute('data-step', i);
+    steps.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
+    links.forEach(function (a, k) { if (k === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+  }
+  function onScroll() {
+    if (!pinned()) { method.removeAttribute('data-step'); current = -1; return; }
+    var r = track.getBoundingClientRect(), span = r.height - window.innerHeight;
+    var p = Math.min(1, Math.max(0, -r.top / span));
+    setStep(Math.min(3, Math.floor(p * 4)));
+  }
+  if (method && track) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+    links.forEach(function (a, k) {
+      a.addEventListener('click', function (ev) {
+        if (!pinned()) return;
+        ev.preventDefault();
+        var top = track.getBoundingClientRect().top + window.scrollY;
+        var span = track.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: top + span * (k + .5) / 4, behavior: 'smooth' });
+      });
+    });
+  }
+
+  /* copy citation */
+  var b = document.getElementById('cite-copy');
+  if (b) b.addEventListener('click', function () {
+    var t = document.getElementById('cite-text').textContent;
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy citation'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+  });
+})();
