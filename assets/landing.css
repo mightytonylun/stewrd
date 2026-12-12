@@ -466,3 +466,21 @@ ul.card-list li .cond { white-space: nowrap; }
   .place h3 { margin-top: 0; font-size: 18px; }
   .place p { font-size: 15px; line-height: 1.4; margin-top: 2px; }
 }
+
+/* ---------- landing: the tools as cards with their real screens ---------- */
+.tcards { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.tcard { display: flex; flex-direction: column; height: 100%; text-decoration: none; border-radius: var(--radius); background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; transition: transform .3s var(--ease-out), box-shadow .3s; }
+.tcard:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(35,32,28,.14); }
+.tcard-shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--black); border-bottom: 1px solid var(--line); }
+.tcard-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .6s var(--ease-out); }
+.tcard:hover .tcard-shot img { transform: scale(1.03); }
+.tcard-shot .tp-cmds { display: grid; align-content: center; gap: 8px; height: 100%; padding: 8%; color: var(--cream); font: 700 clamp(14px, 1.3vw, 18px)/1.2 var(--font); }
+.tcard-shot .tp-cmds b:nth-child(odd) { color: var(--fair); }
+.tcard-b { display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 24px; flex: 1; }
+.tcard-b .status { align-self: flex-start; }
+.tcard-b h3 { font-size: var(--t-h3); }
+.tcard-b p { color: var(--mute); flex: 1; }
+.tcard-go { font-weight: 700; margin-top: 4px; }
+.tcard:hover .tcard-go { text-decoration: underline; }
+@media (max-width: 960px) { .tcards { grid-template-columns: minmax(0, 1fr); } .tcard { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .tcard-shot { aspect-ratio: auto; height: 100%; border-bottom: 0; border-right: 1px solid var(--line); } }
+@media (max-width: 600px) { .tcard { display: flex; } .tcard-shot { aspect-ratio: 16 / 9; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
