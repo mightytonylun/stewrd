@@ -125,8 +125,8 @@ function cycleHtml(on) {
     `<li class="${on.includes(i) ? 'on' : ''}"><b><span>${l}</span></b>${w} <em>${v}</em></li>`).join('') + '</ol>';
 }
 function miniStrip(fd, cd) {
-  return '<span class="mini" aria-hidden="true">' + SECTION_TILES.map((t, i) => hasDataIn(fd, cd, i + 1)
-    ? tileSvg(t) : '<span class="mini-empty"></span>').join('') + '</span>';
+  return '<span class="pstrip" aria-hidden="true">' + SECTION_TILES.map((t, i) => hasDataIn(fd, cd, i + 1)
+    ? tileSvg(t) : '<span class="pstrip-empty"></span>').join('') + '</span>';
 }
 function reportRow(name, s, current) {
   const n = doneCount(s.formData, s.complexData);
@@ -138,29 +138,43 @@ function reportRow(name, s, current) {
     <span><span class="nm">${esc(shownName(name))}</span><span class="sub" style="display:block">${state}.${when ? ' ' + when + '.' : ''}</span></span>
     <span class="end">${miniStrip(s.formData, s.complexData)}</span></button>${del}</li>`;
 }
+function railStart(count) {
+  return `<p class="grp">Reports</p>
+  <a href="#reports" aria-current="page">${tileSvg('kd')}<span class="nm">Your reports</span><span class="ct">${count || ''}</span></a>
+  <button type="button" data-act="new">${tileSvg('cq')}<span class="nm">Start a new report</span></button>
+  <button type="button" data-act="sample">${tileSvg('as')}<span class="nm">Open the sample</span></button>
+  <button type="button" data-act="import">${tileSvg('pr')}<span class="nm">Bring in a file</span></button>`;
+}
+function bindActs(root) {
+  root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => ({ new: openNameSheet, sample: loadSampleData, import: () => $('importInput').click(), reports: goStart, share: openExportModal })[b.dataset.act]());
+}
 function showStart() {
-  $('view-start').hidden = false; $('view-report').hidden = true; $('dock').hidden = true;
+  $('view-start').hidden = false; $('view-report').hidden = true; $('dock').hidden = true; document.body.classList.remove('docked');
   $('topExport').hidden = true; $('topReports').hidden = true; $('topBack').hidden = false; $('saveIndicator').hidden = true;
   $('topName').textContent = 'Fill in a condition report'; document.title = 'Fill in a condition report | STEWRD';
   const names = Object.keys(sessions).filter(n => n !== currentSessionName)
     .sort((a, b) => new Date(sessions[b].savedAt) - new Date(sessions[a].savedAt));
   let rows = '';
+  const count = names.length + (workingHasData() ? 1 : 0);
   if (workingHasData()) rows += reportRow(currentSessionName, { formData, complexData }, true);
   rows += names.map(n => reportRow(n, sessions[n], false)).join('');
-  if (!rows) rows = '<li class="empty-li"><p class="mute">No reports yet. Start one, or open the sample to see how a finished report looks.</p></li>';
-  $('view-start').innerHTML = `<section class="dark band"><div class="wrap band-in">${cycleHtml([0, 1])}<div>
-    <h1>Condition reports</h1>
-    <p class="lede">Walk round the place with this open. Ten short parts, one at a time, from the electrics to the summary. Works with no signal.</p>
-    <div class="actions"><button class="btn solid big" type="button" id="startNew">Start a new report</button><button class="btn line big" type="button" id="openSample">Open the sample</button></div>
-  </div><div><div class="mosaic" style="--ts:64px;grid-template-columns:repeat(5,minmax(0,1fr))">${SECTION_TILES.map((t, i) => `<span class="t" title="${COPY[i + 1].short}">${tileSvg(t)}</span>`).join('')}</div>
-  <p class="mosaic-key">The ten parts of every report. Each one becomes a tile as you fill it in.</p></div></div></section>
-  <div class="wrap"><section class="sec"><div class="sec-h"><h2>Your reports</h2><p><span class="ok">Saved on this device, works offline</span></p></div>
-  <ul class="list">${rows}</ul>
-  <div class="actions" style="margin-top:22px"><button class="btn line" type="button" id="importBtn">Bring in a saved file (JSON)</button></div>
-  <p class="mute" style="margin-top:12px;font-size:16px">A file you downloaded with Full copy (JSON), from this device or another. Photos stay on the device they were taken on.</p></section></div>`;
-  $('startNew').onclick = openNameSheet;
-  $('openSample').onclick = loadSampleData;
-  $('importBtn').onclick = () => $('importInput').click();
+  if (!rows) rows = '<li class="empty-li"><p class="mute" style="padding:8px 0">No reports yet. Start one, or open the sample to see how a finished report looks.</p></li>';
+  $('rail').innerHTML = railStart(count);
+  $('tabs').innerHTML = `<a href="#reports" aria-current="page">${tileSvg('kd')}Reports</a><button type="button" data-act="new">${tileSvg('cq')}New</button><button type="button" data-act="sample">${tileSvg('as')}Sample</button><button type="button" data-act="import">${tileSvg('pr')}Bring in</button>`;
+  $('view-start').innerHTML = `<header class="ph"><div class="ph-row"><div class="ph-t"><span class="ph-tile">${tileSvg('kd')}</span><div><h1 tabindex="-1">Condition reports</h1>
+    <p class="ph-sub">Walk round the place with this open: ten short parts, one at a time. Works with no signal.</p></div></div>
+    <div class="ph-act tabbed"><button class="btn solid" type="button" data-act="new">Start a new report</button><button class="btn line" type="button" data-act="sample">Open the sample</button></div></div>
+    ${cycleHtml([0, 1])}</header>
+  <div class="grid">
+  <section class="pn c8" aria-labelledby="yr-h"><div class="pn-h"><h2 id="yr-h">Your reports</h2><span class="pn-side"><span class="ok">Saved on this device</span></span></div>
+  <div class="pn-b"><ul class="list">${rows}</ul></div></section>
+  <section class="pn c4" aria-labelledby="tp-h"><div class="pn-h"><h2 id="tp-h">The ten parts</h2></div><div class="pn-b">
+  <ol class="mini">${SECTION_TILES.map((t, i) => `<li class="ro">${tileSvg(t)}<span>${i + 1}. ${COPY[i + 1].title}</span></li>`).join('')}</ol>
+  <p class="mute" style="margin-top:10px;font-size:15px">Every report walks through these ten parts in order.</p>
+  <div class="actions" style="margin-top:14px"><button class="btn line" type="button" data-act="import">Bring in a saved file</button></div>
+  <p class="mute" style="margin-top:8px;font-size:15px">A Full copy (JSON) from this device or another. Photos stay on the device they were taken on.</p></div></section>
+  </div>`;
+  bindActs($('view-start')); bindActs($('rail')); bindActs($('tabs'));
   $('view-start').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openReport(b.dataset.open));
   $('view-start').querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteSessionConfirm(b.dataset.del));
 }
@@ -249,9 +263,17 @@ function renderStrip() {
   }).join('');
   const cur = el.querySelector('[aria-current]');
   if (cur && el.scrollWidth > el.clientWidth) el.scrollLeft = cur.offsetLeft - el.clientWidth / 2 + cur.offsetWidth / 2;
+  const n = doneCount(formData, complexData);
+  $('rail').innerHTML = `<a href="#reports">${tileSvg('kd')}<span class="nm">Your reports</span></a>
+    <p class="grp">${esc(shownName(currentSessionName))}: ${n} of 10</p>` + SECTIONS.map((s, i) => {
+    const done = sectionHasData(s.id); const c = getConditionForSection(s); const g = gradeOf(c);
+    const state = done ? (c ? `, ${s.id === 5 ? c + ' risk' : c}` : ', filled in') : ', not started';
+    return `<a href="#part-${s.id}"${s.id === currentSection ? ' aria-current="step"' : ''}>${done ? tileSvg(SECTION_TILES[i]) : `<span class="num" aria-hidden="true">${s.id}</span>`}<span class="nm">${COPY[s.id].short}</span><span class="vh">${state}</span>${g ? `<span class="mark"><i class="${g}" aria-hidden="true">${SYMS[g]}</i></span>` : ''}</a>`;
+  }).join('') + `<p class="grp">Share</p><button type="button" data-act="share">${tileSvg('cb')}<span class="nm">Share the report</span></button>`;
+  bindActs($('rail'));
 }
 function showReport() {
-  $('view-start').hidden = true; $('view-report').hidden = false; $('dock').hidden = false;
+  $('view-start').hidden = true; $('view-report').hidden = false; $('dock').hidden = false; document.body.classList.add('docked'); $('tabs').innerHTML = '';
   $('topExport').hidden = false; $('topReports').hidden = false; $('topBack').hidden = true; $('saveIndicator').hidden = false;
   $('saveIndicator').textContent = isSample() ? 'Sample, not saved' : 'Saved on this device';
   updateSessionLabels();
@@ -310,11 +332,11 @@ function entryRow(secId, e, i) {
 function renderSection(id) {
   const sec = SECTIONS.find(s => s.id === id); if (!sec) return;
   const c = COPY[id];
-  let html = `<div class="part"><div class="part-h">${tileSvg(SECTION_TILES[id - 1])}<div><p class="kicker">Part ${id} of 10</p><h1 class="flow-h" tabindex="-1">${c.title}</h1></div></div>`;
+  let html = `<div class="part"><header class="ph"><div class="crumbs"><a href="#reports">Your reports</a><span aria-hidden="true">/</span><span>${esc(shownName(currentSessionName))}</span><span aria-hidden="true">/</span><span>Part ${id} of 10</span></div><div class="ph-row"><div class="ph-t"><span class="ph-tile">${tileSvg(SECTION_TILES[id - 1])}</span><div><h1 tabindex="-1">${c.title}</h1>${sec.type === 'summary' ? '' : `<p class="ph-sub">${c.lede}</p>`}</div></div></div></header>`;
   if (isSample() && id === 1) html += `<p class="callout" style="margin-bottom:8px">You’re looking at the sample, a filled-in report for a Victorian cottage. Change anything: it isn’t saved. <button class="linkish" type="button" data-go-start>Back to your reports</button></p>`;
   if (sec.type === 'summary') { html += summaryHtml(sec); }
   else {
-    html += `<p class="lede">${c.lede}</p>`;
+    html += '<section class="pn"><div class="pn-b">';
     if (sec.type === 'form') html += fieldsHtml(sec);
     if (sec.type === 'form+condition') {
       const opts = sec.condOptions || CONDITIONS;
@@ -324,19 +346,19 @@ function renderSection(id) {
     if (sec.type === 'complex' || sec.type === 'defects') {
       const list = complexData[id] || [];
       const count = list.length ? `${list.length} so far.` : '';
-      if (count) html = html.replace(/<p class="lede">([^<]*)<\/p>$/, `<p class="lede">$1 ${count}</p>`);
-      html += list.length ? `<ul class="list" style="margin-top:26px">${list.map((e, i) => entryRow(id, e, i)).join('')}</ul>`
-        : `<div class="callout" style="margin-top:26px"><p><b>Nothing added yet.</b> Tap ${c.add.toLowerCase()} for each ${c.noun} you look at. A photo helps the next person see what you saw.</p></div>`;
+      html = html.replace(/<section class="pn"><div class="pn-b">$/, `<section class="pn"><div class="pn-h"><h2>${list.length ? `${list.length} ${c.noun}${list.length > 1 ? 's' : ''} so far` : 'Nothing added yet'}</h2><span class="pn-side"><button class="btn line" type="button" data-add="${id}">+ ${c.add}</button></span></div><div class="pn-b">`);
+      html += list.length ? `<ul class="list">${list.map((e, i) => entryRow(id, e, i)).join('')}</ul>`
+        : `<div class="callout"><p> Tap ${c.add.toLowerCase()} for each ${c.noun} you look at. A photo helps the next person see what you saw.</p></div>`;
       if (id === 9) {
         const total = list.reduce((s, e) => s + (parseFloat(e.estimatedCost) || 0), 0);
         if (total > 0) html += `<p class="total">Rough total of the costs: <b>$${total.toLocaleString('en-AU')}</b></p>`;
       }
-      html += `<div class="actions" style="margin-top:20px"><button class="btn line big" type="button" data-add="${id}">+ ${c.add}</button></div>`;
     }
+    html += '</div></section>';
   }
   html += '</div>';
   const main = $('mainContent');
-  main.innerHTML = `<div class="wrap">${html}</div>`;
+  main.innerHTML = html;
   bindPart(sec);
   renderDock(id);
 }
@@ -384,9 +406,9 @@ function glanceHtml() {
   const parts = placeParts();
   const counts = ['Good', 'Fair', 'Poor', 'Critical'].map(g => [g, parts.filter(p => gradeOf(p.c) === g).length]);
   const tiles = parts.map(p => { const g = gradeOf(p.c); return `<span class="t" title="${esc(p.name)}: ${esc(p.c)}">${tileSvg(p.tile)}<span class="gm ${g}" aria-hidden="true">${SYMS[g]}</span><span class="vh">${esc(p.name)}, ${esc(p.c)}</span></span>`; }).join('');
-  return `<p class="lede">${glanceText()}</p>
+  return `<p>${glanceText()}</p>
     ${parts.length ? `<ul class="counts">${counts.map(([g, n]) => `<li>${markHtml(g)} <span class="mute">${n}</span></li>`).join('')}</ul>
-    <div class="mosaic" style="--ts:56px;margin-top:22px">${tiles}</div><p class="mute" style="margin-top:10px;font-size:16px">One tile for each part you rated, with its condition on the corner.</p>` : ''}`;
+    <div class="mosaic" style="--ts:44px;margin-top:14px">${tiles}</div><p class="mute" style="margin-top:10px;font-size:16px">One tile for each part you rated, with its condition on the corner.</p>` : ''}`;
 }
 function renderGlance() { const g = $('glance'); if (g) g.innerHTML = glanceHtml(); }
 function summaryHtml(sec) {
@@ -396,12 +418,12 @@ function summaryHtml(sec) {
     ['csv', 'Spreadsheet (CSV)', 'Outside parts, rooms and defects, one per row', 'Download'],
     ['json', 'Full copy (JSON)', 'To keep, or to open on another device', 'Download'],
   ];
-  return `<div id="glance">${glanceHtml()}</div>
-    <section class="sec"><h2>Your summary</h2>
+  return `<section class="pn"><div class="pn-h"><h2>Every part rated</h2></div><div class="pn-b" id="glance">${glanceHtml()}</div></section>
+    <section class="pn"><div class="pn-h"><h2>Your summary</h2></div><div class="pn-b">
     ${gradePicker('cond_10', CONDITIONS.filter(c => c !== 'N/A'), getField(10, 'overallCondition'), GRADE_WORDS, 'Overall, the place is', true)}
-    ${fieldsHtml(sec)}</section>
-    <section class="sec" id="share"><h2>Share the report</h2><p class="mute" style="margin-top:6px">Everything stays on this device until you download it.</p>
-    <ul class="list share" style="margin-top:14px">${shares.map(([k, n, s, a]) => `<li><button class="row" type="button" data-share="${k}" style="grid-template-columns:minmax(0,1fr) auto"><span><span class="nm">${n}</span><span class="sub" style="display:block">${s}</span></span><span class="end act">${a}</span></button></li>`).join('')}</ul></section>`;
+    ${fieldsHtml(sec)}</div></section>
+    <section class="pn" id="share"><div class="pn-h"><h2>Share the report</h2><span class="pn-side">Stays on this device until you download it</span></div><div class="pn-b">
+    <ul class="list share">${shares.map(([k, n, s, a]) => `<li><button class="row" type="button" data-share="${k}" style="grid-template-columns:minmax(0,1fr) auto"><span><span class="nm">${n}</span><span class="sub" style="display:block">${s}</span></span><span class="end act">${a}</span></button></li>`).join('')}</ul></div></section>`;
 }
 function share(kind) {
   if (kind === 'print') {

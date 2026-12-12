@@ -35,17 +35,21 @@
   </div>
 </header>
 
-<main id="main">
+<div class="app">
+<nav class="rail glass" id="rail" aria-label="Condition reports"></nav>
+<main id="main" tabindex="-1">
   <div id="view-start"></div>
   <div id="view-report" hidden>
-    <div class="wrap" style="padding-top:104px"><nav aria-label="The ten parts of the report"><div class="strip" id="strip"></div></nav></div>
+    <nav class="strip-nav" aria-label="The ten parts of the report"><div class="strip" id="strip"></div></nav>
     <div id="mainContent"></div>
   </div>
-  <footer class="foot wrap">
+  <footer class="foot">
     <p><a href="../">STEWRD</a>: Fill in a condition report. Free for non-commercial use under the <a href="https://github.com/mightytonylun/stewrd/blob/main/LICENSE.md" target="_blank" rel="noopener">PolyForm Noncommercial licence</a>. © 2026 Yilun Zhu.</p>
     <p style="margin-top:8px">Draft guidance, not professional advice. For significant fabric, safety or structural concerns, ask a qualified heritage practitioner. <a href="https://github.com/mightytonylun/stewrd#use-with-care" target="_blank" rel="noopener">Use with care</a></p>
   </footer>
 </main>
+</div>
+<nav class="tabs glass" id="tabs" aria-label="Condition reports"></nav>
 
 <div class="dock" id="dock" hidden><div class="dock-in glass">
   <button class="btn line" type="button" id="prevBtn">Back</button>
@@ -58,7 +62,7 @@
 <aside class="sheet" id="entryDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
   <button class="sheet-close" type="button" onclick="closeDrawer()" aria-label="Close">✕</button>
   <p class="kicker" id="drawerKicker"></p>
-  <h2 id="drawerTitle" style="font-size:34px;margin-top:4px">Add</h2>
+  <h2 id="drawerTitle" >Add</h2>
   <div id="drawerBody"></div>
   <div class="actions" style="margin-top:26px"><button class="btn solid" type="button" id="drawerSaveBtn" onclick="saveDrawerEntry()">Save</button><button class="btn quiet" type="button" onclick="closeDrawer()">Cancel</button></div>
 </aside>
@@ -68,7 +72,7 @@
 <aside class="sheet" id="nameSheet" role="dialog" aria-modal="true" aria-labelledby="nameH" hidden>
   <button class="sheet-close" type="button" data-close-name aria-label="Close">✕</button>
   <form id="nameForm" novalidate>
-    <h2 id="nameH" style="font-size:34px">Start a new report</h2>
+    <h2 id="nameH">Start a new report</h2>
     <div class="field"><label class="lab" for="nameIn">What should this report be called?</label><p class="hint">The place and the visit, so you can find it again.</p><input class="in" id="nameIn" autocomplete="off" placeholder="For example, Church hall, December 2026 visit"/></div>
     <p class="err" id="nameErr" role="alert" hidden></p>
     <div class="actions" style="margin-top:24px"><button class="btn solid" type="submit" id="nameGo">Start</button><button class="btn quiet" type="button" data-close-name>Cancel</button></div>
@@ -79,7 +83,7 @@
 <div class="scrim" id="exportScrim" hidden></div>
 <aside class="sheet" id="exportModal" hidden role="dialog" aria-modal="true" aria-labelledby="exportH">
   <button class="sheet-close" type="button" onclick="closeExportModal()" aria-label="Close">✕</button>
-  <h2 id="exportH" style="font-size:34px">Share the report</h2>
+  <h2 id="exportH">Share the report</h2>
   <p class="mute" style="margin-top:6px">Everything stays on this device until you download it.</p>
   <ul class="list share" style="margin-top:20px" id="shareList"></ul>
 </aside>
