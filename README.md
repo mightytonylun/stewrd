@@ -1,38 +1,37 @@
-<p align="center">
-  <img src="assets/stewrd-mark.svg" alt="" width="96" height="96">
-</p>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
+    <img src="docs/readme/banner-light.png" alt="STEWRD: a logbook for a place that tells you what to look after next, and why" width="100%">
+  </picture>
+</h1>
 
-<h1 align="center">STEWRD</h1>
-
 <p align="center">
-  <b>A logbook for a place that tells you what to look after next, and why.</b><br>
   Free tools that help volunteers, owners and community groups<br>
   walk round a heritage place, log what has changed and see what matters most.
 </p>
 
 <p align="center">
   <a href="https://mightytonylun.github.io/stewrd/"><img alt="Open the site" src="https://img.shields.io/badge/Open-the%20site-23201C?style=flat-square"></a>
-  <a href="https://mightytonylun.github.io/stewrd/roadmap.html"><img alt="Roadmap" src="https://img.shields.io/badge/Roadmap-12%20Dec%202026-6F8FB0?style=flat-square"></a>
-  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=C27650&label=Release"></a>
-  <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-D2AE5E?style=flat-square">
+  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=5A534A&label=Release"></a>
+  <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-5A534A?style=flat-square">
   <a href="LICENSE.md"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-5A534A?style=flat-square"></a>
-  <img alt="Presented at ICOMOS GA 2026, Kuching" src="https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-8DAE8E?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/"><b>Open the site</b></a> ·
-  <a href="https://mightytonylun.github.io/stewrd/agent-1/">Check a photo</a> ·
-  <a href="https://mightytonylun.github.io/stewrd/demo/">Waller House demo</a> ·
-  <a href="https://mightytonylun.github.io/stewrd/roadmap.html">Roadmap</a> ·
+  <a href="https://mightytonylun.github.io/stewrd/"><b>Open the site</b></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/agent-1/">Check a photo</a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/demo/">Waller House demo</a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/roadmap.html">Roadmap</a>&nbsp;&nbsp;&nbsp;
+  <a href="https://mightytonylun.github.io/stewrd/research.html">Research</a>&nbsp;&nbsp;&nbsp;
   <a href="https://github.com/mightytonylun/stewrd-skills">STEWRD Skills</a>
 </p>
 
 <br>
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/"><img src="docs/screenshots/site.jpg" alt="The STEWRD site: the headline beside a floor of tiles laid on the diagonal on encaustic black, each tile one part of a place, glazed by its condition" width="100%"></a>
+  <a href="https://mightytonylun.github.io/stewrd/"><img src="docs/screenshots/site.jpg" alt="The STEWRD site: the headline Know what to look after next, beside a laid floor of mixed encaustic tiles on encaustic black, with one tile lifted out of its place" width="100%"></a>
   <br>
-  <sub>Every place is a floor of parts. Each tile is one part, and its glaze is its condition.</sub>
+  <sub>Every place is a floor of parts worth looking after. Care starts with noticing the one that has lifted.</sub>
 </p>
 
 > [!NOTE]
@@ -43,19 +42,33 @@
 > [tell us what you find](https://github.com/mightytonylun/stewrd/issues).**
 
 <p align="center">
-  <a href="#four-plain-steps">Four plain steps</a> ·
-  <a href="#functions">Functions</a> ·
-  <a href="#a-check-up">A check-up</a> ·
-  <a href="#why-stewrd">Why STEWRD</a> ·
-  <a href="#get-started">Get started</a> ·
-  <a href="#status">Status</a> ·
-  <a href="#research">Research</a> ·
+  <a href="#four-plain-steps">Four plain steps</a>&nbsp;&nbsp;&nbsp;
+  <a href="#functions">Functions</a>&nbsp;&nbsp;&nbsp;
+  <a href="#a-check-up">A check-up</a>&nbsp;&nbsp;&nbsp;
+  <a href="#what-comes-after-the-archive">What comes after the archive?</a>&nbsp;&nbsp;&nbsp;
+  <a href="#get-started">Get started</a>&nbsp;&nbsp;&nbsp;
+  <a href="#status">Status</a>&nbsp;&nbsp;&nbsp;
+  <a href="#research">Research</a>&nbsp;&nbsp;&nbsp;
   <a href="#licence-and-credits">Licence</a>
 </p>
 
 <br>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.png">
+    <img src="docs/readme/divider-light.png" alt="" width="100%">
+  </picture>
+</p>
+
 ## Four plain steps
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/steps-dark.png">
+    <img src="docs/readme/steps-light.png" alt="Notice: walk round. Record: log something. Read: what matters most. Tend: plan the work." width="100%">
+  </picture>
+</p>
 
 STEWRD puts into practice **NRRT** (Notice, Record, Read, Tend), an everyday care cycle for
 custodians who are not specialists. On screen you only ever see the plain words.
@@ -122,12 +135,12 @@ The Waller House demo runs one full check-up, with the functions working togethe
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="The phone walk-round for the Waller House: today's prompts, one ticked off" width="100%"></a><br>
-      <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/phone.html">Phone demo →</a></sub>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-phone.png" alt="The phone walk round for the Waller House: eight things to look at today, with Notice, Record, Read and Tend in a floating bar" width="100%"></a><br>
+      <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/">Open it on your phone</a></sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo: the Waller House as a mosaic, one tile per part, coloured by condition" width="100%"></a><br>
-      <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Laptop demo →</a></sub>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo: the walk round's eight things to look at today beside the whole place as tiles, one per part, with a mark for its condition" width="100%"></a><br>
+      <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Open the demo</a></sub>
     </td>
   </tr>
 </table>
@@ -137,7 +150,16 @@ Report 2026; the photographs are the author's own, taken for that report. The re
 condition grades, so the grades and priorities shown are illustrative, and assessor results were
 prepared in advance rather than run live.*
 
-## Why STEWRD
+## What comes after the archive?
+
+**Documented is not the same as delivered.** Heritage is busy making records: digitised
+archives, oral histories, digital twins and conservation plans. Many places are already well
+documented, and still unread. A plan on a shelf does not pass the story on. People do. STEWRD
+asks what comes next: how these records get used, so that custodians, volunteers and the public
+can each play their part, especially when the budget can't do everything. The idea is a living
+archive and a living management plan, opened on every visit and added to each time someone
+looks after the place. More in the
+[research record](https://mightytonylun.github.io/stewrd/research.html#after-archive).
 
 Most small heritage places have almost nothing to show people: no condition history that reads
 as a story, no archive, nothing that makes the place legible to someone who didn't already care
@@ -205,7 +227,11 @@ locally. Each tool is one web page, with no account, no build step and no server
 - **Present but Unread: Conservation Documentation and the Making of Architectural Absence.**
   Paper, SAHANZ 2026, Melbourne, 7 to 9 December 2026. Accepted after peer review.
 
-More on the [research page](https://mightytonylun.github.io/stewrd/research.html).
+The [research page](https://mightytonylun.github.io/stewrd/research.html) is the project's
+public research record: the gap STEWRD works on, what comes after the archive, the Waller House
+pilot, open questions and a dated record of outputs. The
+[roadmap](https://mightytonylun.github.io/stewrd/roadmap.html) shows how STEWRD grew, in
+pictures, and what comes next.
 If you use or discuss STEWRD in research, please cite it: GitHub's **Cite this repository**
 button (from [`CITATION.cff`](CITATION.cff)) gives the reference in APA and BibTeX.
 
@@ -214,20 +240,25 @@ button (from [`CITATION.cff`](CITATION.cff)) gives the reference in APA and BibT
 
 ```text
 stewrd/
-├── index.html      the site
+├── index.html      the site (a scroll story: the floor, NRRT, any place, the demo)
 ├── research.html   research behind STEWRD
 ├── roadmap.html    how STEWRD grew and what comes next
-├── assets/         shared styles and the STEWRD mark
+├── assets/         shared styles, the landing page's style and script, and the STEWRD mark
 ├── agent-1/        Check a photo, with the logbook
 ├── agent-2/        Fill in a condition report
-├── demo/           Waller House walkthrough (laptop and phone)
+├── demo/           Waller House check-up, on laptop and phone (phone.html redirects here)
 ├── docs/           screenshots for this README and the roadmap
 └── archive/        earlier builds of Agent 2 and the development log
 ```
 
 </details>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.png">
+    <img src="docs/readme/divider-light.png" alt="" width="100%">
+  </picture>
+</p>
 
 ## Licence and credits
 
