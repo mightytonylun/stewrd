@@ -63,6 +63,9 @@ references:
       - family-names: Zhu
         given-names: Yilun
         orcid: "https://orcid.org/0009-0000-1735-9202"
+      - family-names: Chen
+        given-names: Bing
+        affiliation: "Xi'an Jiaotong-Liverpool University"
     conference:
       name: "Preservation, Production and Reproduction: Urban Heritage Transformation around the World"
       city: Suzhou
