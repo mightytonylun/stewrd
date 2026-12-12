@@ -1,10 +1,11 @@
 cff-version: 1.2.0
-message: "If you use or discuss STEWRD in research, please cite it as below."
+message: "If you use or discuss STEWRD in research, please cite it as below. The research behind it is listed under references and at https://mightytonylun.github.io/stewrd/research.html"
 title: "STEWRD Heritage Copilot: a management copilot for non-professional heritage custodians"
 type: software
 authors:
   - family-names: Zhu
     given-names: Yilun
+    orcid: "https://orcid.org/0009-0000-1735-9202"
 repository-code: "https://github.com/mightytonylun/stewrd"
 url: "https://mightytonylun.github.io/stewrd/"
 license: PolyForm-Noncommercial-1.0.0
@@ -14,5 +15,34 @@ keywords:
   - conservation
   - condition assessment
   - preventive conservation
+  - everyday care
   - Burra Charter
   - NRRT
+references:
+  - type: conference-paper
+    title: "Present but Unread: Conservation Documentation and the Making of Architectural Absence"
+    authors:
+      - family-names: Zhu
+        given-names: Yilun
+        orcid: "https://orcid.org/0009-0000-1735-9202"
+    conference:
+      name: "SAHANZ and AUHPH 2026"
+      city: Melbourne
+      country: AU
+      date-start: 2026-12-07
+      date-end: 2026-12-09
+    year: 2026
+  - type: speech
+    title: "Everyday Care at the Waller House"
+    abstract: "Presentation of the abstract 'Everyday Care, Living Heritage: A Preventive Conservation Cycle for the Waller House', sub-theme Respect."
+    authors:
+      - family-names: Zhu
+        given-names: Yilun
+        orcid: "https://orcid.org/0009-0000-1735-9202"
+    conference:
+      name: "22nd ICOMOS General Assembly and Scientific Symposium"
+      city: Kuching
+      country: MY
+      date-start: 2026-10-21
+      date-end: 2026-10-21
+    year: 2026
