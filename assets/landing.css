@@ -499,6 +499,8 @@ ul.card-list li .cond { white-space: nowrap; }
 .tcard:hover .tcard-shot img { transform: scale(1.03); }
 .tcard-shot .tp-cmds { display: grid; align-content: center; gap: 8px; height: 100%; padding: 8%; color: var(--cream); font: 700 clamp(14px, 1.3vw, 18px)/1.2 var(--font); }
 .tcard-shot .tp-cmds b:nth-child(odd) { color: var(--fair); }
+.tcard-shot .tp-cmds.two { gap: 4px; padding: 6% 8%; font-size: clamp(12px, 1vw, 14px); }
+.tcard-shot .tp-cmds.two b { white-space: nowrap; }
 .tcard-b { display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 24px; flex: 1; }
 .tcard-b .status { align-self: flex-start; }
 .tcard-b h3 { font-size: var(--t-h3); }

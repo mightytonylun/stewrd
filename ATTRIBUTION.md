@@ -57,7 +57,7 @@ These are cited or drawn on, not reproduced.
   Victoria guidelines.
 - **The Burra Charter:** *The Australia ICOMOS Charter for Places of Cultural Significance, 2013*,
   © Australia ICOMOS Incorporated, through the
-  [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) (Read your documents).
+  [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) (Read your documents, Ask the plan and Report back).
 
 ## AI providers
 
