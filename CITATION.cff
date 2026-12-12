@@ -56,6 +56,8 @@ references:
       name: "Future Human Habitat in the Era of AI (FHHAI 2026)"
       city: Suzhou
       country: CN
+      date-start: 2026-06-06
+      date-end: 2026-06-06
     year: 2026
   - type: conference-paper
     title: "Living Heritage and Hyperreality: Global Perspectives on Narrative Recreation in Urban Heritage Management"
