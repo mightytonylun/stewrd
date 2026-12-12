@@ -75,12 +75,24 @@
         (old ? ', and ' + old + (old === 1 ? ' has' : ' have') + ' not been looked at for six months.' : '.')
       : 'No parts logged yet. Check a photo, or log something by hand, and each part becomes one tile.';
 
-    $('floor').innerHTML = ps.length ? ps.map(function (p) {
-      return '<button class="t' + (changed(p) ? ' changed' : '') + '" type="button" role="listitem" data-part="' + esc(p.name) + '" title="' + esc(p.name) + ': ' + esc(p.latest.condition) + '">' +
-        tile(p.name) + '<span class="gm ' + esc(p.latest.condition) + '" aria-hidden="true">' + (SYM[p.latest.condition] || '?') + '</span><span class="vh">' + esc(p.name) + ', ' + esc(p.latest.condition) + (changed(p) ? ', changed' : '') + '</span></button>';
-    }).join('') : Array.apply(null, Array(10)).map(function () { return '<span class="t gap" role="presentation"></span>'; }).join('');
-    $('floorKey').textContent = ps.length ? 'One tile for each part you have logged. The small mark is how it was last time; a ring means it changed. Select a tile to see its history.' : 'Each part you log becomes one tile here.';
-
+    var cols = Math.max(3, Math.ceil(Math.sqrt(ps.length * 1.5))), cells = Math.max(cols * 2, Math.ceil(ps.length / cols) * cols);
+    var worse = ps.filter(function (p) { return p.prev && CONDS.indexOf(p.latest.condition) > CONDS.indexOf(p.prev.condition); });
+    $('floor').style.setProperty('--cols', cols);
+    $('floor').innerHTML = ps.map(function (p) {
+      var c = p.latest.condition, pin = c === 'Poor' || c === 'Critical' || changed(p) || (c === 'Fair' && daysSince(p.latest.date) >= DUE_DAYS);
+      return '<button class="iso-t' + (worse.indexOf(p) > -1 ? ' lift' : '') + '" type="button" role="listitem" data-part="' + esc(p.name) + '" title="' + esc(p.name) + ': ' + esc(c) + '">' + tile(p.name) +
+        (pin ? '<span class="iso-pin ' + esc(c) + '" aria-hidden="true">' + (SYM[c] || '?') + '</span>' : '') + '<span class="vh">' + esc(p.name) + ', ' + esc(c) + (changed(p) ? ', changed' : '') + '</span></button>';
+    }).join('') + Array.apply(null, Array(Math.max(0, cells - ps.length))).map(function () { return '<span class="iso-gap" role="presentation"></span>'; }).join('');
+    var bad = ps.filter(function (p) { return (p.latest.condition === 'Poor' || p.latest.condition === 'Critical') && worse.indexOf(p) < 0; });
+    var fair = ps.filter(function (p) { return p.latest.condition === 'Fair' && worse.indexOf(p) < 0; });
+    var steady = ps.length - worse.length - bad.length - fair.length;
+    var li = [];
+    worse.slice(0, 3).forEach(function (p) { li.push('<li>' + mark(p.latest.condition) + '<span><button class="linkish" type="button" data-part="' + esc(p.name) + '" style="min-height:0;padding:0">' + esc(p.name) + '</button>, worse since the last visit</span></li>'); });
+    if (worse.length > 3) li.push('<li>And ' + (worse.length - 3) + ' more got worse</li>');
+    if (bad.length) li.push('<li>' + mark(bad.length === 1 ? bad[0].latest.condition : 'Poor') + '<span>' + (bad.length === 1 ? esc(bad[0].name) + ', still needs repair' : bad.length + ' parts still need repair') + '</span></li>');
+    if (fair.length) li.push('<li>' + mark('Fair') + '<span>' + (fair.length === 1 ? 'One part to watch' : fair.length + ' parts to watch') + '</span></li>');
+    li.push('<li>' + (steady > 0 ? (li.length ? 'Everything else steady' : 'Everything steady') : (li.length ? '' : 'Nothing logged yet')) + '</li>');
+    $('whatChanged').innerHTML = '<p class="k">What changed</p><ul>' + li.filter(function (x) { return x !== '<li></li>'; }).join('') + '</ul>';
     $('floor').closest('.pn').hidden = !ps.length;
     $('changedSec').hidden = !ch.length;
     $('changed').innerHTML = ch.map(function (p) {

@@ -57,9 +57,11 @@
     <li class="on"><b><span>R</span></b>Read <em>What changed</em></li>
     <li><b><span>T</span></b>Tend <em>Plan the work</em></li>
   </ol></header>
-  <section class="pn" aria-labelledby="floor-h">
-    <div class="pn-h"><h2 id="floor-h">The place, part by part</h2></div>
-    <div class="pn-b"><div class="mosaic" id="floor" role="list" aria-label="Your parts"></div><p class="mute" id="floorKey" style="margin-top:8px;font-size:15px">Each part you log becomes one tile here.</p></div>
+  <section class="pn dk dark iso" aria-labelledby="floor-h">
+    <div class="iso-stage"><div class="iso-floor" id="floor" role="list" aria-label="Your parts, one tile each"></div></div>
+    <div class="iso-copy"><h2 id="floor-h">The place, part by part</h2><p class="iso-sub">One tile for each part you have logged. A raised mark means it needs a look.</p>
+      <div class="glass iso-card" id="whatChanged" aria-live="polite"></div>
+      <p class="iso-key" id="floorKey">Select a tile to see that part's history.</p></div>
   </section>
   <div class="grid" id="lists">
     <section class="pn c6" id="changedSec" aria-labelledby="ch-h" hidden><div class="pn-h"><h2 id="ch-h">Changed since last time</h2></div><div class="pn-b"><ul class="list" id="changed"></ul></div></section>
