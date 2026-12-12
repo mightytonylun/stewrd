@@ -1,43 +1,51 @@
-<h1 align="center">STEWRD Heritage Copilot</h1>
+<p align="center">
+  <img src="assets/stewrd-mark.svg" alt="" width="96" height="96">
+</p>
+
+<h1 align="center">STEWRD</h1>
 
 <p align="center">
-  <b>Everyday care for the places people love.</b><br>
-  Small AI tools that help volunteers, owner-custodians and community groups<br>
-  notice change at a heritage place, record it simply and know what to do next.
+  <b>A logbook for a place that tells you what to look after next, and why.</b><br>
+  Free tools that help volunteers, owners and community groups<br>
+  walk round a heritage place, log what has changed and see what matters most.
 </p>
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/"><img alt="Try it on GitHub Pages" src="https://img.shields.io/badge/Try%20it-GitHub%20Pages-5c6a2b?style=flat-square"></a>
-  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=8b3a2f&label=Release"></a>
-  <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-c0a882?style=flat-square">
-  <a href="LICENSE.md"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-6b6b6b?style=flat-square"></a>
-  <img alt="Presented at ICOMOS GA 2026, Kuching" src="https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-1f4e79?style=flat-square">
+  <a href="https://mightytonylun.github.io/stewrd/"><img alt="Open the site" src="https://img.shields.io/badge/Open-the%20site-23201C?style=flat-square"></a>
+  <a href="https://mightytonylun.github.io/stewrd/roadmap.html"><img alt="Roadmap" src="https://img.shields.io/badge/Roadmap-12%20Dec%202026-6F8FB0?style=flat-square"></a>
+  <a href="https://github.com/mightytonylun/stewrd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/mightytonylun/stewrd?style=flat-square&color=C27650&label=Release"></a>
+  <img alt="Status: early access" src="https://img.shields.io/badge/Status-Early%20access-D2AE5E?style=flat-square">
+  <a href="LICENSE.md"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-5A534A?style=flat-square"></a>
+  <img alt="Presented at ICOMOS GA 2026, Kuching" src="https://img.shields.io/badge/Presented-ICOMOS%20GA%202026%20Kuching-8DAE8E?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/demo/"><b>Open the Waller House demo</b></a> ·
-  <a href="https://mightytonylun.github.io/stewrd/">Try the tools</a> ·
+  <a href="https://mightytonylun.github.io/stewrd/"><b>Open the site</b></a> ·
+  <a href="https://mightytonylun.github.io/stewrd/agent-1/">Check a photo</a> ·
+  <a href="https://mightytonylun.github.io/stewrd/demo/">Waller House demo</a> ·
+  <a href="https://mightytonylun.github.io/stewrd/roadmap.html">Roadmap</a> ·
   <a href="https://github.com/mightytonylun/stewrd-skills">STEWRD Skills</a>
 </p>
 
 <br>
 
 <p align="center">
-  <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="demo/preview.jpg" alt="The first STEWRD check-up of the Waller House: a photo of its east elevation, the Notice, Record, Read, Tend cycle and counts of buildings, elements and photos" width="100%"></a>
+  <a href="https://mightytonylun.github.io/stewrd/"><img src="docs/screenshots/site.jpg" alt="The STEWRD site: the headline beside a floor of tiles laid on the diagonal on encaustic black, each tile one part of a place, glazed by its condition" width="100%"></a>
   <br>
-  <sub>One check-up of the Waller House, Ivanhoe: the walk-round, each element recorded, the priority list and the care plan.</sub>
+  <sub>Every place is a floor of parts. Each tile is one part, and its glaze is its condition.</sub>
 </p>
 
 > [!NOTE]
 > **Made for the people who look after heritage places.** Volunteers who open a historic house
 > a couple of days a week, owners who inherited a listed home, and committees that keep up a local
-> landmark. You don't need conservation training to use it. **Try it on your place and
+> landmark. You don't need conservation training to use it, and it works for any kind of place;
+> the Waller House is only the demo. **Try it on your place and
 > [tell us what you find](https://github.com/mightytonylun/stewrd/issues).**
 
 <p align="center">
-  <a href="#the-care-cycle">The care cycle</a> ·
+  <a href="#four-plain-steps">Four plain steps</a> ·
+  <a href="#functions">Functions</a> ·
   <a href="#a-check-up">A check-up</a> ·
-  <a href="#the-stewrd-family">The STEWRD family</a> ·
   <a href="#why-stewrd">Why STEWRD</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#status">Status</a> ·
@@ -47,91 +55,88 @@
 
 <br>
 
-## The care cycle
+## Four plain steps
 
-STEWRD puts into practice **NRRT**, an everyday care cycle for custodians who are not specialists.
-Each tool handles one part of it.
+STEWRD puts into practice **NRRT** (Notice, Record, Read, Tend), an everyday care cycle for
+custodians who are not specialists. On screen you only ever see the plain words.
 
-<table>
-  <tr>
-    <td width="25%" valign="top">
-      <h3>👁️ Notice</h3>
-      Look for change, not damage, on each regular visit. Walk-round prompts say where to look.
-    </td>
-    <td width="25%" valign="top">
-      <h3>📷 Record</h3>
-      A dated photo and a short plain-English note. Agents 1 and 2 do this today.
-    </td>
-    <td width="25%" valign="top">
-      <h3>📖 Read</h3>
-      Compare records over time. Where is the place stable, and where is it drifting?
-    </td>
-    <td width="25%" valign="top">
-      <h3>🌿 Tend</h3>
-      Small, timely responses, or deliberate, documented non-action. Then back to Notice.
-    </td>
-  </tr>
-</table>
+| Step | What you do | NRRT |
+|---|---|---|
+| **Walk round** | Look for change, not damage, on each regular visit. Prompts say where to look. | Notice |
+| **Log something** | A dated photo or a short note, against the part of the place it belongs to. | Record |
+| **What matters most** | Compare records over time. See where the place is steady and where it is drifting. | Read |
+| **Plan the work** | Small, timely jobs, or a deliberate, written decision to leave something alone. Then round again. | Tend |
 
 > *"The most consequential heritage decisions are not the dramatic interventions but the small,
 > repeated acts of attention that either happen or fail to happen between them."*
 
+## Functions
+
+Each function does one job. The numbered agents are now named for what they do.
+
+| Function | What it's for | Status | Open |
+|---|---|---|---|
+| **Read your documents**<br><sub>Heritage Document Analyser (A0)</sub> | Reads a place's plans, condition reports and significance statements, and drafts a plain-English brief and the walk-round prompts. Set up once. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
+| **Check a photo**<br><sub>Condition Assessor, formerly Agent 1</sub> | Photograph a part of the place; the AI rates it Good, Fair, Poor or Critical with a plain next step. Includes **your logbook**: each part keeps its history, the date it was last checked and what changed since last time, and you can **log something** by hand with no photo or key. Exports CSV and JSON. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
+| **Fill in a condition report**<br><sub>Condition Report Digitiser, formerly Agent 2</sub> | A guided ten-section form for the site visit. Saves sessions, works offline and exports to text. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
+| **What matters most**<br><sub>Maintenance Planner (A3)</sub> | Ranks repairs by urgency, cost and the risk of leaving them. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
+| **Plan the work** | A care plan of small jobs, or deliberate non-action. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
+| **Catalogue**<br><sub>replaces the Archive Organiser (A4)</sub> | Management files, drawings, objects and photos, each linked to the part of the place it is about. | Planned | |
+| **Place model** | A simple digital model of the place, a light digital twin, that its parts and records hang on. | Planned | |
+
+<p align="center">
+  <a href="https://mightytonylun.github.io/stewrd/agent-1/"><img src="docs/screenshots/check-a-photo-logbook.jpg" alt="The logbook in Check a photo: a dark strip of tiles, one per part, then the parts that changed since last time and the parts that need action, each with its condition and the date it was last checked" width="360"></a>
+  <br>
+  <sub>The logbook in Check a photo: what changed since last time, what needs action, and when each part was last checked.</sub>
+</p>
+
+<details>
+<summary><b>Condition levels</b></summary>
+
+<br/>
+
+Built from ICOMOS condition state definitions and Heritage Victoria guidelines. Each level is
+always shown as a word, a symbol and a glaze, so it works for colour-blind users too.
+
+| | Level | What to do | Who acts |
+|--|-------|----------|---------|
+| ● | **Good** | Keep checking it | No action needed |
+| ▲ | **Fair** | Watch it; plan a small job | Owner or standard tradesperson |
+| ■ | **Poor** | Act soon | Heritage tradesperson within 3 to 6 months |
+| ✖ | **Critical** | Act now; make it safe | Specialist, urgently; do not DIY |
+
+</details>
+
 ## A check-up
 
-The Waller House demo runs one full check-up, with all the tools working together:
+The Waller House demo runs one full check-up, with the functions working together:
 
-1. **Prepare:** a professional reads the place's documents once and sets up a Place Brief and
-   walk-round prompts (Agent 0).
-2. **Walk round:** the custodian follows the prompts on a phone, ticking off each element.
-3. **Record:** each element is photographed and rated Good, Fair, Poor or Critical, with a plain
-   next step (Agents 1 and 2).
-4. **Plan:** the findings become a priority list and a care plan for the next visit (Agent 3,
-   shown in the demo).
+1. **Prepare:** a professional reads the place's documents once and sets up a brief and
+   walk-round prompts (Read your documents).
+2. **Walk round:** the custodian follows the prompts on a phone, ticking off each part.
+3. **Log something:** each part is photographed and rated Good, Fair, Poor or Critical, with a
+   plain next step (Check a photo, Fill in a condition report).
+4. **What matters most, then plan the work:** the findings become a priority list and a care plan
+   for the next visit (shown in the demo).
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="The phone walk-round for the Waller House: today's prompts, one ticked off, each with its element codes" width="100%"></a><br>
+      <a href="https://mightytonylun.github.io/stewrd/demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="The phone walk-round for the Waller House: today's prompts, one ticked off" width="100%"></a><br>
       <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/phone.html">Phone demo →</a></sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/agent-1/"><img src="docs/screenshots/agent-1.png" alt="Agent 1, the Condition Assessor: choose an AI provider, then upload a photo of one building element" width="100%"></a><br>
-      <sub><b>Record:</b> photograph one element and get its condition and a next step. <a href="https://mightytonylun.github.io/stewrd/agent-1/">Agent 1 →</a></sub>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo of a check-up of the Waller House" width="100%"></a><br>
+      <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Laptop demo →</a></sub>
     </td>
   </tr>
 </table>
 
-*Defects and works in the demo come from the National Trust of Australia (Victoria) Property
-Condition Report 2026; the photographs are the author's own, taken for that report. The report gives no condition grades, so the grades and
-priorities shown are illustrative, and assessor results were prepared in advance rather than
-run live.*
-
-## The STEWRD family
-
-| | Part | What it's for | Status | Open |
-|:-:|---|---|---|---|
-| **A0** | **Heritage Document Analyser** | Reads a place's CMPs, condition reports and significance statements, and drafts a plain-English Place Brief and the walk-round prompts. Set up once, by a professional. | Live as a skill | [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills) |
-| **A1** | **Condition Assessor** | Photograph a building element and the AI rates it Good, Fair, Poor or Critical, with a plain-English next step. Works on a phone, supports five AI providers and remembers your API key in the browser. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-1/) |
-| **A2** | **Condition Report Digitiser** | A guided ten-section on-site form for structured condition recording. Saves and restores sessions, works offline and exports to text. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
-| **A3** | **Maintenance Planner** | Ranks the repair schedule from A1 and A2 by urgency, cost tier and consequence of inaction. | Planned | [In the demo](https://mightytonylun.github.io/stewrd/demo/) |
-| **A4** | **Archive Organiser** | Structures accumulated records into a discoverable, publishable archive. | Planned | |
-| | **STEWRD Skills** | Five Burra Charter commands for Claude Code: read a place's documents, assess significance and condition, plan conservation works. Includes Agent 0. | Live | [GitHub](https://github.com/mightytonylun/stewrd-skills) |
-
-<details>
-<summary><b>Condition levels used by Agent 1</b></summary>
-
-<br/>
-
-Built from ICOMOS condition state definitions and Heritage Victoria guidelines:
-
-| | Level | Headline | Who acts |
-|--|-------|----------|---------|
-| 🟢 | **Good** | Stable | No action needed |
-| 🟡 | **Fair** | Monitor | Owner or standard tradesperson |
-| 🟠 | **Poor** | Engage a tradesperson | Heritage tradesperson within 3–6 months |
-| 🔴 | **Critical** | Refer to a specialist | Urgent; do not DIY |
-
-</details>
+*The demo still uses the earlier look and agent names; it moves to the new design next. Defects
+and works in the demo come from the National Trust of Australia (Victoria) Property Condition
+Report 2026; the photographs are the author's own, taken for that report. The report gives no
+condition grades, so the grades and priorities shown are illustrative, and assessor results were
+prepared in advance rather than run live.*
 
 ## Why STEWRD
 
@@ -155,15 +160,15 @@ and heritage professionals who want a lightweight tool to leave with non-special
 
 ## Get started
 
-Nothing to install. Open the [tools page](https://mightytonylun.github.io/stewrd/)
+Nothing to install. Open the [site](https://mightytonylun.github.io/stewrd/)
 in any modern browser, or download a single HTML file from
 [Releases](https://github.com/mightytonylun/stewrd/releases) and open it
 locally. Each tool is one web page, with no account, no build step and no server.
 
-- **On a phone:** Agent 1 has a *Take photo* button that opens the rear camera directly. The
-  demo works on phones too.
-- **On a tablet:** Agent 2 is designed for tablets on site.
-- **For the documents:** Agent 0 runs in Claude Code as part of
+- **On a phone:** Check a photo has a *Take photo* button that opens the rear camera directly,
+  and its logbook works with no API key. The demo works on phones too.
+- **On a tablet:** Fill in a condition report is designed for tablets on site.
+- **For the documents:** Read your documents runs in Claude Code as part of
   [STEWRD Skills](https://github.com/mightytonylun/stewrd-skills).
 
 ## Status
@@ -171,12 +176,14 @@ locally. Each tool is one web page, with no account, no build step and no server
 > [!IMPORTANT]
 > **Status:** STEWRD is in early access. What works today, what is partial and what's next:
 >
-> - **Works today:** Agent 1 (Condition Assessor) and Agent 2 (Condition Report Digitiser) on
->   the web; the Waller House demo on laptop and phone; Agent 0 as `heritage-brief` in
->   STEWRD Skills.
-> - **Partly there:** Agent 3 (Maintenance Planner) is shown in the demo with results prepared
->   in advance; it isn't a tool of its own yet.
-> - **Next:** Agent 4 (Archive Organiser), and bringing Agent 0 inside the app.
+> - **Works today:** Check a photo, with its logbook (last-checked dates, Changed since last
+>   time, Log something by hand); Fill in a condition report; the Waller House demo on laptop
+>   and phone; Read your documents as `heritage-brief` in STEWRD Skills.
+> - **Partly there:** What matters most and Plan the work are shown in the demo with results
+>   prepared in advance; they aren't tools of their own yet.
+> - **Next:** the demo and the report form in the new design, Log something in every tool, the
+>   walk round as home, Catalogue and Place model. See the
+>   [roadmap](https://mightytonylun.github.io/stewrd/roadmap.html).
 >
 > Feedback from real custodians shapes what comes next. Please
 > [open an issue](https://github.com/mightytonylun/stewrd/issues) with what you
@@ -198,7 +205,7 @@ locally. Each tool is one web page, with no account, no build step and no server
   Kuching, 21 October 2026. Introduces the NRRT care cycle through a volunteer-led check-up of
   the Waller House, with STEWRD as its working toolset.
 - **Present but Unread: Conservation Documentation and the Making of Architectural Absence.**
-  Paper, SAHANZ 2026, Melbourne. Accepted after peer review, to be presented December 2026.
+  Paper, SAHANZ 2026, Melbourne, 7 to 9 December 2026. Accepted after peer review.
 
 More on the [research page](https://mightytonylun.github.io/stewrd/research.html).
 If you use or discuss STEWRD in research, please cite it: GitHub's **Cite this repository**
@@ -209,12 +216,14 @@ button (from [`CITATION.cff`](CITATION.cff)) gives the reference in APA and BibT
 
 ```text
 stewrd/
-├── index.html      tools page
+├── index.html      the site
 ├── research.html   research behind STEWRD
-├── agent-1/        Condition Assessor
-├── agent-2/        Condition Report Digitiser
+├── roadmap.html    how STEWRD grew and what comes next
+├── assets/         shared styles and the STEWRD mark
+├── agent-1/        Check a photo, with the logbook
+├── agent-2/        Fill in a condition report
 ├── demo/           Waller House walkthrough (laptop and phone)
-├── docs/           screenshots for this README
+├── docs/           screenshots for this README and the roadmap
 └── archive/        earlier builds of Agent 2 and the development log
 ```
 
