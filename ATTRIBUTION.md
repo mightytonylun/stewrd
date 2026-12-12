@@ -12,7 +12,7 @@ The Waller House demo is built on a real condition report, shown with thanks.
 | Where | What | Owner | Source | Terms |
 |---|---|---|---|---|
 | `demo/index.html`, `archive/demo-phone-2026-11/phone.html` | Defects and works recorded for the Waller House, and the element codes they use | National Trust of Australia (Victoria) | Property Condition Report 2026 (inspection 20 November 2025) | Remain the National Trust's; not licensed under STEWRD's terms |
-| `demo/preview.jpg`, `docs/screenshots/demo-laptop.jpg`, `docs/screenshots/demo-laptop-dark.jpg`, `docs/screenshots/demo-phone.png` | Screenshots of the demo that show the material above | National Trust of Australia (Victoria), for the defects and works shown | As above | As above |
+| `demo/preview.jpg`, `docs/screenshots/demo-laptop.jpg`, `docs/screenshots/demo-laptop-dark.jpg`, `docs/screenshots/demo-phone.png`, `docs/roadmap/dec-demo.jpg`, `docs/roadmap/dec-phone.jpg` | Screenshots of the demo that show the material above | National Trust of Australia (Victoria), for the defects and works shown | As above | As above |
 
 The photographs of the Waller House in the demo are Yilun Zhu's own, taken for the Property
 Condition Report 2026, and are not third-party material.

@@ -234,7 +234,7 @@ function placeData() {
 function mountPlace() { var host = document.getElementById('p3'); if (!host) return;
   if (host._p3) { P3 = host._p3; P3.apply(p3opt); P3.select(roomSel); return; }
   import('./place3d.js').then(function (m) { if (!document.body.contains(host) || host._p3) return; P3 = host._p3 = m.mount(host, placeData()); if (!P3) return; P3.apply(p3opt); P3.plan(p3opt.plan); if (roomSel) { P3.select(roomSel); P3.fly(roomSel); } })
-    .catch(function () { var l = host.querySelector('.p3-load'); if (l) l.textContent = ''; host.classList.add('is-still'); var st = host.querySelector('.p3-stage'); if (st) st.innerHTML = '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with tiled floors and room pins">'; }); }
+    .catch(function () { var l = host.querySelector('.p3-load'); if (l) l.textContent = ''; host.classList.add('is-still'); var st = host.querySelector('.p3-stage'); if (st) st.innerHTML = '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with room pins">'; }); }
 
 /* ---------- areas ---------- */
 var V = {};

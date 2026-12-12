@@ -47,7 +47,7 @@ async function packModel(url) {
 }
 export function still(host) {
   const st = host.querySelector('.p3-stage'), l = host.querySelector('.p3-load'); host.classList.add('is-still');
-  if (st && !st.querySelector('img')) st.insertAdjacentHTML('beforeend', '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with tiled floors and room pins">');
+  if (st && !st.querySelector('img')) st.insertAdjacentHTML('beforeend', '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with room pins">');
   if (l) l.textContent = '';
 }
 export function mount(host, D) {
