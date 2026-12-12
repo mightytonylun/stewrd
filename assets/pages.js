@@ -1,7 +1,7 @@
 /* STEWRD research and roadmap: reveal once, a chapter bar or stage rail that follows the reader, copy citation, picture lightbox. */
 (function () {
   /* reveal once */
-  var seen = document.querySelectorAll('[data-reveal]');
+  var seen = document.querySelectorAll('[data-reveal], .strip');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-seen'); io.unobserve(e.target); } });

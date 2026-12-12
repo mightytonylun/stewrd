@@ -47,7 +47,7 @@ async function packModel(url) {
 }
 export function still(host) {
   const st = host.querySelector('.p3-stage'), l = host.querySelector('.p3-load'); host.classList.add('is-still');
-  if (st && !st.querySelector('img')) st.insertAdjacentHTML('beforeend', '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with tiled floors and room pins">');
+  if (st && !st.querySelector('img')) st.insertAdjacentHTML('beforeend', '<img class="p3-still" src="img/model-still.jpg" alt="The house model seen from above, with room pins">');
   if (l) l.textContent = '';
 }
 export function mount(host, D) {
@@ -64,26 +64,31 @@ export function mount(host, D) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(20, 32, 18); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90 }); sun.target.position.set(8, 0, -1); scene.add(sun, sun.target);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.ShadowMaterial({ opacity: .35 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -2.47; ground.receiveShadow = true; scene.add(ground);
-  const floorTex = tileTexture(D.tiles);
-  const MAT = { wall: new THREE.MeshStandardMaterial({ color: '#F5F0E6', roughness: .9, clippingPlanes: [cut, low] }),
-    floor: new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55, metalness: .05, clippingPlanes: [cut, low] }),
+  /* a calm white study model: translucent walls and roofs with light edges, solid pale floors so the rooms read */
+  const MAT = { wall: new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .8, flatShading: true, transparent: true, opacity: .72, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [cut, low] }),
+    floor: new THREE.MeshStandardMaterial({ color: '#E9E2D4', roughness: .95, flatShading: true, clippingPlanes: [cut, low] }),
     glass: new THREE.MeshStandardMaterial({ color: '#A9BFD6', roughness: .15, transparent: true, opacity: .35, clippingPlanes: [cut, low] }),
-    roof: new THREE.MeshStandardMaterial({ color: '#B9876A', roughness: .95, side: THREE.DoubleSide, flatShading: true, transparent: true, opacity: .96 }),
-    edge: new THREE.LineBasicMaterial({ color: '#23201C', transparent: true, opacity: .35, clippingPlanes: [cut, low] }) };
+    roof: new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .9, side: THREE.DoubleSide, flatShading: true, transparent: true, opacity: .3, depthWrite: false }),
+    edge: new THREE.LineBasicMaterial({ color: '#F5F0E6', transparent: true, opacity: .55, clippingPlanes: [cut, low] }),
+    redge: new THREE.LineBasicMaterial({ color: '#F5F0E6', transparent: true, opacity: .7 }) };
   const house = new THREE.Group(); scene.add(house);
   const roofG = new THREE.Group(); house.add(roofG); roofG.visible = false;
-  for (const r of Object.values(ROOFS)) { const pos = []; for (const f of r.f) for (let k = 1; k < f.length - 1; k++) for (const i of [f[0], f[k], f[k + 1]]) { const v = V(...r.v[i]); pos.push(v.x, v.y, v.z); }
+  /* laundry and garage roofs; the house roofs come from Yilun's Rhino model */
+  for (const r of [ROOFS.P, ROOFS.Ga]) { const pos = []; for (const f of r.f) for (let k = 1; k < f.length - 1; k++) for (const i of [f[0], f[k], f[k + 1]]) { const v = V(...r.v[i]); pos.push(v.x, v.y, v.z); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, MAT.roof); m.castShadow = true; roofG.add(m); }
+    const m = new THREE.Mesh(g, MAT.roof); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), MAT.redge)); roofG.add(m); }
   loadModel(D.model).then(g => {
     g.scene.updateMatrixWorld(true);
+    const roofs = [];
     g.scene.traverse(o => { if (!o.isMesh) return; const n = o.name;
-      if (/Floor/.test(n)) { o.geometry = o.geometry.clone(); planarUV(o.geometry, o.matrixWorld, 2.4); o.material = MAT.floor; }
-      else o.material = /Window/.test(n) ? MAT.glass : MAT.wall;
-      o.castShadow = !/Window|Floor/.test(n); o.receiveShadow = true;
+      if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+      if (/Roof/.test(n)) { o.material = MAT.roof; o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 20), MAT.redge)); roofs.push(o); return; }
+      o.material = /Floor/.test(n) ? MAT.floor : /Window/.test(n) ? MAT.glass : MAT.wall;
+      o.castShadow = false; o.receiveShadow = false; o.renderOrder = /Floor/.test(n) ? 0 : 1;
       if (!/Window|Floor/.test(n)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 25), MAT.edge)); });
+    roofs.forEach(o => roofG.add(o));
     house.add(g.scene); host.querySelector('.p3-load').hidden = true;
-  }).catch(() => { still(host); });
+  }).catch(e => { console.error('model', e); still(host); });
 
   /* pins: one per room or wall, worst condition and count */
   const pins = D.pins.map(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'p3-pin' + (p.worst ? ' ' + p.worst : '') + (p.route ? ' rt' : '');
@@ -100,7 +105,7 @@ export function mount(host, D) {
     cut.constant = level === 'LG' ? FFL.LG + 2.2 : level === 'GF' ? 2.4 : 99; low.constant = level === 'GF' ? 0.3 : 99;
     roofG.visible = roofG.visible && level === 'ALL';
     pins.forEach(x => { x.hidden = !(level === 'ALL' || x.p.lv === level || (level === 'GF' && x.p.lv === 'ST')) || (x.p.route && !routeLine.visible); }); }
-  const T0 = V(10, 1, -1), P0 = T0.clone().add(new THREE.Vector3(26, 31, 36)); cam.position.copy(P0); ctl.target.copy(T0);
+  const T0 = V(10, 1, -1), P0 = T0.clone().add(new THREE.Vector3(19, 23, 27)); cam.position.copy(P0); ctl.target.copy(T0);
   let tw = null; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let plan = false; const UP = new THREE.Vector3(0, 1, 0.001);
   function go(t1, p1) { tw = { s: performance.now(), d: RM ? 1 : 700, t0: ctl.target.clone(), p0: cam.position.clone(), t1, p1 }; }

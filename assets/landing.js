@@ -66,8 +66,10 @@
     setStep(Math.min(3, Math.floor(p * 4)));
   }
   if (method && track) {
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    var sraf = 0;
+    var queue = function () { if (!sraf) sraf = requestAnimationFrame(function () { sraf = 0; onScroll(); }); };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
     onScroll();
     links.forEach(function (a, k) {
       a.addEventListener('click', function (ev) {
