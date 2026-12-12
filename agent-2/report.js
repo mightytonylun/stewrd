@@ -263,7 +263,7 @@ function showReport() {
 
 function gradePicker(name, opts, val, words, legend, big) {
   const na = opts.length === 5 ? ' na' : '';
-  return `<fieldset class="field gp"><legend class="lab"${big ? ' style="font-size:24px"' : ''}>${legend}</legend><div class="grade${na}">` + opts.map((o, i) => {
+  return `<fieldset class="field gp"><legend class="lab"${big ? ' style="font-size:20px"' : ''}>${legend}</legend><div class="grade${na}">` + opts.map((o, i) => {
     const id = `${name}_${i}`;
     return `<input type="radio" name="${name}" id="${id}" value="${esc(o)}"${val === o ? ' checked' : ''}><label for="${id}">${o === 'N/A' ? '<span class="mark"><i class="none" aria-hidden="true">–</i>N/A</span>' : markHtml(o, true, words === RISK_WORDS)}<small>${words[o] || ''}</small></label>`;
   }).join('') + '</div></fieldset>';
