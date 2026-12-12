@@ -503,3 +503,6 @@ footer.foot a { font-weight: 700; }
 .iso-key{color:var(--cream-mute);font-size:15px;margin-top:10px}
 @media(max-width:900px){.iso{grid-template-columns:minmax(0,1fr)}.iso-stage{order:0;min-height:190px}.iso-floor{--ts:min(64px,calc(290px / var(--cols)))}}
 @media(prefers-reduced-motion:reduce){.iso-t{transition:none}}
+.app .howto{margin-top:0;gap:12px}
+.app .howto li{grid-template-columns:36px minmax(0,1fr);align-items:start}
+.app .howto li::before{width:32px;height:32px;font-size:15px}

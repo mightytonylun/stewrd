@@ -119,7 +119,7 @@
   /* ---------- views ---------- */
   function show(view) {
     $('view-home').hidden = view !== 'home';
-    $('view-check').hidden = view !== 'check'; if (view !== 'check') document.body.classList.remove('docked');
+    $('view-check').hidden = view !== 'check'; if (view !== 'check') { document.body.classList.remove('docked'); if (location.hash === '#check') history.replaceState(null, '', location.pathname + location.search); }
     document.querySelectorAll('[data-nav],[data-navkey]').forEach(function (a) {
       var on = view === 'check' ? a.getAttribute('data-navkey') === 'check' : a.getAttribute('data-nav') === 'home';
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -148,6 +148,7 @@
     $('part').value = partName; $('context').value = '';
     $('err2').hidden = true; $('err3').hidden = true;
     show('check'); setStep(1);
+    if (location.hash !== '#check') history.pushState(null, '', '#check');
   }
   function normalizeMime(f) {
     var raw = (f.type || '').toLowerCase();
@@ -235,6 +236,10 @@
     if (!partName) { $('err2').textContent = 'Pick a part, or type its name, so the check can go in your logbook.'; $('err2').hidden = false; $('part').setAttribute('aria-invalid', 'true'); $('part').focus(); return; }
     $('err2').hidden = true;
     if (!savedKey()) { openSheet('key'); return; }
+    if (navigator.onLine === false) {
+      $('err2').innerHTML = 'You are offline, so the AI cannot look at the photo now. <button type="button" class="linkish" id="offLog">Log it by hand instead</button>, or try again when you have signal.';
+      $('err2').hidden = false; $('offLog').onclick = function () { openSheet('log', partName); }; return;
+    }
     result = null;
     setStep(3);
     $('waiting').hidden = false; $('result').hidden = true; $('err3').hidden = true; $('backBtn').hidden = false;
@@ -395,10 +400,20 @@
     if (k.length > 8) store.set(keyName(), k);
     if (!savedKey()) { $('keyState').textContent = 'Paste a key first.'; $('apiKey').focus(); return; }
     closeSheet(true);
-    if (!$('view-check').hidden && step === 2 && file) runCheck();
+    if (!$('view-check').hidden && step === 2 && file) runCheck(); else toast('Key saved in this browser.');
   });
-  $('keyForget').addEventListener('click', function () { store.del(keyName()); keyHint(); });
+  $('keyForget').addEventListener('click', function () { store.del(keyName()); keyHint(); toast('Key removed from this browser.'); });
 
+  /* the browser's Back button leaves a check, and #check opens one */
+  window.addEventListener('popstate', function () { if (location.hash !== '#check' && !$('view-check').hidden) { closeSheet(true); show('home'); } else if (location.hash === '#check' && $('view-check').hidden) startCheck(); });
+  /* keep Tab inside an open sheet */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Tab' || !openId) return;
+    var f = Array.prototype.filter.call($('sheet-' + openId).querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'), function (el) { return el.offsetParent !== null; });
+    if (!f.length) return; var a = f[0], z = f[f.length - 1];
+    if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
+  });
   var sp = store.get('stewrd_provider'); if (sp && META[sp]) $('provider').value = sp;
   render();
+  if (location.hash === '#check') startCheck();
 })();
