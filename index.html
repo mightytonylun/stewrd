@@ -1,337 +1,168 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
-  <meta name="theme-color" content="#f7f1e4" media="(prefers-color-scheme: light)"/>
-  <meta name="theme-color" content="#1c1611" media="(prefers-color-scheme: dark)"/>
-  <meta name="description" content="STEWRD Heritage Copilot: free AI tools that help volunteers, owner-custodians and small trusts notice, record and care for heritage places."/>
-  <meta property="og:title" content="STEWRD Heritage Copilot"/>
-  <meta property="og:description" content="Everyday care tools for the people who look after heritage places."/>
-  <meta property="og:image" content="https://mightytonylun.github.io/stewrd/demo/preview.jpg"/>
-  <title>STEWRD Heritage Copilot · AI tools for everyday care of heritage places</title>
-  <meta name="google-site-verification" content="2noYYI8_2qDo7LbNB9h0ToQJb89rnmgdcFCu9RZNvPY"/>
+  <meta name="theme-color" content="#1E1B18"/>
+  <meta name="description" content="STEWRD is a free logbook for the volunteers, owners and community groups who look after heritage places. Walk round, log what changed, and see what to look after next, and why."/>
+  <title>STEWRD: a logbook that tells you what to look after next at a heritage place</title>
   <link rel="canonical" href="https://mightytonylun.github.io/stewrd/"/>
+  <meta property="og:title" content="STEWRD: a logbook that tells you what to look after next at a heritage place"/>
+  <meta property="og:description" content="STEWRD is a free logbook for the volunteers, owners and community groups who look after heritage places. Walk round, log what changed, and see what to look after next, and why."/>
   <meta property="og:url" content="https://mightytonylun.github.io/stewrd/"/>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://mightytonylun.github.io/stewrd/#site", "url": "https://mightytonylun.github.io/stewrd/", "name": "STEWRD Heritage Copilot", "alternateName": ["STEWRD", "Stewrd heritage copilot"], "inLanguage": "en"}, {"@type": "SoftwareApplication", "name": "STEWRD Heritage Copilot", "alternateName": "STEWRD", "url": "https://mightytonylun.github.io/stewrd/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "AUD"}, "description": "Free AI tools that help volunteers, owner-custodians and small trusts notice change at heritage places, record it simply and know what to do next.", "keywords": "heritage, conservation, condition assessment, condition report, heritage volunteers, Burra Charter, preventive conservation, AI", "author": {"@type": "Person", "name": "Yilun Zhu", "url": "https://github.com/mightytonylun", "jobTitle": "Heritage consultant", "address": {"@type": "PostalAddress", "addressLocality": "Melbourne", "addressCountry": "AU"}}, "codeRepository": "https://github.com/mightytonylun/stewrd", "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/"}]}</script>
+  <meta property="og:image" content="https://mightytonylun.github.io/stewrd/demo/preview.jpg"/>
+  <link rel="icon" href="assets/stewrd-mark.svg" type="image/svg+xml"/>
+  <meta name="google-site-verification" content="2noYYI8_2qDo7LbNB9h0ToQJb89rnmgdcFCu9RZNvPY"/>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://mightytonylun.github.io/stewrd/#site", "url": "https://mightytonylun.github.io/stewrd/", "name": "STEWRD Heritage Copilot", "alternateName": ["STEWRD", "Stewrd heritage copilot"], "inLanguage": "en"}, {"@type": "SoftwareApplication", "name": "STEWRD Heritage Copilot", "alternateName": "STEWRD", "url": "https://mightytonylun.github.io/stewrd/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "AUD"}, "description": "A free logbook for the volunteers, owners and community groups who look after heritage places: walk round, log what changed, and see what to look after next, and why.", "keywords": "heritage, conservation, condition assessment, condition report, heritage volunteers, Burra Charter, preventive conservation, AI", "author": {"@type": "Person", "name": "Yilun Zhu", "url": "https://github.com/mightytonylun", "jobTitle": "Heritage consultant", "address": {"@type": "PostalAddress", "addressLocality": "Melbourne", "addressCountry": "AU"}}, "codeRepository": "https://github.com/mightytonylun/stewrd", "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
-  <style>
-    :root {
-      --font-serif: "Fraunces","Source Serif 4",ui-serif,Georgia,serif;
-      --font-sans:  "Inter",ui-sans-serif,-apple-system,system-ui,sans-serif;
-      --bg:#f7f1e4; --surface:#fffaf0; --sunk:#ece4d3; --deep:#2a2016;
-      --ink:#2a2016; --ink-2:#4a4036; --ink-3:#6a5d4f;
-      --brand:#8b3a2f; --action:#5c6a2b; --action-hi:#4f5c24; --action-wash:#e6ead3;
-      --line:rgba(42,32,22,0.12); --line-strong:rgba(42,32,22,0.2);
-      --shadow:0 4px 14px rgba(40,28,20,0.08),0 1px 2px rgba(40,28,20,0.04);
-      --wrap: 1040px;
-      --on-action:#fffaf0; --topbar:rgba(247,241,228,.92); --live-ink:#434e1d;
-      --care-bg:#2a2016; --care-ink:#efe6d2; --care-ink-2:#cfc3aa; --care-head:#fffaf0; --care-eyebrow:#d9a28f;
-      --shot-shadow:0 24px 60px rgba(40,28,20,.16),0 2px 6px rgba(40,28,20,.06);
-      color-scheme: light dark;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg:#1c1611; --surface:#262019; --sunk:#2e2720;
-        --ink:#f2ead9; --ink-2:#d6ccba; --ink-3:#a89c8a;
-        --brand:#d08a68; --action:#b3c27a; --action-hi:#c4d18e; --action-wash:rgba(179,194,122,.14);
-        --line:rgba(242,234,217,.10); --line-strong:rgba(242,234,217,.18);
-        --shadow:0 0 0 1px rgba(242,234,217,.05),0 8px 24px rgba(0,0,0,.4);
-        --on-action:#1c1611; --topbar:rgba(28,22,17,.88); --live-ink:#c4d18e;
-        --care-bg:#15100c; --care-ink:#d6ccba; --care-ink-2:#a89c8a; --care-head:#f2ead9; --care-eyebrow:#d08a68;
-        --shot-shadow:0 0 0 1px rgba(242,234,217,.08),0 24px 60px rgba(0,0,0,.55);
-      }
-    }
-    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-    html { scroll-behavior:smooth; }
-    body { font-family:var(--font-sans); background:var(--bg); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased; }
-    a { color:inherit; }
-    img { max-width:100%; height:auto; display:block; }
-    .wrap { max-width:var(--wrap); margin:0 auto; padding:0 24px; }
-    .eyebrow { font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--brand); }
-    h1,h2,h3 { font-family:var(--font-serif); font-weight:500; letter-spacing:-.015em; line-height:1.15; }
-    h2 { font-size:clamp(26px,3.4vw,34px); margin:8px 0 12px; }
-    .lede { color:var(--ink-3); font-size:16px; max-width:560px; }
-    section { padding:72px 0; }
-    section + section { border-top:1px solid var(--line); }
-    :focus-visible { outline:3px solid rgba(92,106,43,.45); outline-offset:2px; border-radius:6px; }
-
-    /* topbar */
-    .topbar { position:sticky; top:0; z-index:10; background:var(--topbar); backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line); }
-    .topbar .wrap { display:flex; align-items:center; gap:12px; height:64px; }
-    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
-    .brand-name { font-family:var(--font-serif); font-weight:500; font-size:17px; line-height:1; }
-    .brand-name span { display:block; font-family:var(--font-sans); font-weight:500; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin-top:3px; }
-    nav { margin-left:auto; display:flex; gap:22px; font-size:14px; font-weight:500; }
-    nav a { text-decoration:none; color:var(--ink-2); }
-    nav a:hover { color:var(--action); }
-    @media (max-width:640px){ nav a:not(.nav-gh){ display:none; } }
-
-    /* buttons and chips */
-    .btn { display:inline-flex; align-items:center; gap:6px; font:600 15px var(--font-sans); border-radius:10px; padding:12px 18px; text-decoration:none; transition:background 150ms,border-color 150ms; }
-    .btn.pri { background:var(--action); color:var(--on-action); }
-    .btn.pri:hover { background:var(--action-hi); }
-    .btn.sec { background:var(--surface); color:var(--ink); border:1.5px solid var(--line-strong); }
-    .btn.sec:hover { border-color:var(--action); }
-    .chip { display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:500; color:var(--ink-2); background:var(--surface); border:1px solid var(--line-strong); border-radius:999px; padding:5px 12px; }
-    .chip i { width:7px; height:7px; border-radius:50%; background:var(--brand); }
-    .status { font-family:var(--font-sans); letter-spacing:.01em; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; border-radius:999px; padding:3px 10px; white-space:nowrap; }
-    .status.live { background:var(--action-wash); color:var(--live-ink); }
-    .status.live::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--action); }
-    .status.planned { background:var(--sunk); color:var(--ink-3); }
-
-    /* hero */
-    .hero { padding:72px 0 64px; }
-    .hero .wrap { display:grid; grid-template-columns:0.9fr 1.25fr; gap:48px; align-items:center; }
-    .hero h1 { font-size:clamp(36px,5vw,56px); margin:14px 0 18px; }
-    .hero h1 em { font-style:italic; color:var(--brand); }
-    .hero p { font-size:17px; color:var(--ink-2); max-width:460px; margin-bottom:28px; }
-    .hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
-    .hero-shot { position:relative; }
-    .hero-shot figcaption { margin-top:12px; font-size:12.5px; color:var(--ink-3); text-align:center; }
-    .hero-shot a { display:block; border-radius:14px; overflow:hidden; border:1px solid var(--line-strong); box-shadow:var(--shot-shadow); }
-        @media (max-width:860px){ .hero .wrap { grid-template-columns:1fr; gap:40px; } .hero { padding-top:48px; } }
-
-    /* NRRT */
-    .cycle { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:32px; border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--surface); }
-    .step { padding:24px 22px; position:relative; }
-    .step + .step { border-left:1px solid var(--line); }
-    .step-n { font-family:var(--font-serif); font-style:italic; font-size:15px; color:var(--brand); }
-    .step h3 { font-size:24px; margin:2px 0 8px; }
-    .step p { font-size:14px; color:var(--ink-3); }
-    .step .by { margin-top:14px; font-size:12px; font-weight:600; color:var(--ink-2); }
-    .step:not(:last-child)::after { content:'→'; position:absolute; right:-9px; top:26px; width:18px; height:18px; background:var(--surface); color:var(--ink-3); font-size:13px; text-align:center; line-height:18px; z-index:1; }
-    .cycle-note { margin-top:14px; font-size:13.5px; color:var(--ink-3); }
-    @media (max-width:760px){ .cycle { grid-template-columns:1fr 1fr; } .step:nth-child(3){ border-left:0; } .step:nth-child(n+3){ border-top:1px solid var(--line); } .step::after{ display:none; } }
-
-    /* demo */
-    .demo-card { display:grid; grid-template-columns:1.3fr 1fr; background:var(--surface); border:1px solid var(--line-strong); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); margin-top:28px; }
-    .demo-card { grid-template-columns:1fr 1.2fr; }
-    .demo-phone { display:flex; align-items:flex-end; justify-content:center; background:var(--sunk); padding:36px 36px 0; border-right:1px solid var(--line); }
-    .demo-phone img { width:100%; max-width:300px; height:auto; border-radius:14px 14px 0 0; box-shadow:var(--shot-shadow); }
-    .demo-body { padding:32px; display:flex; flex-direction:column; }
-    .demo-body h3 { font-size:26px; margin:6px 0 10px; }
-    .demo-body p { font-size:15px; color:var(--ink-2); margin-bottom:20px; }
-    .demo-body .hero-actions { margin-bottom:0; }
-    .demo-note { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; line-height:1.5; color:var(--ink-3); }
-    @media (max-width:860px){ .demo-card { grid-template-columns:1fr; } .demo-phone { border-right:0; border-bottom:1px solid var(--line); max-height:360px; overflow:hidden; align-items:flex-start; } }
-
-    /* tools */
-    .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px; }
-    .tool { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; text-decoration:none; box-shadow:var(--shadow); transition:box-shadow 150ms,transform 150ms,border-color 150ms; }
-    .tool:hover { transform:translateY(-2px); border-color:var(--action); box-shadow:0 10px 26px rgba(40,28,20,.12); }
-    .tool-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-    .badge { width:40px; height:40px; border-radius:9px; background:var(--action); color:var(--on-action); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; letter-spacing:.04em; }
-    .tool-label { font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); }
-    .tool h3 { font-size:21px; margin:4px 0 8px; }
-    .tool p { font-size:14px; color:var(--ink-3); flex:1; }
-    .tool-go { margin-top:18px; font-size:14px; font-weight:600; color:var(--action); }
-    .board { display:grid; grid-template-columns:repeat(3,1fr); margin-top:16px; border:1px dashed var(--line-strong); border-radius:14px; overflow:hidden; }
-    .board > div { padding:20px 22px; }
-    .board > div + div { border-left:1px dashed var(--line-strong); }
-    .board h4 { font-family:var(--font-serif); font-weight:500; font-size:17px; margin:10px 0 8px; }
-    .board ul { list-style:none; font-size:13.5px; color:var(--ink-3); }
-    .board li + li { margin-top:6px; }
-    .board b { color:var(--ink-2); font-weight:600; }
-    .status.partial { background:rgba(192,168,130,.22); color:var(--ink-2); }
-    .board-note { margin-top:12px; font-size:13.5px; color:var(--ink-3); }
-    .board-note a { color:var(--action); font-weight:600; text-decoration:none; }
-    @media (max-width:860px){ .tools { grid-template-columns:1fr; } .board { grid-template-columns:1fr; } .board > div + div { border-left:0; border-top:1px dashed var(--line-strong); } }
-
-    /* research */
-    .research { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:28px; }
-    .pub { border-left:3px solid var(--brand); padding:4px 0 4px 18px; margin-bottom:22px; }
-    .pub-meta { font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
-    .pub h3 { font-size:20px; margin:4px 0 6px; }
-    .pub p { font-size:14px; color:var(--ink-2); }
-    .cite { align-self:start; background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:24px; }
-    .cite h3 { font-size:20px; margin-bottom:10px; }
-    .cite-text { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.6; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:14px; color:var(--ink-2); word-break:break-word; }
-    .cite-actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
-    .cite-actions .btn { padding:9px 14px; font-size:14px; }
-    @media (max-width:860px){ .research { grid-template-columns:1fr; } }
-
-    /* care */
-    .care { background:var(--care-bg); color:var(--care-ink); }
-    .care .eyebrow { color:var(--care-eyebrow); }
-    .care h2 { color:var(--care-head); }
-    .care-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:24px; }
-    .care-grid h3 { font-size:18px; color:var(--care-head); margin-bottom:6px; }
-    .care-grid p { font-size:14px; color:var(--care-ink-2); }
-    @media (max-width:760px){ .care-grid { grid-template-columns:1fr; } }
-
-    /* footer */
-    footer { padding:36px 0 48px; font-size:13px; color:var(--ink-3); }
-    footer .wrap { display:flex; flex-wrap:wrap; gap:12px 28px; justify-content:space-between; }
-    footer a { color:var(--ink-2); }
-    footer a:hover { color:var(--action); }
-    footer p + p { margin-top:4px; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/site.css"/>
 </head>
 <body>
-
-  <header class="topbar">
-    <div class="wrap">
-      <a class="brand" href="./" aria-label="STEWRD home">
-        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path d="M6 28 V16 a10 10 0 0 1 20 0 V28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <path d="M14 28 V19 a2 2 0 0 1 4 0 V28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="16" cy="14" r="1.4" fill="currentColor"/>
-        </svg>
-        <div class="brand-name">STEWRD<span>Heritage Copilot</span></div>
-      </a>
-      <nav aria-label="Sections">
-        <a href="#cycle">Care cycle</a>
-        <a href="#demo">Demo</a>
-        <a href="#tools">Tools</a>
-        <a href="research.html">Research</a>
-        <a class="nav-gh" href="https://github.com/mightytonylun/stewrd" target="_blank" rel="noopener">GitHub ↗</a>
-      </nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset=".1" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient><symbol id="t-g" viewBox="0 0 100 100"><rect width="100" height="100" rx="10" fill="#8DAE8E"/><path d="M50 12L88 50L50 88L12 50Z" fill="none" stroke="rgba(35,32,28,.16)" stroke-width="3"/><circle cx="50" cy="50" r="10" fill="rgba(251,248,242,.22)"/><rect width="100" height="100" rx="10" fill="url(#gl)"/><rect x="1.5" y="1.5" width="97" height="97" rx="9" fill="none" stroke="rgba(35,32,28,.3)" stroke-width="2"/></symbol><symbol id="t-f" viewBox="0 0 100 100"><rect width="100" height="100" rx="10" fill="#D2AE5E"/><path d="M50 12L88 50L50 88L12 50Z" fill="none" stroke="rgba(35,32,28,.16)" stroke-width="3"/><circle cx="50" cy="50" r="10" fill="rgba(251,248,242,.22)"/><rect width="100" height="100" rx="10" fill="url(#gl)"/><rect x="1.5" y="1.5" width="97" height="97" rx="9" fill="none" stroke="rgba(35,32,28,.3)" stroke-width="2"/></symbol><symbol id="t-p" viewBox="0 0 100 100"><rect width="100" height="100" rx="10" fill="#C27650"/><path d="M50 12L88 50L50 88L12 50Z" fill="none" stroke="rgba(35,32,28,.16)" stroke-width="3"/><circle cx="50" cy="50" r="10" fill="rgba(251,248,242,.22)"/><rect width="100" height="100" rx="10" fill="url(#gl)"/><rect x="1.5" y="1.5" width="97" height="97" rx="9" fill="none" stroke="rgba(35,32,28,.3)" stroke-width="2"/></symbol><symbol id="t-c" viewBox="0 0 100 100"><rect width="100" height="100" rx="10" fill="#6B3F4B"/><path d="M50 12L88 50L50 88L12 50Z" fill="none" stroke="rgba(35,32,28,.16)" stroke-width="3"/><circle cx="50" cy="50" r="10" fill="rgba(251,248,242,.22)"/><rect width="100" height="100" rx="10" fill="url(#gl)"/><rect x="1.5" y="1.5" width="97" height="97" rx="9" fill="none" stroke="rgba(35,32,28,.3)" stroke-width="2"/></symbol></defs></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="./" aria-label="STEWRD home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 136" aria-hidden="true"><defs><linearGradient id="tbg" x1="0" y1="0" x2="1" y2="1"><stop offset=".15" stop-color="#fff" stop-opacity="0"/><stop offset=".32" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient><clipPath id="tbc"><rect x="0" y="16" width="120" height="120" rx="12"/></clipPath><filter id="tbs" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="-2" dy="4" stdDeviation="2.5" flood-opacity=".45"/></filter></defs><g clip-path="url(#tbc)"><g transform="translate(0 16) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#23201C"/><path d="M50 6L94 50L50 94L6 50Z" fill="#C99A3E"/><circle cx="50" cy="50" r="16" fill="#EFE6D2"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#C99A3E" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g><g transform="translate(40 16) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#EFE6D2"/><path d="M50 6L94 50L50 94L6 50Z" fill="#6F8FB0"/><circle cx="50" cy="50" r="16" fill="#CDBF9F"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#6F8FB0" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g><rect x="80" y="16" width="40" height="40" fill="#8F8470"/><rect x="83" y="19" width="34" height="34" fill="none" stroke="#EFE6D2" stroke-width="1.6" stroke-dasharray="4 3"/><g transform="translate(0 56) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#E3A874"/><path d="M50 6L94 50L50 94L6 50Z" fill="#93B394"/><circle cx="50" cy="50" r="16" fill="#F3E9D6"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#93B394" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g><g transform="translate(40 56) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#23201C"/><path d="M50 6L94 50L50 94L6 50Z" fill="#C99A3E"/><circle cx="50" cy="50" r="16" fill="#EFE6D2"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#C99A3E" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g><g transform="translate(80 56) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#6B3F4B"/><path d="M50 6L94 50L50 94L6 50Z" fill="#CDBF9F"/><circle cx="50" cy="50" r="16" fill="#EFE6D2"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#CDBF9F" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g><g transform="translate(0 96) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#EFE6D2"/><path d="M50 6L94 50L50 94L6 50Z" fill="#6F8FB0"/><circle cx="50" cy="50" r="16" fill="#CDBF9F"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#6F8FB0" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g><g transform="translate(40 96) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#6B3F4B"/><path d="M50 6L94 50L50 94L6 50Z" fill="#CDBF9F"/><circle cx="50" cy="50" r="16" fill="#EFE6D2"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#CDBF9F" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g><g transform="translate(80 96) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#E3A874"/><path d="M50 6L94 50L50 94L6 50Z" fill="#93B394"/><circle cx="50" cy="50" r="16" fill="#F3E9D6"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#93B394" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g></g><g transform="translate(94 -2) rotate(16 20 20) scale(.9)" filter="url(#tbs)"><g transform="translate(0 0) scale(0.4)"><rect width="100" height="100" fill="#B9AE98"/><g transform="translate(4 4) scale(.92)"><rect width="100" height="100" rx="3" fill="#23201C"/><path d="M50 6L94 50L50 94L6 50Z" fill="#C99A3E"/><circle cx="50" cy="50" r="16" fill="#EFE6D2"/><path d="M0 0H22L0 22ZM100 0H78L100 22ZM0 100H22L0 78ZM100 100H78L100 78Z" fill="#C99A3E" opacity=".85"/><rect width="100" height="100" rx="3" fill="url(#tbg)"/></g></g></g></svg><span>STEWRD</span></a>
+      <nav aria-label="Site"><a href="./#how">How it works</a><a href="./#demo">Demo</a><a href="./#functions">Functions</a><a href="roadmap.html">Roadmap</a><a href="research.html">Research</a><a class="nav-gh" href="https://github.com/mightytonylun/stewrd" target="_blank" rel="noopener">GitHub</a></nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
 
-    <div class="hero">
-      <div class="wrap">
-        <div>
-          <div class="eyebrow">Independent research project · Early access</div>
-          <h1>Everyday care for the places <em>people love</em></h1>
-          <p>STEWRD is a set of small AI tools for the volunteers, owner-custodians and community groups who look after heritage places. Notice change, record it simply, and know what to do next.</p>
-          <div class="hero-actions">
-            <a class="btn pri" href="demo/">See the Waller House demo →</a>
-            <a class="btn sec" href="#tools">Try the tools</a>
+    <div class="hero dark">
+      <div class="hero-scene">
+        <div class="wrap">
+          <div class="hero-copy">
+            <h1>A logbook for a place that tells you what to look after next, and why.</h1>
+            <p class="sub">STEWRD is a set of free tools for the volunteers, owners and community groups who look after heritage places. Walk round, log what has changed, and see what matters most.</p>
+            <div class="actions">
+              <a class="btn solid" href="demo/">Open the demo</a>
+              <a class="btn line" href="#functions">Try the tools</a>
+            </div>
+            <p class="note">An independent research project, in early access. Presented at the ICOMOS General Assembly 2026, Kuching.</p>
           </div>
-          <span class="chip"><i></i>Presented at ICOMOS GA 2026, Kuching</span>
         </div>
-        <figure class="hero-shot">
-          <a href="demo/"><picture>
-            <source srcset="docs/screenshots/demo-laptop-dark.jpg" media="(prefers-color-scheme: dark)"/>
-            <img src="docs/screenshots/demo-laptop.jpg" alt="The STEWRD care-cycle app showing a check-up of the Waller House" width="1440" height="900"/>
-          </picture></a>
-          <figcaption>The first check-up of the Waller House, Ivanhoe: its care cycle, elements and photos.</figcaption>
-        </figure>
+        <div class="floor" role="img" aria-label="An illustrative floor of tiles, one per part of a place, in four condition glazes"><svg viewBox="0 0 100 100" style="animation-delay:0ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:35ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:70ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:105ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:140ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:175ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:210ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:35ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:70ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:105ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:140ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:175ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:210ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:280ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:70ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:105ms"><use href="#t-p"/></svg><svg viewBox="0 0 100 100" style="animation-delay:140ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:175ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:210ms"><use href="#t-c"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:280ms"><use href="#t-p"/></svg><svg viewBox="0 0 100 100" style="animation-delay:315ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:105ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:140ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:175ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:210ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:280ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:315ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:350ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:140ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:175ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:210ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:280ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:315ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:350ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:385ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:175ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:210ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:280ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:315ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:350ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:385ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:420ms"><use href="#t-p"/></svg><svg viewBox="0 0 100 100" style="animation-delay:210ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:280ms"><use href="#t-c"/></svg><svg viewBox="0 0 100 100" style="animation-delay:315ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:350ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:385ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:420ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:455ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:245ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:280ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:315ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:350ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:385ms"><use href="#t-p"/></svg><svg viewBox="0 0 100 100" style="animation-delay:420ms"><use href="#t-g"/></svg><svg viewBox="0 0 100 100" style="animation-delay:455ms"><use href="#t-f"/></svg><svg viewBox="0 0 100 100" style="animation-delay:490ms"><use href="#t-f"/></svg></div>
+        <p class="key-cap">Every place is a floor of parts. Each tile is one part, and its glaze is its condition.</p>
+        <div class="key" aria-label="Condition key"><span class="cond"><span class="chip g" aria-hidden="true">●</span>Good</span><span class="cond"><span class="chip f" aria-hidden="true">▲</span>Fair</span><span class="cond"><span class="chip p" aria-hidden="true">■</span>Poor</span><span class="cond"><span class="chip c" aria-hidden="true">✖</span>Critical</span></div>
       </div>
     </div>
 
-    <section id="cycle">
+    <section id="how">
       <div class="wrap">
-        <div class="eyebrow">The framework</div>
-        <h2>One care cycle: Notice, Record, Read, Tend</h2>
-        <p class="lede">Heritage decisions that matter most are rarely the dramatic ones. They are the small, repeated acts of attention between professional visits. NRRT turns those into a simple routine anyone can keep.</p>
-        <div class="cycle">
-          <div class="step"><div class="step-n">01</div><h3>Notice</h3><p>Look for change, not damage, on each regular visit.</p><div class="by">Walk-round prompts · A0</div></div>
-          <div class="step"><div class="step-n">02</div><h3>Record</h3><p>A dated photo and a short plain-English note.</p><div class="by">A1 · A2</div></div>
-          <div class="step"><div class="step-n">03</div><h3>Read</h3><p>Compare records over time. Where is the place stable, and where is it drifting?</p><div class="by">A3 · planned</div></div>
-          <div class="step"><div class="step-n">04</div><h3>Tend</h3><p>Small, timely responses, or deliberate, documented non-action.</p><div class="by">Care plan · planned</div></div>
+        <h2>Four plain steps, then round again</h2>
+        <p class="lede">The care that matters most is rarely dramatic. It is the small, repeated attention between professional visits. STEWRD turns that into a routine anyone can keep, with no training needed.</p>
+        <div class="verbs">
+          <div class="verb"><div class="n">1</div><h3>Walk round</h3><p>Look for change, not damage, on each regular visit. Prompts say where to look and what to look for.</p><p class="nrrt"><b>Notice</b> in the NRRT cycle</p></div>
+          <div class="verb"><div class="n">2</div><h3>Log something</h3><p>A dated photo and a short note, against the part of the place it belongs to.</p><p class="nrrt"><b>Record</b> in the NRRT cycle</p></div>
+          <div class="verb"><div class="n">3</div><h3>What matters most</h3><p>Compare records over time. See where the place is steady and where it is drifting.</p><p class="nrrt"><b>Read</b> in the NRRT cycle</p></div>
+          <div class="verb"><div class="n">4</div><h3>Plan the work</h3><p>Small, timely jobs, or a deliberate, written decision to leave something alone.</p><p class="nrrt"><b>Tend</b> in the NRRT cycle</p></div>
         </div>
-        <p class="cycle-note">Then back to Notice at the next check-up.</p>
+        <p class="loop-note">Then back to the walk round at the next visit. Notice, Record, Read, Tend (NRRT) is the method behind the steps; on screen you only ever see the plain words.</p>
+      </div>
+    </section>
+
+    <section id="condition">
+      <div class="wrap">
+        <h2>Glaze shows condition. Words say what to do.</h2>
+        <p class="lede">Each part of a place is one tile. Its glaze shows how it is now, always with a word and a symbol beside it, so it works for everyone, colour-blind users included.</p>
+        <div class="glazes"><div class="glaze"><svg class="tile" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-g"/></svg><span class="cond"><span class="chip g" aria-hidden="true">●</span>Good</span><p>Keep checking it. Note any change on the next walk round.</p></div><div class="glaze"><svg class="tile" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-f"/></svg><span class="cond"><span class="chip f" aria-hidden="true">▲</span>Fair</span><p>Watch it. Plan a small job before it gets worse.</p></div><div class="glaze"><svg class="tile" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-p"/></svg><span class="cond"><span class="chip p" aria-hidden="true">■</span>Poor</span><p>Act soon. Ask a tradesperson or adviser to look.</p></div><div class="glaze"><svg class="tile" viewBox="0 0 100 100" aria-hidden="true"><use href="#t-c"/></svg><span class="cond"><span class="chip c" aria-hidden="true">✖</span>Critical</span><p>Act now. Make it safe and call a professional.</p></div></div>
       </div>
     </section>
 
     <section id="demo">
       <div class="wrap">
-        <div class="eyebrow">Demonstrator · Waller House, Ivanhoe</div>
-        <h2>A full check-up, start to finish</h2>
-        <div class="demo-card">
-          <a class="demo-phone" href="demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="The phone walk-round for Waller House" width="420" height="860"/></a>
+        <h2>See a full check-up, start to finish</h2>
+        <div class="demo">
+          <div class="shots">
+            <a class="shot" href="demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The STEWRD laptop demo showing a check-up of the Waller House" width="1440" height="900" loading="lazy"/></a>
+            <a class="phone" href="demo/phone.html"><img src="docs/screenshots/demo-phone.png" alt="The STEWRD phone walk-round" width="420" height="860" loading="lazy"/></a>
+          </div>
           <div class="demo-body">
-            <div class="eyebrow">Laptop and phone</div>
-            <h3>Walk-round, record, prioritise, plan</h3>
-            <p>One check-up of a State-significant Arts and Crafts house: the walk-round prompts, recording each element, the priority list and the care plan, with all the agents working together.</p>
-            <div class="hero-actions">
-              <a class="btn pri" href="demo/">Laptop demo →</a>
-              <a class="btn sec" href="demo/phone.html">Phone demo</a>
+            <h3>The Waller House, Ivanhoe</h3>
+            <p>One check-up of a State-significant Arts and Crafts house: the walk round, each part logged, what matters most, and the plan of work.</p>
+            <div class="actions">
+              <a class="btn solid" href="demo/">Laptop demo</a>
+              <a class="btn line" href="demo/phone.html">Phone demo</a>
             </div>
-            <p class="demo-note">Defects and works from the National Trust of Australia (Victoria) Property Condition Report 2026, shown with thanks; they are not covered by STEWRD's licence. Photographs by Yilun Zhu, taken for that report. Grades and priorities are illustrative, and assessor results were prepared in advance.</p>
+            <div class="places">
+              <b>Made for any heritage place.</b> The Waller House is only the demo.
+              <ul aria-label="Kinds of place"><li>House museum</li><li>Church or chapel</li><li>Community hall</li><li>Family home</li><li>Garden or cemetery</li><li>Collection</li></ul>
+            </div>
+            <p class="fine">The demo still uses the earlier look; it moves to the new design next. Defects and works from the National Trust of Australia (Victoria) Property Condition Report 2026, shown with thanks; they are not covered by STEWRD's licence. Photographs by Yilun Zhu, taken for that report. Grades and priorities are illustrative, and assessor results were prepared in advance.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="tools">
+    <section id="functions">
       <div class="wrap">
-        <div class="eyebrow">Try the tools</div>
-        <h2>Each tool does one part of the cycle</h2>
-        <p class="lede">Every tool is a single web page. No account, no install; your records and API key stay in your own browser.</p>
-        <div class="tools">
-          <a class="tool" href="https://github.com/mightytonylun/stewrd-skills" target="_blank" rel="noopener">
-            <div class="tool-top"><div class="badge">A0</div><span class="status live">Live · skill</span></div>
-            <div class="tool-label">Set up once</div>
-            <h3>Heritage Document Analyser</h3>
-            <p>Reads the CMPs, condition reports and significance statements a place already has, and drafts a plain-English Place Brief and the walk-round prompts.</p>
-            <div class="tool-go">Get STEWRD Skills ↗</div>
+        <h2>Each function does one job</h2>
+        <p class="lede">Every tool is a single web page. No account and no install; your records and API key stay in your own browser.</p>
+        <div class="fns">
+          <a class="fn" href="https://github.com/mightytonylun/stewrd-skills" target="_blank" rel="noopener">
+            <div class="fn-top"><span class="status live">Live as a skill</span><span class="code">A0</span></div>
+            <h3>Read your documents</h3>
+            <div class="was">Heritage Document Analyser</div>
+            <p>Reads the plans, condition reports and significance statements a place already has, and drafts a plain-English brief and the walk-round prompts.</p>
+            <span class="go">Get STEWRD Skills <span aria-hidden="true">↗</span></span>
           </a>
-          <a class="tool" href="agent-1/">
-            <div class="tool-top"><div class="badge">A1</div><span class="status live">Live</span></div>
-            <div class="tool-label">Record</div>
-            <h3>Condition Assessor</h3>
-            <p>Photograph a building element. The AI rates it Good, Fair, Poor or Critical and tells you who should act next.</p>
-            <div class="tool-go">Open Agent 1 →</div>
+          <a class="fn" href="agent-1/">
+            <div class="fn-top"><span class="status live">Live</span><span class="code">A1</span></div>
+            <h3>Check a photo</h3>
+            <div class="was">Condition Assessor, formerly Agent 1</div>
+            <p>Photograph a part of the place. The AI rates it Good, Fair, Poor or Critical and says who should act next.</p>
+            <span class="go">Open <span aria-hidden="true">→</span></span>
           </a>
-          <a class="tool" href="agent-2/">
-            <div class="tool-top"><div class="badge">A2</div><span class="status live">Live</span></div>
-            <div class="tool-label">Record</div>
-            <h3>Condition Report Digitiser</h3>
-            <p>A guided ten-section on-site form that turns a walk-round into a structured record. Works offline.</p>
-            <div class="tool-go">Open Agent 2 →</div>
+          <a class="fn" href="agent-2/">
+            <div class="fn-top"><span class="status live">Live</span><span class="code">A2</span></div>
+            <h3>Fill in a condition report</h3>
+            <div class="was">Condition Report Digitiser, formerly Agent 2</div>
+            <p>A guided, ten-section form for the site visit that turns a walk round into a structured record. Works offline.</p>
+            <span class="go">Open <span aria-hidden="true">→</span></span>
           </a>
         </div>
-        <div class="board" id="status" aria-label="Status">
-          <div><span class="status live">Works today</span><h4>Live and free to use</h4><ul><li><b>A0</b> Document Analyser, as a Claude Code skill</li><li><b>A1</b> Condition Assessor</li><li><b>A2</b> Condition Report Digitiser</li><li>The Waller House demo, laptop and phone</li></ul></div>
-          <div><span class="status partial">Partly there</span><h4>Shown in the demo</h4><ul><li><b>A3</b> Maintenance Planner: ranks repairs by urgency, cost tier and consequence of inaction. Its results in the demo are prepared in advance.</li></ul></div>
-          <div><span class="status planned">Next</span><h4>Planned</h4><ul><li><b>A4</b> Archive Organiser: turns accumulated records into a discoverable, publishable archive.</li><li>Bringing A0 inside the app.</li></ul></div>
+        <div class="board" aria-label="What works today and what is planned">
+          <div><span class="status live">Works today</span><h4>Live and free to use</h4><ul><li><b>Read your documents</b>, as a Claude Code skill</li><li><b>Check a photo</b></li><li><b>Fill in a condition report</b></li><li>The Waller House demo, laptop and phone</li></ul></div>
+          <div><span class="status shown">Shown in the demo</span><h4>Working, with prepared results</h4><ul><li><b>What matters most</b> ranks repairs by urgency, cost and the risk of leaving them.</li><li><b>Plan the work</b> turns that into a care plan.</li></ul></div>
+          <div><span class="status plan">Planned</span><h4>Next</h4><ul><li><b>Log something</b> from any screen, not only from the prompts.</li><li><b>Changed since last time</b>, with the date each part was last checked.</li><li><b>Catalogue</b> for management files, drawings, objects and photos, each linked to a part.</li><li><b>Place model</b>: a simple digital model of the place that its parts and records hang on.</li></ul></div>
         </div>
-        <p class="board-note">STEWRD is in early access, and feedback from real custodians shapes what comes next. <a href="https://github.com/mightytonylun/stewrd/issues" target="_blank" rel="noopener">Tell us what you find ↗</a></p>
+        <p class="board-note">Feedback from real custodians shapes what comes next. <a class="go" href="roadmap.html">See the roadmap <span aria-hidden="true">→</span></a> or <a class="go" href="https://github.com/mightytonylun/stewrd/issues" target="_blank" rel="noopener">tell us what you find <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
 
     <section id="research">
       <div class="wrap">
-        <div class="eyebrow">Research</div>
         <h2>Grounded in conservation practice</h2>
-        <p class="lede">STEWRD is an independent research project on closing the gap between professional conservation knowledge and the people who care for heritage places day to day. <a href="research.html" style="color:var(--action);font-weight:600;text-decoration:none">Read about the research →</a></p>
-        <div class="research">
+        <p class="lede">STEWRD is an independent research project on closing the gap between professional conservation knowledge and the people who care for heritage places day to day. <a class="go" href="research.html">Read about the research <span aria-hidden="true">→</span></a></p>
+        <div class="two">
           <div>
-            <div class="pub">
-              <div class="pub-meta">Oral presentation · 21 October 2026</div>
-              <h3>Everyday Care at the Waller House</h3>
-              <p>ICOMOS General Assembly 2026, Kuching, Malaysia. Introduces the NRRT care cycle through a volunteer-led check-up of the Waller House, with STEWRD as its working toolset.</p>
-            </div>
-            <div class="pub">
-              <div class="pub-meta">Paper · SAHANZ 2026, Melbourne</div>
-              <h3>Present but Unread</h3>
-              <p>Conservation Documentation and the Making of Architectural Absence. Accepted after peer review, to be presented in December 2026.</p>
-            </div>
-            <div class="pub">
-              <div class="pub-meta">Open method · Claude Code skills</div>
-              <h3>STEWRD Skills</h3>
-              <p>Five Burra Charter commands for reading a place's documents, assessing significance and condition, and planning conservation works. <a href="https://github.com/mightytonylun/stewrd-skills" target="_blank" rel="noopener">View on GitHub ↗</a></p>
-            </div>
+            <div class="pub"><div class="when">Oral presentation, 21 October 2026</div><h3>Everyday Care at the Waller House</h3><p>ICOMOS General Assembly 2026, Kuching, Malaysia. Introduces the NRRT care cycle through a volunteer-led check-up of the Waller House, with STEWRD as its working toolset.</p></div>
+            <div class="pub"><div class="when">Paper, SAHANZ 2026, Melbourne</div><h3>Present but Unread</h3><p>Conservation Documentation and the Making of Architectural Absence. Accepted after peer review, presented in December 2026.</p></div>
+            <div class="pub"><div class="when">Open method, Claude Code skills</div><h3>STEWRD Skills</h3><p>Five Burra Charter commands for reading a place's documents, assessing significance and condition, and planning conservation works. <a class="go" href="https://github.com/mightytonylun/stewrd-skills" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a></p></div>
           </div>
           <div class="cite">
             <h3>How to cite</h3>
             <div class="cite-text" id="cite-text">Zhu, Y. (2026). STEWRD Heritage Copilot: a management copilot for non-professional heritage custodians [Software]. https://github.com/mightytonylun/stewrd</div>
             <div class="cite-actions">
-              <button class="btn sec" type="button" id="cite-copy">Copy citation</button>
-              <a class="btn sec" href="https://github.com/mightytonylun/stewrd/blob/main/CITATION.cff" target="_blank" rel="noopener">BibTeX and APA ↗</a>
+              <button class="btn line" type="button" id="cite-copy">Copy citation</button>
+              <a class="btn line" href="https://github.com/mightytonylun/stewrd/blob/main/CITATION.cff" target="_blank" rel="noopener">BibTeX and APA <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="care" id="use-with-care">
+    <section class="dark" id="use-with-care">
       <div class="wrap">
-        <div class="eyebrow">Use with care</div>
         <h2>A copilot, not a conservator</h2>
         <div class="care-grid">
-          <div><h3>Draft guidance only</h3><p>STEWRD's outputs are drafts for a person to review. AI can misread a photo or a document, so check what it tells you.</p></div>
-          <div><h3>Call a professional</h3><p>For significant fabric, safety or structural concerns, or anything needing a heritage permit, consult a qualified practitioner before acting.</p></div>
-          <div><h3>Your data stays with you</h3><p>Records and API keys are stored in your own browser. Photos you assess are sent only to the AI provider you choose.</p></div>
+          <div><h3>Draft guidance only</h3><p>What STEWRD tells you is a draft for a person to review. AI can misread a photo or a document, so check it.</p></div>
+          <div><h3>Call a professional</h3><p>For significant fabric, safety or structural concerns, or anything that needs a heritage permit, ask a qualified practitioner before acting.</p></div>
+          <div><h3>Your data stays with you</h3><p>Records and API keys are stored in your own browser. Photos you check are sent only to the AI provider you choose.</p></div>
         </div>
       </div>
     </section>
@@ -341,15 +172,14 @@
   <footer>
     <div class="wrap">
       <div>
-        <p>© 2026 Yilun Zhu · STEWRD Heritage Copilot</p>
+        <p>© 2026 Yilun Zhu. STEWRD Heritage Copilot.</p>
         <p>Free for non-commercial use under the <a href="https://github.com/mightytonylun/stewrd/blob/main/LICENSE.md" target="_blank" rel="noopener">PolyForm Noncommercial licence</a>. For any other use, <a href="https://github.com/mightytonylun" target="_blank" rel="noopener">contact the author</a>.</p>
         <p>“STEWRD” and “NRRT” are names reserved by the author. Provided as is, without warranty.</p>
         <p>Waller House defects and works © National Trust of Australia (Victoria), shown with thanks. <a href="https://github.com/mightytonylun/stewrd/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener">Credits</a></p>
       </div>
-      <div><a href="https://github.com/mightytonylun/stewrd" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/mightytonylun/stewrd/issues" target="_blank" rel="noopener">Feedback</a></div>
+      <div class="links"><a href="roadmap.html">Roadmap</a><a href="https://github.com/mightytonylun/stewrd" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/mightytonylun/stewrd/issues" target="_blank" rel="noopener">Feedback</a></div>
     </div>
   </footer>
-
   <script>
     (function(){
       var b=document.getElementById('cite-copy'); if(!b) return;

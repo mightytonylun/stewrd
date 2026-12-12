@@ -29,6 +29,7 @@ in this repository.
 |---|---|---|---|
 | Fraunces | Headings | © The Fraunces Project Authors | SIL Open Font License 1.1 |
 | Inter | Body text | © The Inter Project Authors | SIL Open Font License 1.1 |
+| Atkinson Hyperlegible | Site text (from December 2026) | © Braille Institute of America | SIL Open Font License 1.1 |
 | JetBrains Mono | Labels and codes (tools and demo) | © The JetBrains Mono Project Authors | SIL Open Font License 1.1 |
 
 ## Libraries in the archive
