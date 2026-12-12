@@ -46,3 +46,27 @@ references:
       date-start: 2026-10-21
       date-end: 2026-10-21
     year: 2026
+  - type: conference-paper
+    title: "Translating Heritage in the Age of Intelligent Agents: Toward Adaptive and Inclusive Interpretation Workflows"
+    authors:
+      - family-names: Zhu
+        given-names: Yilun
+        orcid: "https://orcid.org/0009-0000-1735-9202"
+    conference:
+      name: "Future Human Habitat in the Era of AI (FHHAI 2026)"
+      city: Suzhou
+      country: CN
+    year: 2026
+  - type: conference-paper
+    title: "Living Heritage and Hyperreality: Global Perspectives on Narrative Recreation in Urban Heritage Management"
+    authors:
+      - family-names: Zhu
+        given-names: Yilun
+        orcid: "https://orcid.org/0009-0000-1735-9202"
+    conference:
+      name: "Preservation, Production and Reproduction: Urban Heritage Transformation around the World"
+      city: Suzhou
+      country: CN
+      date-start: 2025-08-29
+      date-end: 2025-08-30
+    year: 2025
