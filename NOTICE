@@ -18,8 +18,8 @@ ATTRIBUTION.md.
 
 - National Trust of Australia (Victoria), Property Condition Report 2026: the defects and works
   recorded for the Waller House, and their element codes, in demo/ and in the demo screenshots
-  in docs/screenshots/. The photographs in the demo are Yilun Zhu's own, taken for that report.
-- Fraunces, Inter and JetBrains Mono: SIL Open Font License 1.1, loaded from Google Fonts at
+  in docs/screenshots/ and docs/roadmap/. The photographs in the demo are Yilun Zhu's own, taken for that report.
+- Atkinson Hyperlegible, Fraunces, Inter and JetBrains Mono: SIL Open Font License 1.1, loaded from Google Fonts at
   run time (not included in this repository).
 - Tailwind CSS (MIT) and jsPDF with jsPDF-AutoTable (MIT): loaded from public CDNs by the
   earlier builds in archive/ (not included in this repository).
