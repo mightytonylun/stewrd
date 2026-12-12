@@ -126,14 +126,13 @@ The Waller House demo runs one full check-up, with the functions working togethe
       <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/phone.html">Phone demo →</a></sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo of a check-up of the Waller House" width="100%"></a><br>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo: the Waller House as a mosaic, one tile per part, coloured by condition" width="100%"></a><br>
       <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Laptop demo →</a></sub>
     </td>
   </tr>
 </table>
 
-*The demo still uses the earlier look and agent names; it moves to the new design next. Defects
-and works in the demo come from the National Trust of Australia (Victoria) Property Condition
+*Defects and works in the demo come from the National Trust of Australia (Victoria) Property Condition
 Report 2026; the photographs are the author's own, taken for that report. The report gives no
 condition grades, so the grades and priorities shown are illustrative, and assessor results were
 prepared in advance rather than run live.*
@@ -181,8 +180,7 @@ locally. Each tool is one web page, with no account, no build step and no server
 >   and phone; Read your documents as `heritage-brief` in STEWRD Skills.
 > - **Partly there:** What matters most and Plan the work are shown in the demo with results
 >   prepared in advance; they aren't tools of their own yet.
-> - **Next:** the demo and the report form in the new design, Log something in every tool, the
->   walk round as home, Catalogue and Place model. See the
+> - **Next:** Log something in every tool, the walk round as home, Catalogue and Place model. See the
 >   [roadmap](https://mightytonylun.github.io/stewrd/roadmap.html).
 >
 > Feedback from real custodians shapes what comes next. Please
