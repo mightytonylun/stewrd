@@ -241,3 +241,12 @@
 .lightbox img { max-width: min(1400px, 100%); max-height: calc(100vh - 140px); width: auto; height: auto; border-radius: 10px; }
 .lb-cap { color: var(--cream); margin-top: 14px; text-align: center; }
 .lb-close { position: absolute; top: 16px; right: 16px; min-height: 48px; padding: 0 18px; border-radius: 14px; font: 700 var(--t-small) var(--font); cursor: pointer; }
+
+/* tiles carried through the page: one tile per chapter, a tiled edge on each dark band */
+.h-tile { display: inline-block; width: .78em; height: .78em; margin-right: .32em; vertical-align: -.02em; }
+.h-tile svg.tile { width: 100%; height: 100%; border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.28); display: block; }
+.c-tile { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; }
+.c-tile svg.tile { width: 100%; height: 100%; border-radius: 3px; display: block; }
+.edge { display: flex; gap: 4px; padding: 4px; background: var(--grout); overflow: hidden; }
+.edge svg.tile { flex: none; width: 34px; height: 34px; border-radius: 2px; }
+@media (max-width: 700px) { .edge svg.tile { width: 26px; height: 26px; } }

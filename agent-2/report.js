@@ -265,7 +265,7 @@ function gradePicker(name, opts, val, words, legend, big) {
   const na = opts.length === 5 ? ' na' : '';
   return `<fieldset class="field gp"><legend class="lab"${big ? ' style="font-size:24px"' : ''}>${legend}</legend><div class="grade${na}">` + opts.map((o, i) => {
     const id = `${name}_${i}`;
-    return `<input type="radio" name="${name}" id="${id}" value="${esc(o)}"${val === o ? ' checked' : ''}><label for="${id}">${markHtml(o, true, words === RISK_WORDS)}<small>${words[o] || ''}</small></label>`;
+    return `<input type="radio" name="${name}" id="${id}" value="${esc(o)}"${val === o ? ' checked' : ''}><label for="${id}">${o === 'N/A' ? '<span class="mark"><i class="none" aria-hidden="true">–</i>N/A</span>' : markHtml(o, true, words === RISK_WORDS)}<small>${words[o] || ''}</small></label>`;
   }).join('') + '</div></fieldset>';
 }
 function fieldHtml(sid, f) {
@@ -310,7 +310,7 @@ function entryRow(secId, e, i) {
 function renderSection(id) {
   const sec = SECTIONS.find(s => s.id === id); if (!sec) return;
   const c = COPY[id];
-  let html = `<div class="part"><p class="kicker">Part ${id} of 10</p><h1 class="flow-h" tabindex="-1">${c.title}</h1>`;
+  let html = `<div class="part"><div class="part-h">${tileSvg(SECTION_TILES[id - 1])}<div><p class="kicker">Part ${id} of 10</p><h1 class="flow-h" tabindex="-1">${c.title}</h1></div></div>`;
   if (isSample() && id === 1) html += `<p class="callout" style="margin-bottom:8px">You’re looking at the sample, a filled-in report for a Victorian cottage. Change anything: it isn’t saved. <button class="linkish" type="button" data-go-start>Back to your reports</button></p>`;
   if (sec.type === 'summary') { html += summaryHtml(sec); }
   else {
