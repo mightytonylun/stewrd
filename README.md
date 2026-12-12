@@ -93,8 +93,8 @@ Each function does one job. The numbered agents are now named for what they do.
 | **Fill in a condition report**<br><sub>Condition Report Digitiser, formerly Agent 2</sub> | Walk round the place one part at a time, ten parts in all, and finish with a report you can print or share. Works offline. | Live | [Open](https://mightytonylun.github.io/stewrd/agent-2/) |
 | **What matters most**<br><sub>Maintenance Planner (A3)</sub> | Ranks repairs by urgency, cost and the risk of leaving them. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
 | **Plan the work** | A care plan of small jobs, or deliberate non-action. | Shown in the demo | [Demo](https://mightytonylun.github.io/stewrd/demo/) |
-| **Catalogue**<br><sub>replaces the Archive Organiser (A4)</sub> | Management files, drawings, objects and photos, each linked to the part of the place it is about. | Planned | |
-| **Place model** | A simple digital model of the place, a light digital twin, that its parts and records hang on. | Planned | |
+| **Catalogue**<br><sub>replaces the Archive Organiser (A4)</sub> | Management files, drawings, objects and photos, each linked to the part of the place it is about. | In the demo | [Try it](https://mightytonylun.github.io/stewrd/demo/) |
+| **Place model** | A simple digital model of the place, a light digital twin, that its parts and records hang on. | In the demo | [Try it](https://mightytonylun.github.io/stewrd/demo/) |
 
 <p align="center">
   <a href="https://mightytonylun.github.io/stewrd/agent-1/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/check-a-photo-phone-dark.jpg"><img src="docs/screenshots/check-a-photo-phone.jpg" alt="Check a photo on a phone: your logbook, with a floor of tiles, one per part, each marked with its condition, and buttons to check a photo or log something" width="300"></picture></a>
@@ -136,11 +136,11 @@ The Waller House demo runs one full check-up, with the functions working togethe
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-phone.png" alt="The phone walk round for the Waller House: eight things to look at today, with Notice, Record, Read and Tend in a floating bar" width="100%"></a><br>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-phone.png" alt="The demo on a phone: the Waller House overview, with the parts that need action, key figures and a tab bar" width="100%"></a><br>
       <sub><b>Walk round:</b> today's prompts on a phone. <a href="https://mightytonylun.github.io/stewrd/demo/">Open it on your phone</a></sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The laptop demo: the walk round's eight things to look at today beside the whole place as tiles, one per part, with a mark for its condition" width="100%"></a><br>
+      <a href="https://mightytonylun.github.io/stewrd/demo/"><img src="docs/screenshots/demo-laptop.jpg" alt="The demo on a laptop: the Waller House overview in the app, with a side rail, key figures, the parts to look after first, and the place" width="100%"></a><br>
       <sub><b>The whole check-up</b> on a laptop. <a href="https://mightytonylun.github.io/stewrd/demo/">Open the demo</a></sub>
     </td>
   </tr>
@@ -203,7 +203,7 @@ locally. Each tool is one web page, with no account, no build step and no server
 >   and phone; Read your documents as `heritage-brief` in STEWRD Skills.
 > - **Partly there:** What matters most and Plan the work are shown in the demo with results
 >   prepared in advance; they aren't tools of their own yet.
-> - **Next:** Log something in every tool, the walk round as home, Catalogue and Place model. See the
+> - **Next:** Log something in every tool, the walk round as home, and bringing the Catalogue and Place model from the demo into the live tools. See the
 >   [roadmap](https://mightytonylun.github.io/stewrd/roadmap.html).
 >
 > Feedback from real custodians shapes what comes next. Please
