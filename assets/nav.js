@@ -5,7 +5,7 @@
   function set(open) {
     top.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.querySelector('.nav-btn-t').textContent = open ? 'Close' : 'Menu';
+    btn.setAttribute('aria-label', open ? 'Close' : 'Menu');
   }
   btn.addEventListener('click', function () { set(!top.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
