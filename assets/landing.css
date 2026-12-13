@@ -262,7 +262,8 @@ ul.card-list li .cond { white-space: nowrap; }
   .js .rail a[aria-current="step"] { background: var(--cream); color: var(--black); }
 
   /* the floor relights with each step; each part keeps its own layer, so a step change only recomposites */
-  .js .method .part, .js .method .mark { will-change: transform, opacity; backface-visibility: hidden; }
+  /* no will-change here: giving each part its own layer flattens the 3D, so the raised marks lay flat */
+  .js .method .part, .js .method .mark { backface-visibility: hidden; }
   .js .method .mark { opacity: 0; transform: translateZ(0) rotateZ(40deg) rotateX(-56deg) scale(.4); }
   .js .method[data-step="0"] .walk::after { animation: walk 3.6s linear infinite; animation-delay: calc(var(--w) * .24s); }
   .js .method[data-step="1"] .part:not(.focus) { opacity: .62; }
@@ -451,7 +452,7 @@ ul.card-list li .cond { white-space: nowrap; }
 
 /* ---------- phones: type and measure scaled for a narrow screen ---------- */
 @media (max-width: 640px) {
-  :root { --t-hero: 50px; --t-display: 38px; --t-h2: 30px; --t-h3: 21px; --t-lede: 17px; --t-body: 16px; --t-small: 14px; --gutter: 18px; }
+  :root { --t-hero: 50px; --t-display: 38px; --t-h2: 30px; --t-h3: 21px; --t-lede: 17px; --t-body: 16px; --t-small: 16px; --gutter: 18px; }
   body { line-height: 1.5; }
   .hero h1 { max-width: 9ch; }
   .hero .sub, .method-lede, .method-loop p { max-width: none; }
@@ -527,4 +528,116 @@ ul.card-list li .cond { white-space: nowrap; }
   .tools { padding-top: 40px; }
   .care-list { margin-top: 28px; gap: 24px; }
   .tcards { margin-top: 28px; gap: 16px; }
+}
+
+/* ---------- phone round, Dec 2026: a bar that steps aside, a loose floor you can touch, a calmer method chapter ---------- */
+/* the top bar: clearer glass, clear at the very top, tucks away while reading down and comes back on the way up */
+.top { transition: translate .32s var(--ease-out), opacity .32s; }
+.top.tuck:not(.open) { translate: 0 calc(-100% - 24px); opacity: 0; pointer-events: none; }
+@media (max-width: 860px) {
+  .top-in { --glass-bg: rgba(30, 27, 24, .5); --glass-filter: blur(14px) saturate(1.6); transition: background-color .3s, box-shadow .3s, border-color .3s; }
+  .top.at-top:not(.open) .top-in { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: none; }
+  .top.at-top .top-in.lite { color: inherit; }
+  body.bar-tucked .chapters { top: max(8px, env(safe-area-inset-top)); }
+  .chapters { transition: top .32s var(--ease-out), opacity .3s; }
+}
+
+/* the loose floor: a few tiles sit off the grid, settle into their places as you scroll, and answer a tap */
+.cell.loose::before { content: ""; position: absolute; inset: 0; border: 2px dashed var(--dash); border-radius: 3px; background: var(--grout);
+  opacity: var(--k, 1); transition: opacity .5s var(--ease-out); }
+.cell.loose .tile { position: relative; z-index: 3; filter: drop-shadow(-6px 14px 10px rgba(0,0,0,.5));
+  transform: translate(calc(var(--dx) * var(--k, 1) + var(--px, 0px)), calc(var(--dy) * var(--k, 1) + var(--py, 0px))) rotate(calc(var(--rot) * var(--k, 1))) scale(calc(1 + .16 * var(--k, 1))); }
+.floor.is-live .cell .tile { transition: transform .7s cubic-bezier(.3, 1.4, .5, 1), filter .4s; }
+.floor.is-live.scrolling .cell.loose .tile { transition: transform .12s linear; }
+.floor.is-live .cell { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+
+.hero-floor, .p-floor { pointer-events: auto; }
+
+
+/* the heading: words over the floor. The floor is a big layer behind; the line and buttons read on one glass panel over it */
+.hero-read { position: relative; margin-top: 28px; max-width: 36em; padding: 22px 24px 24px; border-radius: 22px;
+  background: rgba(30, 27, 24, .5); -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3);
+  border: 1px solid var(--glass-line); box-shadow: var(--glass-edge); pointer-events: auto; }
+.hero-read .sub, .p-hero .hero-read .sub { margin-top: 0; }
+.hero-read .actions { margin-top: 22px; }
+.hero h1, .p-hero h1 { text-shadow: 0 2px 18px rgba(20, 18, 16, .7); }
+.hero-copy, .p-hero-copy { pointer-events: none; }
+.hero-copy a, .p-hero-copy a, .hero-copy button { pointer-events: auto; }
+.hero-floor { --fs: min(74vh, 46vw, 760px); right: -2vw; top: 50%; }
+.p-hero-in { position: relative; }
+.p-hero-copy { position: relative; z-index: 2; }
+.p-hero .p-floor { position: absolute; z-index: 0; right: 3vw; top: 50%; translate: 0 -50%; width: min(50svh, 34vw, 520px); scale: 1; margin: 0; }
+/* a laid tile rises a little under the mouse, so it reads as something to press */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .floor.is-live .cell:not(.loose):hover .tile { transform: translate(-8%, -8%) scale(1.08); filter: drop-shadow(-4px 10px 8px rgba(0,0,0,.45)); position: relative; z-index: 3; }
+}
+@media (max-width: 860px) {
+  .hero-copy { flex: none; justify-content: flex-start; padding-bottom: 0; }
+  .hero h1 { font-size: clamp(52px, 15vw, 76px); max-width: 7.6ch; }
+  .hero-floor { --fs: min(78vw, 380px, 40svh); --gap: 5px; position: relative; left: auto; right: auto; top: auto; translate: none; margin: 28px auto 72px; order: 2; }
+  .hero-read { margin-top: 22px; padding: 18px 18px 18px; border-radius: 20px; }
+  .hero-read .actions { margin-top: 18px; }
+  .p-hero .p-hero-in { display: flex; flex-direction: column; min-height: 0; padding-bottom: 8px; }
+  .p-hero-copy { flex: none; display: flex; flex-direction: column; }
+  .p-hero .p-floor { position: relative; right: auto; left: auto; top: auto; translate: none; width: min(64vw, 320px, 34svh); margin: 48px auto 56px; }
+  .p-hero h1 { font-size: clamp(44px, 12.4vw, 64px); }
+}
+
+/* the method on phones: the same layout and raised floor, with larger words and a larger floor that clears the bar */
+@media (max-width: 63.99rem) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .js .method-pin { padding-top: calc(max(8px, env(safe-area-inset-top)) + 76px); }
+  .js .method-stage { height: clamp(150px, 27svh, 270px); }
+  .js .place-floor { width: min(290px, 68vw); }
+  .js .method-h { font-size: clamp(28px, 7.6vw, 36px); }
+  .js .method-lede { font-size: 16px; }
+  .js .step-word { font-size: clamp(44px, 12vw, 56px); }
+  .js .step-verb { font-size: 21px; }
+  .js .step-text { font-size: 17px; }
+  .js .card-v { font-size: 18px; }
+  .js .card-list { font-size: 16px; }
+  /* the floor fills the screen behind the words; the step reads on one glass panel over it */
+  .js .method-stage { position: absolute; inset: 0; height: auto; z-index: 0; pointer-events: none; align-items: start; padding-top: 25svh; }
+  .js .place-floor { width: min(520px, 104vw); }
+  .js .method-copy { position: relative; z-index: 1; pointer-events: none; }
+  .js .method-copy .step.is-on, .js .method-copy a { pointer-events: auto; }
+  .js .method-stage .place-floor { pointer-events: auto; }
+  .js .method-h, .js .method-lede { text-shadow: 0 2px 14px rgba(20, 18, 16, .85); }
+  .js .step { inset: auto 0 0 0; padding: 16px 18px 18px; border-radius: 20px; background: rgba(30, 27, 24, .6);
+    -webkit-backdrop-filter: blur(3px) saturate(1.3); backdrop-filter: blur(3px) saturate(1.3); border: 1px solid var(--glass-line); box-shadow: var(--glass-edge); }
+  .js .step .card { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--line-dark); }
+}
+
+/* tiles that answer a tap: turn a quarter, rise under the mouse */
+svg.turnable { cursor: pointer; rotate: var(--turn, 0deg); transition: rotate .6s cubic-bezier(.3, 1.4, .5, 1), scale .25s var(--ease-out), filter .25s; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { svg.turnable:hover { scale: 1.08; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); } }
+.method .part { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.method .part.tapped { translate: 0 0 34px; }
+.method .part.tapped::after { opacity: .18; }
+@media (prefers-reduced-motion: reduce) { svg.turnable { transition: none; } }
+/* laptop: the method floor larger, reaching in under the words */
+@media (min-width: 64rem) {
+  .place-floor { width: min(680px, 118%); margin-left: -12%; }
+}
+/* a floor still being laid: empty places in the grid */
+.floor .void { visibility: hidden; pointer-events: none; aspect-ratio: 1; }
+/* phones: a more compact reading panel, so the floor gets more of the screen */
+@media (max-width: 640px) {
+  .hero-read { padding: 14px 16px 16px; }
+  .hero-read .sub, .p-hero .hero-read .sub { font-size: 16px; line-height: 1.45; }
+  .hero-read .actions { margin-top: 14px; }
+  .hero-read .btn { min-height: 48px; }
+}
+
+/* the menu: each page's own tile beside its name */
+.nav-tile { width: 18px; height: 18px; flex: none; border-radius: 3px; margin-right: 8px; vertical-align: -3px; }
+.top nav a { display: inline-flex; align-items: center; }
+@media (max-width: 860px) { .nav-tile { width: 22px; height: 22px; margin-right: 12px; } }
+/* the tools page: each card carries its tile */
+.tp-tile { display: block; width: 44px; height: 44px; margin-bottom: 14px; }
+.tp-tile .tile { width: 100%; height: 100%; display: block; border-radius: 6px; box-shadow: var(--shadow-tile); }
+/* phones: the facts under a heading, tighter */
+@media (max-width: 640px) {
+  .p-facts li { padding: 14px 12px 16px 0; }
+  .p-facts b { font-size: 18px; line-height: 1.25; }
 }
