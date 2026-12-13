@@ -28,12 +28,15 @@
     hero.addEventListener('pointerup', function (ev) { if (ev.pointerType !== 'mouse') { lifted.style.setProperty('--tx', 0); lifted.style.setProperty('--ty', 0); } });
     /* scroll: the tile settles back into its gap as the hero leaves the screen */
     var floorEl = document.querySelector('.hero-floor'), lraf = 0;
+    var lastK = -1;
     function lay() {
       lraf = 0;
       if (!motionOK.matches || !floorEl) { lifted.style.setProperty('--k', 1); return; }
       var r = floorEl.getBoundingClientRect(), vh = window.innerHeight;
       var c = r.top + r.height / 2, p = Math.min(1, Math.max(0, (vh * .3 - c) / (vh * .4)));
-      lifted.style.setProperty('--k', (1 - p).toFixed(3));
+      /* only touch the tile when its value changes: past the heading this costs nothing */
+      var k = (1 - p).toFixed(3); if (k === lastK) return; lastK = k;
+      lifted.style.setProperty('--k', k);
       lifted.classList.toggle('is-laid', p > .98);
     }
     window.addEventListener('scroll', function () { if (!lraf) lraf = requestAnimationFrame(lay); }, { passive: true });

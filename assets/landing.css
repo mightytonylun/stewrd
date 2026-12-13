@@ -641,3 +641,26 @@ svg.turnable { cursor: pointer; rotate: var(--turn, 0deg); transition: rotate .6
   .p-facts li { padding: 14px 12px 16px 0; }
   .p-facts b { font-size: 18px; line-height: 1.25; }
 }
+
+/* round three (phone fixes from the live site) */
+/* the loose tiles: each cell is its own layer (the laying animation leaves one), so a loose tile is drawn over its neighbours only if its cell is raised */
+.floor .cell.loose { position: relative; z-index: 4; }
+@media (hover: hover) { .floor.is-live .cell:not(.loose):hover { position: relative; z-index: 3; } }
+@media (max-width: 860px) {
+  /* the bar: solid enough that a heading passing under it doesn't read through */
+  .top-in { --glass-bg: rgba(30, 27, 24, .84); }
+  /* the ticker's pause: a plain dark button, so it never reads as part of the browser's own glass toolbar */
+  .ticker .ticker-pause.glass, .ticker .ticker-pause.glass.lite { background: var(--black); color: var(--cream); border: 1px solid var(--line-dark);
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; min-height: 40px; padding: 0 14px; }
+}
+/* the method on phones: no live blur behind the step panel. A blur over the moving 3D floor made Safari redraw on every frame, so the panel is simply more solid */
+@media (max-width: 63.99rem) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .js .step { background: rgba(30, 27, 24, .86); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .js .method-h, .js .method-lede { text-shadow: 0 1px 8px rgba(20, 18, 16, .9); }
+}
+/* the shadow under a loose tile: a plain box shadow, not a filter. Safari cut the filtered shadow into grey shards where it met the next tiles */
+.floor .cell.loose .tile { filter: none; box-shadow: -6px 14px 18px rgba(0, 0, 0, .45); border-radius: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .floor.is-live .cell:not(.loose):hover .tile { filter: none; box-shadow: -4px 10px 14px rgba(0, 0, 0, .4); border-radius: 3px; }
+}
+.floor.is-live .cell .tile { transition: transform .7s cubic-bezier(.3, 1.4, .5, 1), box-shadow .4s; }
