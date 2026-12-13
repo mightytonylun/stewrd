@@ -13,3 +13,21 @@
   document.addEventListener('click', function (e) { if (!top.contains(e.target)) set(false); });
   window.matchMedia('(min-width: 861px)').addEventListener('change', function () { set(false); });
 })();
+/* STEWRD: the glass bar steps aside while you read down, and comes back as soon as you scroll up. */
+(function () {
+  var top = document.querySelector('.top'); if (!top) return;
+  var last = scrollY, ticking = false;
+  function upd() {
+    ticking = false;
+    var y = Math.max(0, scrollY), d = y - last;
+    top.classList.toggle('at-top', y < 24);
+    if (y < 80 || d < -6) top.classList.remove('tuck');
+    else if (d > 6 && !top.classList.contains('open')) top.classList.add('tuck');
+    document.body.classList.toggle('bar-tucked', top.classList.contains('tuck'));
+    if (Math.abs(d) > 6 || y < 80) last = y;
+  }
+  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+  top.addEventListener('focusin', function () { top.classList.remove('tuck'); document.body.classList.remove('bar-tucked'); });
+  upd();
+})();
+
