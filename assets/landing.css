@@ -677,20 +677,7 @@ svg.turnable { cursor: pointer; rotate: var(--turn, 0deg); transition: rotate .6
   .top.open .glass.lite.top-in { --glass-bg: rgba(251, 248, 242, .96); }
 }
 
-/* play: a drop of glass over a heading floor (lens on Research, bead on Tools and 404), glass that catches
-   the glaze under it, and strip tiles that turn over. Public pages only (assets/play.js). */
-.gp-lens, .gp-bead { position: absolute; left: 0; top: 0; z-index: 3; border-radius: 50%; overflow: hidden; pointer-events: none;
-  outline: 1.5px solid rgba(255,255,255,.7); outline-offset: -1.5px;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.85), inset 0 -2px 6px rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.55), 0 14px 30px rgba(35,32,28,.24), 0 2px 5px rgba(35,32,28,.14); }
-.gp-lens { pointer-events: auto; cursor: grab; touch-action: none; overflow: visible; }
-.gp-lens.held { cursor: grabbing; }
-.gp-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
-.gp-lens .gp-in { clip-path: circle(50%); }
-.gp-copy, .gp-copy * { animation: none !important; transition: none !important; }
-.gp-lens::after, .gp-bead::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.55), rgba(255,255,255,0) 34%), radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 60%, rgba(255,255,255,.28) 100%); }
-.gp-label { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; white-space: nowrap; font-size: .8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: var(--ink); background: rgba(251,248,242,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 6px 16px rgba(35,32,28,.2); }
-.gp-label[hidden] { display: none; }
+/* play: glass that catches the glaze under it, and strip tiles that turn over. Public pages only (assets/play.js). */
 .gp-tinted { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--gp-tint) 12%, transparent), var(--glass-edge, 0 0 0 transparent); transition: box-shadow .9s ease; }
 .glass.gp-tinted { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--gp-tint) 12%, transparent), inset 0 1.5px 0 rgba(255,255,255,.9), 0 18px 40px rgba(35,32,28,.14); }
 .strip .gp-flip { position: relative; perspective: 500px; cursor: pointer; }
@@ -702,3 +689,102 @@ svg.turnable { cursor: pointer; rotate: var(--turn, 0deg); transition: rotate .6
 .strip .gp-flip.over > svg { transform: rotateY(-180deg); }
 .strip .gp-flip.over .gp-back { transform: rotateY(0); }
 @media (prefers-reduced-motion: reduce) { .strip .gp-flip > svg, .strip .gp-back { transition: none; } }
+
+/* the method, smoothed: steps are moved by the scroll (landing.js), the switcher pill glides, and the floor
+   relights in a ripple from the near corner, with risen tiles settling with a little give */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference), (max-width: 63.99rem) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .js .step { transition: none; }
+  .js .rail ol { position: relative; }
+  .js .rail-pill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 14px; background: var(--cream); opacity: 0; pointer-events: none; z-index: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 8px rgba(0,0,0,.25); }
+  .js .rail li { position: relative; z-index: 1; }
+  .js .rail a, .js .rail a[aria-current="step"] { background: transparent; transition: color .25s; }
+  .js .rail a[aria-current="step"] { color: var(--black); }
+  .js .method .part { transition: transform .7s cubic-bezier(.3, 1.35, .5, 1), opacity .6s var(--ease-out); transition-delay: calc(var(--i, 0) * 28ms); }
+  .js .method .mark { transition: transform .6s cubic-bezier(.3, 1.5, .5, 1), opacity .4s; transition-delay: calc(var(--i, 0) * 28ms + 120ms); }
+  /* Notice: the urgent tiles stay raised, and the walk route rises tile by tile */
+  .js .method[data-step="0"] .marked { transform: translateZ(12px); }
+  .js .method[data-step="0"] .walk { animation: walkup 3.6s var(--ease-out) infinite; animation-delay: calc(var(--w) * .24s); }
+}
+@media (max-width: 63.99rem) and (min-height: 540px) and (prefers-reduced-motion: no-preference) { .js .rail-pill { border-radius: 12px; } }
+@keyframes walkup { 0%, 34%, 100% { transform: translateZ(var(--rest, 0px)); } 9% { transform: translateZ(22px); } }
+.method .part.marked { --rest: 12px; }
+
+/* nothing snaps: the phone menu unfolds (links slide in one after another), the glass deepens gently,
+   and the roadmap rail's current pill fades between stops */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .top-in { transition: background-color .3s var(--ease-out); }
+  .top.open nav { animation: menu-in .28s var(--ease-out); }
+  .top.open nav a { animation: menu-in .32s var(--ease-out) both; }
+  .top.open nav a:nth-child(2) { animation-delay: 30ms; } .top.open nav a:nth-child(3) { animation-delay: 60ms; }
+  .top.open nav a:nth-child(4) { animation-delay: 90ms; } .top.open nav a:nth-child(5) { animation-delay: 120ms; }
+  .top.open nav a:nth-child(6) { animation-delay: 150ms; } .top.open nav a:nth-child(n+7) { animation-delay: 180ms; }
+}
+
+/* ---------- words on the floor (13 Dec): the floor fills the first screen behind the words on every public page.
+   The heading stands on the tiles; a soft shade behind the words and the glass panel keep them readable. ---------- */
+.hero > .hero-floor { position: absolute; z-index: 0; margin: 0; left: 50%; right: auto; top: 50%; translate: -50% -50%; rotate: 45deg; order: 0;
+  --fs: calc((100vw + 100svh) * .74); --gap: 5px; }
+.p-hero { position: relative; }
+.p-hero .p-hero-in { position: relative; min-height: min(100svh, 980px); }
+.p-hero .p-hero-in > .p-floor { position: absolute; z-index: 0; margin: 0; left: 50%; right: auto; top: 50%; translate: -50% -50%; rotate: 45deg; scale: 1;
+  width: calc((100vw + min(100svh, 980px)) * .74); --gap: 5px; justify-self: auto; }
+.hero::before, .p-hero-in::before { content: ""; position: absolute; z-index: 1; pointer-events: none; }
+.hero::before { inset: 0; }
+.p-hero-in::before { top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0; }
+@media (min-width: 861px) {
+  .hero::before, .p-hero-in::before { background: linear-gradient(90deg, rgba(20,18,16,.78) 0, rgba(20,18,16,.6) 34%, rgba(20,18,16,.14) 62%, rgba(20,18,16,0) 80%); }
+  .hero-copy { justify-content: center; padding-top: 112px; padding-bottom: 96px; }
+  .p-hero .p-hero-in { grid-template-columns: minmax(0, 1fr); align-content: center; padding-top: 120px; padding-bottom: 72px; min-height: min(92svh, 900px); }
+  .p-hero .p-hero-in > .p-floor { width: calc((100vw + min(92svh, 900px)) * .74); }
+  .p-hero-copy { max-width: 46rem; }
+}
+@media (max-width: 860px) {
+  .hero > .hero-floor { --gap: 4px; }
+  .hero-copy, .p-hero-copy { justify-content: center; }
+  .hero-copy { min-height: 100svh; padding-top: calc(max(8px, env(safe-area-inset-top)) + 84px); padding-bottom: 40px; }
+  .p-hero .p-hero-in { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: calc(max(8px, env(safe-area-inset-top)) + 84px); padding-bottom: 40px; }
+  .p-hero .p-hero-in > .p-floor { width: calc((100vw + 100svh) * .74); --gap: 4px; }
+  .hero::before, .p-hero-in::before { background: linear-gradient(180deg, rgba(20,18,16,.25) 0, rgba(20,18,16,.62) 18%, rgba(20,18,16,.62) 46%, rgba(20,18,16,.3) 66%, rgba(20,18,16,.12) 100%); }
+}
+.hero-copy, .p-hero-copy { position: relative; z-index: 2; }
+/* the landing's lifted gold tile has its own slot on each screen size: below the words on phone, beside them on laptop */
+.hero > .hero-floor { --n: 17; }
+.gap-s, .gap-l { border-radius: 3px; }
+@media (max-width: 860px) {
+  .floor .tile.only-l { display: none !important; }
+  .gap-s { border: 2px dashed var(--dash); background: var(--grout); } .gap-s .tile { display: none !important; }
+}
+@media (min-width: 861px) {
+  .floor .tile.only-s { display: none !important; }
+  .gap-l { border: 2px dashed var(--dash); background: var(--grout); } .gap-l .tile { display: none !important; }
+  .hero .lifted { --r: 7 !important; --c: 12 !important; }
+}
+/* the floor never runs out of its heading (it stays clear of the facts below), and tiles never grow past hand size on big screens */
+.p-hero .p-hero-in { clip-path: inset(0 -100vw); }
+.p-hero .p-facts { position: relative; z-index: 2; }
+.hero > .hero-floor { --fs: min(calc((100vw + 100svh) * .74), 2800px); }
+.p-hero .p-hero-in > .p-floor { width: min(calc((100vw + min(100svh, 980px)) * .74), 2800px); }
+@media (min-width: 861px) { .p-hero .p-hero-in > .p-floor { width: min(calc((100vw + min(92svh, 900px)) * .74), 2800px); } }
+@media (max-width: 860px) { .p-hero .p-hero-in > .p-floor { width: min(calc((100vw + 100svh) * .74), 2800px); } }
+/* Tools, Research, Roadmap: the words sit up top and leave a clear stretch of floor for the play pieces and the loose tiles:
+   below the words on phone, beside them on laptop. The shade sits only behind the words. */
+@media (max-width: 860px) {
+  .p-hero .p-hero-in { justify-content: flex-start; padding-top: calc(max(8px, env(safe-area-inset-top)) + 92px); }
+  .p-hero-in::before { background: linear-gradient(180deg, rgba(20,18,16,.3) 0, rgba(20,18,16,.66) 14%, rgba(20,18,16,.62) 52%, rgba(20,18,16,.18) 66%, rgba(20,18,16,0) 78%); }
+}
+@media (min-width: 861px) {
+  .p-hero-in::before { background: linear-gradient(90deg, rgba(20,18,16,.8) 0, rgba(20,18,16,.62) 38%, rgba(20,18,16,.1) 60%, rgba(20,18,16,0) 72%); }
+}
+/* a tile that can't lift (it would land on a neighbour) gives a small shake instead */
+@keyframes nope { 0%, 100% { translate: 0; } 30% { translate: -3px 0; } 60% { translate: 3px 0; } }
+@media (prefers-reduced-motion: no-preference) { .floor .cell.nope .tile { animation: nope .32s ease-in-out; } }
+
+/* floor shapes (being tried): the floor is laid in one part and breaks up towards the words, dark open ground elsewhere */
+[data-shape] .floor .cell.gone { visibility: hidden; pointer-events: none; }
+[data-shape] .floor .cell.drift { pointer-events: none; z-index: 2; }
+[data-shape] .floor .cell.drift .tile { box-shadow: -5px 12px 16px rgba(0, 0, 0, .55); border-radius: 3px; transition: transform .9s var(--ease-out); }
+[data-shape] .hero::before, [data-shape] .p-hero-in::before { opacity: .5; }
+/* with a shaped floor the phone's landing words sit higher, leaving the lower screen for the floor */
+@media (max-width: 860px) { [data-shape] .hero-copy { justify-content: flex-start; padding-top: 128px; } }

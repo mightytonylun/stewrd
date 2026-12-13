@@ -281,6 +281,7 @@ function showReport() {
   updateSessionLabels();
   renderSection(currentSection);
   renderStrip();
+  const pt = document.querySelector('#mainContent > .part'); if (pt) pt.classList.add('view-in');
   window.scrollTo(0, 0);
   const h = document.querySelector('#mainContent h1'); if (h) h.focus({ preventScroll: true });
 }

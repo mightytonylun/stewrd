@@ -506,3 +506,22 @@ footer.foot a { font-weight: 700; }
 .app .howto{margin-top:0;gap:12px}
 .app .howto li{grid-template-columns:36px minmax(0,1fr);align-items:start}
 .app .howto li::before{width:32px;height:32px;font-size:15px}
+
+/* a new screen eases in instead of snapping: a short fade and lift, nothing more (app screens stay calm) */
+@keyframes view-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .view-in, #view-home:not([hidden]), #view-check:not([hidden]), #step1:not([hidden]), #step2:not([hidden]), #step3:not([hidden]), #view-start:not([hidden]) { animation: view-in .26s cubic-bezier(.2, .8, .2, 1); }
+}
+/* sheets slide in, the scrim and menus fade, a toast rises: shown things arrive rather than appear */
+@keyframes sheet-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet:not([hidden]) { animation: sheet-in .3s cubic-bezier(.2, .8, .2, 1); }
+  .scrim:not([hidden]) { animation: fade-in .25s ease-out; }
+  .toast:not([hidden]) { animation: toast-in .3s cubic-bezier(.2, .8, .2, 1); }
+  #menu:not([hidden]), .p3-pop { animation: pop-in .22s cubic-bezier(.2, .8, .2, 1); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .sheet:not([hidden]) { animation-name: sheet-up; } }

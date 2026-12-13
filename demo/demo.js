@@ -479,7 +479,7 @@ $('#searchForm').addEventListener('submit', function (ev) { ev.preventDefault();
 
 function render() { var old = $('#p3'); renderNav(); dock(''); $('#main').innerHTML = V[view](); var nw = $('#p3');
   if (old && nw && old._p3 && old.dataset.k === nw.dataset.k) { var tools = nw.querySelector('.p3-tools'), ot = old.querySelector('.p3-tools'); if (tools && ot) ot.replaceWith(tools); nw.replaceWith(old); } else if (!nw || !nw._p3) P3 = null; }
-function route() { var v = (location.hash || '').slice(1); if (v === 'model') { history.replaceState(null, '', '#overview'); v = 'overview'; } var nv = V[v] ? v : 'overview'; if (nv !== view && !keepRoom) roomSel = null; keepRoom = false; view = nv; closeSheet(); render(); scrollTo(0, 0); }
+function route() { var v = (location.hash || '').slice(1); if (v === 'model') { history.replaceState(null, '', '#overview'); v = 'overview'; } var nv = V[v] ? v : 'overview'; if (nv !== view && !keepRoom) roomSel = null; keepRoom = false; view = nv; closeSheet(); render(); var mn = $('#main'); mn.classList.remove('view-in'); void mn.offsetWidth; mn.classList.add('view-in'); scrollTo(0, 0); }
 addEventListener('hashchange', route);
 route();
 })();
