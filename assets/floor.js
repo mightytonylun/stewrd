@@ -21,11 +21,11 @@
     function place(c) {
       var i = all.indexOf(c), row = Math.floor(i / n), col = i % n;
       var ox = col - mid, oy = row - mid, len = Math.hypot(ox, oy) || 1;
-      var far = .9 + r() * 1.3;
-      /* outward from the centre, plus a lift towards the top of the screen (-1,-1 in the turned floor) */
-      c.style.setProperty('--dx', ((ox / len) * far - .45 - r() * .4) * 100 + '%');
-      c.style.setProperty('--dy', ((oy / len) * far - .45 - r() * .4) * 100 + '%');
-      c.style.setProperty('--rot', Math.round((r() - .5) * 70) + 'deg');
+      /* stays beside its own slot: a short way out from the centre, lifted a little towards the top of the screen */
+      var far = .32 + r() * .2;
+      c.style.setProperty('--dx', ((ox / len) * far - .22 - r() * .12) * 100 + '%');
+      c.style.setProperty('--dy', ((oy / len) * far - .22 - r() * .12) * 100 + '%');
+      c.style.setProperty('--rot', Math.round((r() - .5) * 36) + 'deg');
     }
     /* with reduced motion the floor is shown laid, so nothing looks broken; a tap still lifts a tile */
     picked.forEach(function (c) { c.classList.add('loose'); c._s = motionOK.matches ? 1 : 0; place(c); });
@@ -35,14 +35,18 @@
     function paint() {
       cells.forEach(function (c) { if (c.classList.contains('loose')) c.style.setProperty('--k', ((c._s || 0) * (c._t ? 1 : 1 - p)).toFixed(3)); });
     }
-    var raf = 0, stop = 0;
+    var raf = 0, stop = 0, last = -1;
     function onScroll() {
-      if (!motionOK.matches || !hero) return;
-      cancelAnimationFrame(raf);
+      if (!motionOK.matches || !hero || raf) return;
       raf = requestAnimationFrame(function () {
+        raf = 0;
         var h = hero.offsetHeight || innerHeight;
         p = Math.min(1, Math.max(0, scrollY / (h * .6)));
-        floor.classList.add('scrolling'); clearTimeout(stop); stop = setTimeout(function () { floor.classList.remove('scrolling'); }, 140);
+        /* past the heading nothing changes: skip the work, so the chapters below scroll freely */
+        if (p === last) return;
+        last = p;
+        if (!floor.classList.contains('scrolling')) floor.classList.add('scrolling');
+        clearTimeout(stop); stop = setTimeout(function () { floor.classList.remove('scrolling'); }, 140);
         paint();
       });
     }

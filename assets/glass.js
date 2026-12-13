@@ -39,6 +39,9 @@
     timer = setTimeout(function () { requestAnimationFrame(function () { last = performance.now(); check(); }); }, wait);
   }
   addEventListener('scroll', q, { passive: true }); addEventListener('resize', q);
-  new MutationObserver(q).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
+  /* react only to changes that can move a pane or what is behind it, not to every class a tile or step toggles */
+  new MutationObserver(function (ms) {
+    for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (ms[i].attributeName === 'hidden' || t === document.body || t.classList.contains('glass') || t.classList.contains('top')) { q(); return; } }
+  }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
   check(); setTimeout(check, 300);
 })();
