@@ -646,17 +646,11 @@ svg.turnable { cursor: pointer; rotate: var(--turn, 0deg); transition: rotate .6
 /* the loose tiles: each cell is its own layer (the laying animation leaves one), so a loose tile is drawn over its neighbours only if its cell is raised */
 .floor .cell.loose { position: relative; z-index: 4; }
 @media (hover: hover) { .floor.is-live .cell:not(.loose):hover { position: relative; z-index: 3; } }
-@media (max-width: 860px) {
-  /* the bar: solid enough that a heading passing under it doesn't read through */
-  .top-in { --glass-bg: rgba(30, 27, 24, .84); }
-  /* the ticker's pause: a plain dark button, so it never reads as part of the browser's own glass toolbar */
-  .ticker .ticker-pause.glass, .ticker .ticker-pause.glass.lite { background: var(--black); color: var(--cream); border: 1px solid var(--line-dark);
-    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; min-height: 40px; padding: 0 14px; }
-}
-/* the method on phones: no live blur behind the step panel. A blur over the moving 3D floor made Safari redraw on every frame, so the panel is simply more solid */
+/* the method on phones keeps its clear glass step panel. While the page is moving the panel's blur pauses
+   (.is-scrolling on the root, set by landing.js), so Safari isn't re-blurring the relighting floor on every frame; it returns when you stop */
 @media (max-width: 63.99rem) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
-  .js .step { background: rgba(30, 27, 24, .86); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .js .method-h, .js .method-lede { text-shadow: 0 1px 8px rgba(20, 18, 16, .9); }
+  .js.is-scrolling .step { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .js.is-scrolling .method[data-step="0"] .walk::after { animation-play-state: paused; }
 }
 /* the shadow under a loose tile: a plain box shadow, not a filter. Safari cut the filtered shadow into grey shards where it met the next tiles */
 .floor .cell.loose .tile { filter: none; box-shadow: -6px 14px 18px rgba(0, 0, 0, .45); border-radius: 3px; }
@@ -664,3 +658,47 @@ svg.turnable { cursor: pointer; rotate: var(--turn, 0deg); transition: rotate .6
   .floor.is-live .cell:not(.loose):hover .tile { filter: none; box-shadow: -4px 10px 14px rgba(0, 0, 0, .4); border-radius: 3px; }
 }
 .floor.is-live .cell .tile { transition: transform .7s cubic-bezier(.3, 1.4, .5, 1), box-shadow .4s; }
+/* floor sizes: on laptop the heading floors sit whole below the bar; the method floor stays clear of the step's words;
+   on phones the method floor sits a little lower, so its raised tiles clear the words above */
+@media (min-width: 861px) {
+  .hero-floor { top: calc(50% + 24px); right: calc(var(--fs) * .2 + 2vw); --fs: min(58vh, 40vw, 660px); }
+  .p-hero .p-floor { translate: 0 calc(-50% + 44px); width: min(42svh, 30vw, 480px); }
+}
+@media (min-width: 64rem) {
+  .place-floor { width: min(620px, 104%); margin-left: -2%; }
+}
+@media (max-width: 63.99rem) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .js .method-stage { padding-top: 29svh; }
+}
+/* phones: over a light page the menu bar is the same clear Liquid Glass as on laptop (it had been nearly solid cream);
+   it only turns solid while the menu is open, so the links read cleanly */
+@media (max-width: 860px) {
+  .glass.lite.top-in { --glass-bg: rgba(251, 248, 242, .42); background: var(--glass-bg); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+  .top.open .glass.lite.top-in { --glass-bg: rgba(251, 248, 242, .96); }
+}
+
+/* play: a drop of glass over a heading floor (lens on Research, bead on Tools and 404), glass that catches
+   the glaze under it, and strip tiles that turn over. Public pages only (assets/play.js). */
+.gp-lens, .gp-bead { position: absolute; left: 0; top: 0; z-index: 3; border-radius: 50%; overflow: hidden; pointer-events: none;
+  outline: 1.5px solid rgba(255,255,255,.7); outline-offset: -1.5px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.85), inset 0 -2px 6px rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.55), 0 14px 30px rgba(35,32,28,.24), 0 2px 5px rgba(35,32,28,.14); }
+.gp-lens { pointer-events: auto; cursor: grab; touch-action: none; overflow: visible; }
+.gp-lens.held { cursor: grabbing; }
+.gp-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
+.gp-lens .gp-in { clip-path: circle(50%); }
+.gp-copy, .gp-copy * { animation: none !important; transition: none !important; }
+.gp-lens::after, .gp-bead::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.55), rgba(255,255,255,0) 34%), radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 60%, rgba(255,255,255,.28) 100%); }
+.gp-label { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; white-space: nowrap; font-size: .8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: var(--ink); background: rgba(251,248,242,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 6px 16px rgba(35,32,28,.2); }
+.gp-label[hidden] { display: none; }
+.gp-tinted { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--gp-tint) 12%, transparent), var(--glass-edge, 0 0 0 transparent); transition: box-shadow .9s ease; }
+.glass.gp-tinted { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--gp-tint) 12%, transparent), inset 0 1.5px 0 rgba(255,255,255,.9), 0 18px 40px rgba(35,32,28,.14); }
+.strip .gp-flip { position: relative; perspective: 500px; cursor: pointer; }
+.strip .gp-flip > svg, .strip .gp-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .6s var(--ease-out, ease); }
+.strip .gp-back { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; transform: rotateY(180deg);
+  background: #B86F4C; color: #FBF4E8; font-size: clamp(.55rem, 1.1vw, .78rem); font-weight: 700; line-height: 1.15; padding: 3px; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), inset 0 0 12px rgba(80,30,10,.35); }
+.strip .gp-back i { display: block; font-style: normal; font-weight: 400; opacity: .85; }
+.strip .gp-flip.over > svg { transform: rotateY(-180deg); }
+.strip .gp-flip.over .gp-back { transform: rotateY(0); }
+@media (prefers-reduced-motion: reduce) { .strip .gp-flip > svg, .strip .gp-back { transition: none; } }

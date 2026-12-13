@@ -103,7 +103,7 @@
 (function () {
   var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
   [].slice.call(document.querySelectorAll('svg.tile')).forEach(function (t) {
-    if (t.closest('.floor, .lifted, .method-stage, a, button, .top, .app')) return;
+    if (t.closest('.floor, .lifted, .method-stage, .strip, a, button, .top, .app')) return;
     t.classList.add('turnable'); t._turn = 0;
   });
   document.addEventListener('click', function (e) {

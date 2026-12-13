@@ -322,3 +322,21 @@
   .p-hero-in { min-height: 0; padding-top: 104px; padding-bottom: 40px; }
   .p-floor { width: min(50vw, 230px); margin: 16px auto 32px; }
 }
+
+/* phones: the stage rail is a floating Liquid Glass bar, like the menu above it. It sits just under the menu and
+   rises into its place when the menu tucks away, so there is never a strip of page cut off above it.
+   Its ends fade, so a cut-off name reads as "more this way" */
+@media (max-width: 960px) {
+  .g-rail { top: calc(max(8px, env(safe-area-inset-top)) + 70px); margin: 0 calc(var(--gutter) * -1 + 10px); padding: 5px 8px;
+    background: rgba(251, 248, 242, .42); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(35, 32, 28, .14); border-radius: 18px;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.5), inset 0 0 22px rgba(255,255,255,.35), 0 18px 40px rgba(35,32,28,.16), 0 2px 6px rgba(35,32,28,.10);
+    transition: top .32s var(--ease-out); }
+  body.bar-tucked .g-rail { top: max(8px, env(safe-area-inset-top)); }
+  .g-rail ol { border-bottom: 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 24px), transparent 100%); }
+  .g-rail a { min-height: 44px; padding: 6px 12px; gap: 8px; border-radius: 12px; border-bottom: 0; margin: 0; }
+  .g-rail ol { padding: 2px 0; align-items: center; }
+  .g-rail a[aria-current] { background: var(--ink); color: var(--paper); }
+  .g-rail .rail-tile { width: 24px; height: 24px; }
+  .stage, .mile { scroll-margin-top: 150px; }
+}

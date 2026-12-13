@@ -93,3 +93,11 @@
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
   });
 })();
+/* while the page is moving, mark the root, so heavy glass can rest its blur until scrolling stops */
+(function () {
+  var root = document.documentElement, t = 0, on = false;
+  addEventListener('scroll', function () {
+    if (!on) { on = true; root.classList.add('is-scrolling'); }
+    clearTimeout(t); t = setTimeout(function () { on = false; root.classList.remove('is-scrolling'); }, 160);
+  }, { passive: true });
+})();
