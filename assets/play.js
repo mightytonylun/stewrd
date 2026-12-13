@@ -1,6 +1,5 @@
-/* STEWRD: play with the two materials, on the public pages only.
-   The lens (Research heading floor), the glass bead (Tools and 404 heading floors), glass that catches the glaze
-   under it, and strip tiles that turn over to show what they stand for. Nothing here carries data. */
+/* STEWRD: play with the two materials, on the public pages only: glass that catches the glaze under it,
+   and strip tiles that turn over to show what they stand for. Nothing here carries data. */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var NAMES = { d: 'diamond', s: 'star', r: 'quarter circles', q: 'quatrefoil', b: 'frame' };
@@ -11,77 +10,11 @@
     var els = document.elementsFromPoint(x, y);
     for (var i = 0; i < els.length; i++) {
       var e = els[i]; if (skip && (skip === e || skip.contains(e))) continue;
-      if (e.closest('.glass, .gp-lens, .gp-bead, .hero-read')) continue;
+      if (e.closest('.glass, .hero-read')) continue;
       var c = e.closest('.cell, .part, .lifted-in, .place-tile, .rcard, .c-tile, .h-tile'); if (c) { var id = idOf(c); if (id) return id; }
     }
     return '';
   }
-
-  /* a drop of glass over a floor: a live copy of the floor, enlarged, inside a round lit edge */
-  function glassOver(floor, opt) {
-    var host = floor.parentNode; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-    var R = opt.size / 2, Z = opt.zoom, el = document.createElement('div');
-    el.className = 'gp-' + opt.kind; el.setAttribute('aria-hidden', 'true'); el.style.width = el.style.height = opt.size + 'px';
-    var inner = document.createElement('div'); inner.className = 'gp-in'; el.appendChild(inner);
-    if (opt.label) { var lab = document.createElement('span'); lab.className = 'gp-label'; el.appendChild(lab); }
-    host.appendChild(el);
-    var copy = null;
-    function snap() {
-      inner.innerHTML = ''; copy = floor.cloneNode(true); copy.classList.add('gp-copy'); copy.removeAttribute('data-loose');
-      var cs = getComputedStyle(floor);
-      copy.style.cssText = 'position:absolute;margin:0;left:' + floor.offsetLeft + 'px;top:' + floor.offsetTop + 'px;width:' + floor.offsetWidth + 'px;height:' + floor.offsetHeight + 'px;rotate:' + cs.rotate + ';scale:' + cs.scale + ';translate:' + cs.translate + ';transform:' + cs.transform + ';transform-origin:' + cs.transformOrigin + ';';
-      [].forEach.call(floor.querySelectorAll('.cell'), function (c, i) { var t = copy.querySelectorAll('.cell')[i]; if (t) t.style.cssText = c.style.cssText; });
-      inner.appendChild(copy);
-    }
-    var pos = { x: 0, y: 0 };
-    function place(x, y) {
-      pos.x = x; pos.y = y;
-      el.style.transform = 'translate(' + (x - R) + 'px,' + (y - R) + 'px)';
-      inner.style.transform = 'translate(' + (R - x * Z) + 'px,' + (R - y * Z) + 'px) scale(' + Z + ')';
-      if (lab) { var b = el.getBoundingClientRect(), id = tileAt(b.left + R, b.top + R, el); lab.textContent = id ? nameOf(id) + ' · ' + GLAZE[id[0]][1] : ''; lab.hidden = !id; }
-    }
-    function box() { var fb = floor.getBoundingClientRect(), hb = host.getBoundingClientRect(); return { l: fb.left - hb.left, t: fb.top - hb.top, w: fb.width, h: fb.height }; }
-    var resnap = 0; function later() { clearTimeout(resnap); resnap = setTimeout(function () { snap(); place(pos.x, pos.y); }, 260); }
-    floor.addEventListener('click', later); addEventListener('resize', later);
-    addEventListener('scroll', function () { if (floor.getBoundingClientRect().bottom > 0 && scrollY < innerHeight * 1.2) later(); }, { passive: true });
-    snap();
-    return { el: el, place: place, box: box, pos: pos, snap: snap };
-  }
-
-  /* 1. the lens: drag it over the floor; until touched it drifts slowly */
-  [].forEach.call(document.querySelectorAll('[data-play="lens"]'), function (floor) {
-    var small = innerWidth < 640, g = glassOver(floor, { kind: 'lens', size: small ? 112 : 150, zoom: 1.85, label: true });
-    var touched = false, b = g.box(); g.place(b.l + b.w * .62, b.t + b.h * .42);
-    var drag = false, dx = 0, dy = 0;
-    g.el.addEventListener('pointerdown', function (e) { touched = drag = true; g.el.setPointerCapture(e.pointerId); dx = e.clientX - g.pos.x; dy = e.clientY - g.pos.y; g.el.classList.add('held'); e.preventDefault(); });
-    g.el.addEventListener('pointermove', function (e) { if (!drag) return; var b = g.box(); g.place(Math.max(b.l, Math.min(b.l + b.w, e.clientX - dx)), Math.max(b.t, Math.min(b.t + b.h, e.clientY - dy))); });
-    function up() { drag = false; g.el.classList.remove('held'); } g.el.addEventListener('pointerup', up); g.el.addEventListener('pointercancel', up);
-    if (reduce.matches) return;
-    var t0 = performance.now();
-    (function drift(t) {
-      if (touched) return;
-      if (floor.getBoundingClientRect().bottom > 0 && floor.getBoundingClientRect().top < innerHeight) { var b = g.box(), a = (t - t0) / 3400; g.place(b.l + b.w * (.5 + .26 * Math.cos(a)), b.t + b.h * (.5 + .24 * Math.sin(a * 1.3))); }
-      requestAnimationFrame(drift);
-    })(t0);
-  });
-
-  /* 6. the bead: tap the floor and it rolls there, enlarging what it passes over */
-  [].forEach.call(document.querySelectorAll('[data-play="bead"]'), function (floor) {
-    var g = glassOver(floor, { kind: 'bead', size: innerWidth < 640 ? 66 : 86, zoom: 1.8 });
-    var b = g.box(), to = { x: b.l + b.w * .3, y: b.t + b.h * .3 }, at = { x: to.x, y: to.y }; g.place(at.x, at.y);
-    var host = floor.parentNode;
-    floor.addEventListener('pointerdown', function (e) { var hb = host.getBoundingClientRect(); to = { x: e.clientX - hb.left, y: e.clientY - hb.top }; });
-    var still = 0;
-    (function roll() {
-      var vis = floor.getBoundingClientRect().bottom > 0 && floor.getBoundingClientRect().top < innerHeight;
-      if (vis) {
-        var k = reduce.matches ? 1 : .07, nx = at.x + (to.x - at.x) * k, ny = at.y + (to.y - at.y) * k;
-        if (Math.abs(nx - at.x) + Math.abs(ny - at.y) > .05) { at.x = nx; at.y = ny; g.place(at.x, at.y); still = 0; }
-        else if (!reduce.matches && ++still > 200) { var b = g.box(); to = { x: b.l + b.w * (.2 + .6 * Math.random()), y: b.t + b.h * (.2 + .6 * Math.random()) }; still = 0; }
-      }
-      requestAnimationFrame(roll);
-    })();
-  });
 
   /* 2. glass catches the glaze: a floating pane picks up a faint tint from the tile under it */
   var panes = [].slice.call(document.querySelectorAll('.hero-read, .method .step, .top-in.glass'));

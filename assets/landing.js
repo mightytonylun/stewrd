@@ -62,11 +62,44 @@
     steps.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
     links.forEach(function (a, k) { if (k === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
   }
+  /* the steps follow the scroll: near the end of each step the card hands over to the next (out up, in from below),
+     and the switcher pill glides with the finger, so nothing jumps */
+  var railOl = document.querySelector('.rail ol'), pill = null;
+  if (railOl) { pill = document.createElement('i'); pill.className = 'rail-pill'; pill.setAttribute('aria-hidden', 'true'); railOl.insertBefore(pill, railOl.firstChild); }
+  [].forEach.call(document.querySelectorAll('.method .part'), function (el, k) { el.style.setProperty('--i', k % 8 + Math.floor(k / 8)); });
+  function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function clearScrub() { steps.forEach(function (s) { s.style.opacity = ''; s.style.transform = ''; s.style.visibility = ''; }); if (pill) pill.style.opacity = '0'; }
+  /* the shown position chases the scroll position, so even a fast flick plays the hand-over out over a moment */
+  var shown = -1, target = 0, loop = 0;
+  function paint(f) {
+    var i = Math.floor(f), t = f - i, x = (i < 3 && t > .5) ? ease((t - .5) / .5) : 0;
+    setStep(x > .5 ? i + 1 : i);
+    steps.forEach(function (s, k) {
+      var v = k === i ? Math.max(0, 1 - x / .6) : (k === i + 1 ? Math.max(0, (x - .4) / .6) : 0);
+      s.style.opacity = v.toFixed(3);
+      s.style.transform = 'translate3d(0,' + (k === i ? -x * 30 : (1 - x) * 30).toFixed(1) + 'px,0)';
+      s.style.visibility = v > .01 ? 'visible' : 'hidden';
+    });
+    if (pill && links.length) {
+      var a = links[i], b = links[Math.min(3, i + 1)], o = railOl.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      var l = ra.left + (rb.left - ra.left) * x - o.left, w = ra.width + (rb.width - ra.width) * x;
+      pill.style.opacity = '1'; pill.style.width = w + 'px'; pill.style.transform = 'translate3d(' + l.toFixed(1) + 'px,0,0)';
+    }
+  }
+  function tick() {
+    var d = target - shown;
+    var m = Math.abs(d), v = Math.max(.004, Math.min(.02, m * .1));
+    shown = m <= v ? target : shown + (d > 0 ? v : -v);
+    paint(shown);
+    loop = shown === target ? 0 : requestAnimationFrame(tick);
+  }
   function onScroll() {
-    if (!pinned()) { method.removeAttribute('data-step'); current = -1; return; }
+    if (!pinned()) { method.removeAttribute('data-step'); current = -1; shown = -1; clearScrub(); return; }
     var r = track.getBoundingClientRect(), span = r.height - window.innerHeight;
     var p = Math.min(1, Math.max(0, -r.top / span));
-    setStep(Math.min(3, Math.floor(p * 4)));
+    target = Math.min(3.999, p * 4);
+    if (shown < 0 || Math.abs(target - shown) > 2.5) { shown = target; paint(shown); return; }
+    if (!loop) loop = requestAnimationFrame(tick);
   }
   if (method && track) {
     var sraf = 0;

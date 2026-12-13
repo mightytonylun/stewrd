@@ -340,3 +340,9 @@
   .g-rail .rail-tile { width: 24px; height: 24px; }
   .stage, .mile { scroll-margin-top: 150px; }
 }
+
+/* the rail's and chapter bar's current pill fades between stops instead of snapping */
+@media (prefers-reduced-motion: no-preference) {
+  .g-rail a { transition: color .25s, border-color .25s, background-color .3s var(--ease-out); }
+  .chapters a { transition: background-color .3s var(--ease-out), color .25s; }
+}

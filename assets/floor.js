@@ -15,7 +15,9 @@
     var mid = (n - 1) / 2, all = [].slice.call(floor.children), picked = [];
     /* prefer cells near the edge facing up the screen (top-left and top-right in floor space) */
     var cand = cells.filter(function (c) { var i = all.indexOf(c), row = Math.floor(i / n), col = i % n; return row + col < n + 1 && !c.closest('.lifted'); });
-    var marked = cells.filter(function (c) { return c.hasAttribute('data-lo'); });
+    /* some floors mark different loose tiles for phone and laptop, so they land on the clear floor beside the words */
+    var wideNow = matchMedia('(min-width: 861px)').matches;
+    var marked = cells.filter(function (c) { return c.hasAttribute('data-lo') || c.hasAttribute(wideNow ? 'data-lo-l' : 'data-lo-s'); });
     if (marked.length) picked = marked;
     else while (picked.length < want && cand.length) picked.push(cand.splice(Math.floor(r() * cand.length), 1)[0]);
     function place(c) {
@@ -52,9 +54,21 @@
     }
     addEventListener('scroll', onScroll, { passive: true });
 
+    var mine = [];
+    function isOut(el) { return el.classList.contains('loose') && (el._s === 1 || parseFloat(el.style.getPropertyValue('--k') || '1') > .05); }
+    function isHole(el) { var wide = matchMedia('(min-width: 861px)').matches; return el.classList.contains('gap') || el.classList.contains('void') || el.classList.contains('gone') || el.classList.contains('drift') || (el.classList.contains('gap-s') && !wide) || (el.classList.contains('gap-l') && wide); }
+    function crowded(c) {
+      var i = all.indexOf(c), row = Math.floor(i / n), col = i % n;
+      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue; var rr = row + dr, cc = col + dc; if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+        var nb = all[rr * n + cc]; if (nb && (isHole(nb) || (nb.classList.contains('cell') && isOut(nb)))) return true;
+      }
+      return false;
+    }
     /* a tap: a loose tile is laid back with a click; a laid tile lifts out and comes to rest off the grid */
     box.addEventListener('click', function (e) {
       var c = e.target.closest('.cell');
+      if (c && c.matches('.gap-s, .gap-l')) return;
       /* loose tiles are small on a phone: a tap near one counts */
       if (!c || !floor.contains(c)) {
         var best = null, bd = 30;
@@ -67,10 +81,14 @@
       }
       var out = c.classList.contains('loose') && parseFloat(c.style.getPropertyValue('--k')) > .05;
       c._t = 1;
-      if (out) { c._s = 0; }
+      if (out) { c._s = 0; mine = mine.filter(function (m) { return m !== c; }); }
       else {
+        /* a tile next to an empty slot or another tile that is out stays put, so lifted tiles never pile up */
+        if (crowded(c)) { c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope'); return; }
         if (!c.classList.contains('loose')) { c.classList.add('loose'); c.style.setProperty('--k', 0); void c.offsetWidth; }
         place(c); c._s = 1;
+        /* at most two tiles lifted by hand: the oldest settles back */
+        mine.push(c); if (mine.length > 2) { mine.shift()._s = 0; }
       }
       paint();
     });
@@ -88,7 +106,7 @@
     floor.addEventListener('pointerdown', function () { touched = true; });
     function hint() {
       if (touched || hints > 3 || !motionOK.matches || scrollY > 200) return;
-      var laid = cells.filter(function (c) { return !c.classList.contains('loose'); });
+      var laid = cells.filter(function (c) { return !c.classList.contains('loose') && !isHole(c) && !crowded(c); });
       var c = laid[Math.floor(r() * laid.length)]; if (!c) return;
       hints++; c.classList.add('loose'); c.style.setProperty('--k', 0); void c.offsetWidth; place(c); c._s = 1; c._t = 1; paint();
       setTimeout(function () { if (!touched) { c._s = 0; paint(); } }, 1400);
