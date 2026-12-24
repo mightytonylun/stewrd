@@ -114,6 +114,9 @@ def photo_check(b, base, answer, sent=None, real=False):
     pic = {"name": "ceiling.jpg", "mimeType": "image/jpeg", "buffer": phone_photo(pg)} if real else {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG}
     pg.set_input_files("#fileIn", pic)
     pg.fill("#part", "Kitchen ceiling"); pg.click("#mainBtn")
+    pg.click("#mainBtn"); check(not seen and pg.locator("#errQ").is_visible(), "photo check: nothing is sent until the four questions are answered")
+    for q in ("worse", "fall", "damp", "moved"): pg.click(f"label[for=ask-{q}-no]")
+    pg.click("#mainBtn")
     pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden])", timeout=8000)
     return pg, seen, ctx
 
