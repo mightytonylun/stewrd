@@ -248,7 +248,7 @@
     toB64(file).then(function (b64) { return (CALL[prov] || CALL.anthropic)(b64, normalizeMime(file), savedKey(), ctx); })
       .then(function (raw) {
         var r; try { r = JSON.parse(raw); } catch (e) { throw new Error('The AI gave an answer STEWRD could not read. Please try again.'); }
-        if (CONDS.indexOf(r.condition) < 0) r.condition = 'Fair';
+        if (!r || CONDS.indexOf(r.condition) < 0) throw new Error('The AI could not grade this photo, so nothing has been saved. Try a clearer photo, or log it by hand.');
         r.model_used = prov + '/' + (META[prov] || META.anthropic).model;
         r.captured_at = new Date().toISOString();
         r.part = partName;
