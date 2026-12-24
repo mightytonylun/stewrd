@@ -47,7 +47,8 @@
     'Respond with ONLY a valid JSON object, no markdown and no code fences:\n' +
     '{"checks":{' + CHECKS.map(function (c) { return '"' + c.id + '":"yes|no|cant_tell"'; }).join(',') + '},' +
     '"seen":["short plain-English description of each problem you can see, and where it is"],' +
-    '"summary":"One plain-English sentence, under 20 words, saying what you see. No grade and no advice."}';
+    '"summary":"One plain-English sentence, under 20 words, saying what you see. No grade and no advice."}\n' +
+    'Leave seen empty if you can see no problem.';
 
   function prompt(ctx) { return 'Answer the checks for the part shown.' + (ctx ? '\n\nNotes from the person: ' + ctx : ''); }
 
@@ -81,6 +82,9 @@
     });
     return { checks: checks, seen: a.seen.concat(b.seen.filter(function (s) { return a.seen.indexOf(s) < 0; })), summary: b.summary || a.summary };
   }
+
+  /* Only plain "nothing found" phrases. "No mortar in several joints" is a problem, and a phrase this doesn't know counts as one. */
+  var NO_PROBLEM = /^(none|nothing|no (visible |obvious |apparent |clear |other |significant )*(problems?|issues?|damage|defects?|deterioration|wear|cracks?|signs? of [a-z ]+))( (is |are |was |were )?(visible|seen|found|noted|wrong))?[.]?$/i;
 
   function list(items) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + (items.length > 2 ? ', and ' : ' and ') + items[items.length - 1]; }
 
@@ -117,7 +121,7 @@
     }
     /* 5: small wear, something else the AI saw, or a serious check that still can't be answered */
     /* a problem the checks don't cover, such as insect holes, unless the AI only wrote that there is none */
-    var other = ai.seen.some(function (s) { return !/^(no|none|nothing)\b/i.test(s.trim()); });
+    var other = ai.seen.some(function (s) { return !NO_PROBLEM.test(s.trim()); });
     if (small.length || noSerious.length || other) {
       var why = small.length ? small.map(because) : other ? ['the AI saw something the checks don’t cover'] : ['some checks couldn’t be answered from the photos'];
       return done(said('worse') ? 'Poor' : 'Fair', why.concat(told(['worse']).map(because)));

@@ -85,7 +85,8 @@ test('a no from an unclear photo doesn’t clear a check the second photo couldn
 
 test('a problem outside the checks is never Good', () => {
   const saw = (s) => G.grade(Object.assign(ai(), { seen: [s] }), NO, 1).condition;
-  assert.equal(saw('Small round holes in the skirting'), 'Fair'); assert.equal(saw('No visible damage'), 'Good');
+  assert.equal(saw('Small round holes in the skirting'), 'Fair'); assert.equal(saw('No mortar in several joints'), 'Fair'); assert.equal(saw('None of the roof screws are in place'), 'Fair');
+  ['None', 'No visible damage', 'No problems seen'].forEach((s) => assert.equal(saw(s), 'Good', s));
 });
 
 test('the reason reads as a sentence', () => {
