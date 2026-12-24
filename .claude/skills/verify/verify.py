@@ -46,7 +46,8 @@ def phone_photo(pg):
     return jpg[:2] + b"\xff\xe1" + struct.pack(">H", len(app1) + 2) + app1 + jpg[2:]
 
 def watch(ctx, base, ai=None, sent=None):
-    """Block the outside world. Record anything a page tries to reach, and answer the AI call with `ai`."""
+    """Block the outside world. Record anything a page tries to reach, and answer the AI call with `ai`:
+    the answer's text, a whole reply (dict), a refused connection (None in a list), or held back for later (an empty list)."""
     seen = []
     def route(r):
         url = r.request.url
@@ -56,11 +57,17 @@ def watch(ctx, base, ai=None, sent=None):
         seen.append(host)
         if ai is not None and host == "api.anthropic.com":
             if sent is not None and r.request.method == "POST": sent.append(json.loads(r.request.post_data))
-            return r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
-                             body=json.dumps({"content": [{"type": "text", "text": ai}]}))
+            if ai == [None]: return r.abort()
+            if isinstance(ai, list): return ai.append(r)
+            return reply(r, ai)
         return r.abort()
     ctx.route("**/*", route)
     return seen
+
+def reply(r, ai):
+    """Answer as Claude does: its thinking first, then the text."""
+    body = ai if isinstance(ai, dict) else {"content": [{"type": "thinking", "thinking": "", "signature": "x"}, {"type": "text", "text": ai}], "stop_reason": "end_turn"}
+    r.fulfill(status=body.get("status", 200), content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps(body))
 
 def pages(b, base, shots):
     for size, (w, h) in SIZES.items():
@@ -103,21 +110,22 @@ def log(pg, part, cond, note=""):
     pg.fill("#mPart", part); pg.locator(f"#logForm label:has(i.{cond})").click(); pg.fill("#mNote", note)
     pg.click("#logForm button[type=submit]")
 
-def photo_check(b, base, answer, sent=None, real=False):
+def photo_check(b, base, answer, sent=None, real=False, pic=None):
     """One photo check with a faked AI answer. Returns the page, the hosts it contacted and its context."""
     ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     seen, pg = watch(ctx, base, ai=answer, sent=sent), ctx.new_page()
+    pg.on("pageerror", lambda e: check(False, "photo check: no script errors", str(e)))
     pg.goto(base + "agent-1/")
     pg.evaluate("localStorage.setItem('stewrd_api_key_anthropic', 'not-a-real-key')")
     pg.reload()
     pg.locator("[data-go=check]:visible").first.click()
-    pic = {"name": "ceiling.jpg", "mimeType": "image/jpeg", "buffer": phone_photo(pg)} if real else {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG}
+    pic = pic or {"name": "ceiling.jpg", "mimeType": "image/jpeg", "buffer": phone_photo(pg)} if real or pic else {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG}
     pg.set_input_files("#fileIn", pic)
     pg.fill("#part", "Kitchen ceiling"); pg.click("#mainBtn")
     pg.click("#mainBtn"); check(not seen and pg.locator("#errQ").is_visible(), "photo check: nothing is sent until the four questions are answered")
     for q in ("worse", "fall", "damp", "moved"): pg.click(f"label[for=ask-{q}-no]")
     pg.click("#mainBtn")
-    pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden])", timeout=8000)
+    if answer != []: pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden])", timeout=8000)
     return pg, seen, ctx
 
 def tools(b, base):
@@ -165,6 +173,44 @@ def tools(b, base):
     check(len(logbook(pg)) == 0 and pg.inner_text("#mainBtn") == "Try another photo", "photo check: an ungraded photo offers another photo")
     pg.click("#handLog"); check(pg.input_value("#mPart") == "Kitchen ceiling", "photo check: an ungraded photo can be logged by hand, part name kept")
     ctx.close()
+
+    # Answers that come back in an untidy shape are still read
+    messy = 'Here is my answer: {"condition": "FAIR", "confidence": 0.9, "detected_issues": "Peeling paint", "summary": "Paint is peeling"} Hope that helps.'
+    pg, seen, ctx = photo_check(b, base, messy)
+    check("Fair" in pg.inner_text("#resGrade") and "Peeling paint" in pg.text_content("#issues"), "photo check: an untidy answer is still read"); ctx.close()
+
+    # When something goes wrong, say what, and offer the right next step
+    for what, answer, pic, says, button in (
+        ("an answer cut short", {"content": [{"type": "thinking", "thinking": ""}], "stop_reason": "max_tokens"}, None, "stopped before it finished", "Try again"),
+        ("a declined photo", {"content": [], "stop_reason": "refusal"}, None, "would not look at this photo", "Try another photo"),
+        ("a refused key", {"status": 401, "error": {"message": "invalid x-api-key"}}, None, "check your AI key", "Try again"),
+        ("a lost connection", [None], None, "Check your signal", "Try again"),
+        ("a photo that won't open", good, {"name": "x.jpg", "mimeType": "image/jpeg", "buffer": b"not a photo"}, "was not sent", "Try another photo")):
+        pg, seen, ctx = photo_check(b, base, answer, pic=pic)
+        got = (pg.inner_text("#err3"), pg.inner_text("#mainBtn"))
+        check(says in got[0] and got[1] == button and not pg.locator("#result").is_visible(), f"photo check: {what} is explained, with a way on", str(got))
+        if button == "Try again" and answer != [None]: pg.click("#mainBtn"); pg.wait_for_selector("#err3:not([hidden])")
+        ctx.close()
+
+    # Going back while the AI is still looking must not put its answer on the next check
+    held = []; pg, seen, ctx = photo_check(b, base, held)
+    while not held: pg.wait_for_timeout(50)
+    pg.click("#backBtn"); pg.click("#backBtn"); pg.fill("#part", "Front door"); pg.click("#mainBtn"); reply(held[0], good); pg.wait_for_timeout(400)
+    check(pg.locator("#step3").is_visible() and pg.inner_text("#mainBtn") == "Check this photo", "photo check: a late answer is dropped after Back")
+    pg.click("#mainBtn")
+    while len(held) < 2: pg.wait_for_timeout(50)
+    reply(held[1], json.dumps({"condition": "Good", "summary": "Sound"})); pg.wait_for_selector("#result:not([hidden])"); pg.click("#mainBtn")
+    check([(e["part"], e["condition"]) for e in logbook(pg)] == [("Front door", "Good")], "photo check: the next check saves its own part and grade"); ctx.close()
+
+    # The spreadsheet uses the person's own date, opens cleanly, and any part name works
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", timezone_id="Australia/Melbourne")
+    watch(ctx, base); pg = ctx.new_page(); pg.goto(base + "agent-1/")
+    pg.evaluate("""localStorage.setItem('stewrd_logbook_v1', JSON.stringify({entries: [{id: 'a', part: 'constructor', condition: 'Fair', date: '2026-12-23T22:00:00.000Z', note: '- café tile loose', source: 'manual'}]}))""")
+    pg.reload()
+    with pg.expect_download() as d: pg.click("#csvBtn")
+    csv = pathlib.Path(d.value.path()).read_bytes().decode("utf8")
+    check('"2026-12-24"' in csv, "logbook: the spreadsheet shows the local date", csv)
+    check(csv.startswith("\ufeff") and "\"'- café" in csv, "logbook: the spreadsheet opens cleanly in Excel", csv); ctx.close()
 
     # The report form opens, and opens again with no signal
     ctx = b.new_context(viewport={"width": 820, "height": 1180}, reduced_motion="reduce")

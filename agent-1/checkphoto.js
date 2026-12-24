@@ -26,7 +26,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmtDate(iso) { return new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function pKey(n) { return (n || '').trim().toLowerCase().replace(/\s+/g, ' '); }
-  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function day(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } /* the date where the person is, not UTC */
+  function today() { return day(new Date()); }
 
   /* each part gets its own encaustic tile, chosen from its name, so it is the same tile every time */
   var SETS = 'kcap', PATS = 'dqsrb';
@@ -38,7 +39,7 @@
   function lbLoad() { try { var d = JSON.parse(store.get(LB_KEY)); return d && Array.isArray(d.entries) ? d : { entries: [] }; } catch (e) { return { entries: [] }; } }
   function lbSave(d) { if (store.set(LB_KEY, JSON.stringify(d))) return true; toast('Your browser storage is full. Download the logbook, then clear some old photos.'); return false; }
   function parts() {
-    var by = {};
+    var by = Object.create(null); /* no built-in names, so a part can be called anything */
     lbLoad().entries.forEach(function (e) { if (!e || !e.part || !e.date) return; var k = pKey(e.part); (by[k] = by[k] || []).push(e); });
     return Object.keys(by).map(function (k) {
       var list = by[k].sort(function (a, b) { return b.date.localeCompare(a.date); });
@@ -127,8 +128,9 @@
   /* ---------- views ---------- */
   function show(view) {
     if (Date.now() - toastAt > 1200) $('toast').hidden = true;
+    run++;
     $('view-home').hidden = view !== 'home';
-    $('view-check').hidden = view !== 'check'; document.body.classList.toggle('checking', view === 'check'); if (view !== 'check') { run++; document.body.classList.remove('docked'); if (location.hash === '#check') history.replaceState(null, '', location.pathname + location.search); }
+    $('view-check').hidden = view !== 'check'; document.body.classList.toggle('checking', view === 'check'); if (view !== 'check') { document.body.classList.remove('docked'); if (location.hash === '#check') history.replaceState(null, '', location.pathname + location.search); }
     document.querySelectorAll('[data-nav],[data-navkey]').forEach(function (a) {
       var on = view === 'check' ? a.getAttribute('data-navkey') === 'check' : a.getAttribute('data-nav') === 'home';
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -158,8 +160,8 @@
     setStep(1); second = then; $('ck').dataset.dir = 'on';
     $('s1-h').textContent = 'One more photo would help'; $('s1-sub').textContent = 'Get closer to the damage, or step back to show the whole part.';
   }
-  /* run goes up whenever a check is left, so a late answer from the AI can't land on another screen */
-  var file = null, step = 1, result = null, partName = '', ungraded = false, run = 0;
+  /* run goes up whenever a check is left, so a late answer can't land on another screen */
+  var file = null, step = 1, result = null, partName = '', run = 0, next = null; /* next: what the main button does after a check with no grade: 'photo' or 'again' */
   /* what the photo stage shows: 'find' (no photo yet), 'photo', or 'wait' (the AI is looking) */
   function stage(state) {
     $('ck').dataset.stage = state;
@@ -170,7 +172,7 @@
   function dockFor(label) { $('mainBtn').textContent = label || ''; $('dock').hidden = !label; document.body.classList.toggle('docked', !!label); }
   function setStep(n) {
     $('ck').dataset.dir = n < step ? 'back' : 'on';
-    step = n; ungraded = false; run++;
+    step = n; next = null; run++;
     if (n < LAST) result = null;
     $('ck').dataset.at = n; second = null;
     if (n === 1) { $('s1-h').textContent = SHOT_H; $('s1-sub').textContent = SHOT_SUB; }
@@ -243,48 +245,68 @@
 
   var SYSTEM = 'You are an AI assistant helping non-professional heritage property custodians understand the condition of their buildings. Your audience has no conservation training.\n\nAnalyse the photo and classify the overall condition using these definitions:\nGOOD: No visible defects, or only very minor surface marks or dust. No active deterioration. No immediate action needed. Examples: clean plaster, sound paintwork, intact masonry with no visible cracking, timber elements intact with no rot, windows and doors operating correctly.\nFAIR: Minor to moderate defects present but deterioration appears stable or slow. Routine maintenance by an owner or standard tradesperson is likely sufficient — no heritage specialist needed yet. Review within 12 months. Examples: paintwork weathered/faded/peeling (timber beneath is sound), window putty cracked/missing, superficial staining or soiling, hairline cracks under 1mm, slight efflorescence, small areas of missing mortar, minor biological growth not penetrating joints, gutters with minor debris buildup.\nPOOR: Significant defects affecting the building fabric that go beyond repainting, cleaning or minor sealing. A tradesperson with heritage experience is needed within 3–6 months. Do not attempt DIY repairs. Examples: timber repair needed (damaged sills/rails/frames), corroded or failing metal elements causing movement, widespread paint failure exposing bare timber/metal, active water ingress, large cracks wider than 2mm, spalling plaster, biological growth penetrating mortar joints, evidence of structural movement (doors/windows out of square).\nCRITICAL: Severe defects threatening structural integrity, occupant safety, or irreversible loss of heritage fabric. Seek specialist heritage professional advice urgently — do not attempt DIY repairs. Examples: major structural cracking/bulging/leaning walls, iron or steel structural elements severely corroded and causing masonry to move, active subsidence, roof or floor failure, significant biological invasion destroying historic surfaces, major water ingress into structural timber, parapet or chimney instability posing a fall risk.\n\nWhen uncertain between two levels, choose the more severe one.\n\nIf the photo does not show enough to judge (too dark, blurred, too far away, or not a building element), answer UNCLEAR instead of guessing. If anything you can see looks unsafe, grade it rather than answering UNCLEAR.\n\nRespond with ONLY a valid JSON object — no markdown, no code fences:\n{"condition":"Good|Fair|Poor|Critical|Unclear","confidence":"low|medium|high","summary":"One plain-English sentence, under 20 words, saying what you see.","detected_issues":["plain-English issue 1","issue 2"],"suggested_action":"One or two plain-English sentences ending with a verb.","reasoning":"One sentence explaining your rating."}';
   function prompt(ctx) { return 'Assess the condition of the heritage element shown.' + (ctx ? '\n\nAssessor context: ' + ctx : ''); }
-  function strip(raw) { raw = (raw || '').trim(); if (raw.indexOf('```') === 0) { raw = raw.split('```')[1] || ''; if (raw.indexOf('json') === 0) raw = raw.slice(4); } return raw.trim(); }
-  function chat(url, model, key, b64, mime, ctx) {
-    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model: model, max_tokens: 1024, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }, { type: 'text', text: prompt(ctx) }] }] }) })
-      .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || 'The AI service answered ' + r.status); }); })
-      .then(function (d) { return strip(d.choices[0].message.content); });
+  var MAX_TOKENS = 16000; /* covers the model's thinking as well as its answer */
+  function fail(msg, next) { var e = new Error(msg); e.next = next; return e; }
+  function post(url, headers, body, who) {
+    headers['Content-Type'] = 'application/json';
+    return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body) })
+      .catch(function () { throw fail('STEWRD could not reach ' + who + '. Check your signal, then try again.', 'again'); })
+      .then(function (r) { return r.json().catch(function () { if (r.ok) throw fail('The answer from ' + who + ' was cut off. Please try again.', 'again'); return {}; }).then(function (d) { if (!r.ok) { var e = d.error; throw new Error(String((typeof e === 'string' ? e : e && e.message) || d.message || who + ' answered ' + r.status).trim().replace(/[^.!?]$/, '$&.')); } return d; }); });
+  }
+  /* An answer can come in pieces, with the model's thinking first. Keep only the answer. */
+  function words(list) { return (list || []).filter(function (b) { return b && typeof b.text === 'string' && !b.thought && (!b.type || b.type === 'text'); }).map(function (b) { return b.text; }).join(''); }
+  function answer(text, why) {
+    if (/^(refusal|content_filter|SAFETY|PROHIBITED_CONTENT|BLOCKLIST)$/.test(why)) throw fail('The AI service would not look at this photo. Try another photo, or log it by hand.', 'photo');
+    if (/^(max_tokens|length|MAX_TOKENS)$/.test(why)) throw fail('The AI stopped before it finished its answer. Please try again.', 'again');
+    return text;
+  }
+  function chat(url, who, model, key, b64, mime, ctx) {
+    return post(url, { Authorization: 'Bearer ' + key }, { model: model, max_tokens: MAX_TOKENS, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }, { type: 'text', text: prompt(ctx) }] }] }, who)
+      .then(function (d) { var c = (d.choices || [])[0] || {}, m = c.message || {}; return answer(typeof m.content === 'string' ? m.content : words(m.content), m.refusal ? 'refusal' : c.finish_reason); });
   }
   var CALL = {
     anthropic: function (b64, mime, key, ctx) {
-      return fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 1024, system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: prompt(ctx) }] }] }) })
-        .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || 'Anthropic answered ' + r.status); }); })
-        .then(function (d) { return strip(d.content[0].text); });
+      return post('https://api.anthropic.com/v1/messages', { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        { model: META.anthropic.model, max_tokens: MAX_TOKENS, system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: prompt(ctx) }] }] }, 'Claude')
+        .then(function (d) { return answer(words(d.content), d.stop_reason); });
     },
-    openai: function (b, m, k, c) { return chat('https://api.openai.com/v1/chat/completions', 'gpt-4o', k, b, m, c); },
-    grok: function (b, m, k, c) { return chat('https://api.x.ai/v1/chat/completions', 'grok-4.7', k, b, m, c); },
-    mistral: function (b, m, k, c) { return chat('https://api.mistral.ai/v1/chat/completions', 'mistral-medium-latest', k, b, m, c); },
+    openai: function (b, m, k, c) { return chat('https://api.openai.com/v1/chat/completions', 'ChatGPT', META.openai.model, k, b, m, c); },
+    grok: function (b, m, k, c) { return chat('https://api.x.ai/v1/chat/completions', 'Grok', META.grok.model, k, b, m, c); },
+    mistral: function (b, m, k, c) { return chat('https://api.mistral.ai/v1/chat/completions', 'Mistral', META.mistral.model, k, b, m, c); },
     google: function (b64, mime, key, ctx) {
-      return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: prompt(ctx) }] }], generationConfig: { maxOutputTokens: 1024 } }) })
-        .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || 'Google answered ' + r.status); }); })
-        .then(function (d) { return strip(((((d.candidates || [])[0] || {}).content || {}).parts || [{}])[0].text); });
+      return post('https://generativelanguage.googleapis.com/v1beta/models/' + META.google.model + ':generateContent?key=' + encodeURIComponent(key), {},
+        { systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: prompt(ctx) }] }], generationConfig: { maxOutputTokens: MAX_TOKENS } }, 'Gemini')
+        .then(function (d) { var c = (d.candidates || [])[0] || {}; return answer(words((c.content || {}).parts), d.promptFeedback && d.promptFeedback.blockReason ? 'refusal' : c.finishReason); });
     }
   };
+  /* The AI's JSON, tidied: it may come wrapped in other words, with "FAIR" for "Fair", or with one issue instead of a list. */
+  function readAnswer(raw) {
+    var r = null; try { r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch (e) {}
+    if (!r) throw fail('The AI gave an answer STEWRD could not read. Please try again.', 'again');
+    var low = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); }, text = function (v) { return typeof v === 'string' ? v.trim() : ''; };
+    var c = CONDS.filter(function (g) { return low(g) === low(r.condition); })[0];
+    if (!c) throw fail('The AI couldn’t tell the condition from this photo, so it has no grade. Try a closer or clearer photo, or log it by hand.', 'photo');
+    return { condition: c, confidence: /^(high|medium|low)$/.test(low(r.confidence)) ? low(r.confidence) : 'low', summary: text(r.summary), detected_issues: [].concat(r.detected_issues || []).map(text).filter(Boolean),
+      suggested_action: text(r.suggested_action), reasoning: text(r.reasoning) };
+  }
+
   /* Redraw the photo before it is sent. The new copy holds only the picture: no location, date or phone details.
      2576px is the most the current Claude models look at. If a photo can't be redrawn, it isn't sent. */
   var SEND_MAX = 2576;
   function cleanCopy(f) {
     return new Promise(function (res, rej) {
       var img = new Image(), url = URL.createObjectURL(f);
-      var fail = function () { URL.revokeObjectURL(url); rej(new Error('This photo could not be opened, so it was not sent. Try a JPEG or PNG photo.')); };
-      img.onerror = fail;
+      var bad = function () { URL.revokeObjectURL(url); rej(fail('This photo could not be opened, so it was not sent. Try a JPEG or PNG photo.', 'photo')); };
+      img.onerror = bad;
       img.onload = function () {
         try {
           var k = Math.min(1, SEND_MAX / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'), x = c.getContext('2d');
           c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
           x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
           var d = c.toDataURL('image/jpeg', 0.9);
-          if (d.indexOf('data:image/jpeg;base64,') !== 0) return fail();
+          if (d.indexOf('data:image/jpeg;base64,') !== 0) return bad();
           URL.revokeObjectURL(url); res(d.split(',')[1]);
-        } catch (e) { fail(); }
+        } catch (e) { bad(); }
       };
       img.src = url;
     });
@@ -301,36 +323,34 @@
     $('errQ').hidden = true;
     if (!savedKey()) { openSheet('key'); return; }
     if (navigator.onLine === false) {
+      if (step === LAST) setStep(ASK);
       $('errQ').innerHTML = 'You are offline, so the AI cannot look at the photo now. <button type="button" class="linkish" id="offLog">Log it by hand instead</button>, or try again when you have signal.';
       $('errQ').hidden = false; $('offLog').onclick = function () { openSheet('log', partName); }; return;
     }
     setStep(LAST); stage('wait');
     $('result').hidden = true; $('err3').hidden = true; $('waiting').focus({ preventScroll: true });
     var mine = run;
-    var prov = provider(), ctx = $('context').value.trim();
+    var prov = provider(), ctx = $('context').value.trim(), part = partName;
     cleanCopy(file).then(function (b64) { return (CALL[prov] || CALL.anthropic)(b64, 'image/jpeg', savedKey(), ctx); })
       .then(function (raw) {
         if (mine !== run) return;
-        var r; try { r = JSON.parse(raw); } catch (e) { throw new Error('The AI gave an answer STEWRD could not read. Please try again.'); }
-        if (!r || CONDS.indexOf(r.condition) < 0) { var no = new Error('The AI couldn’t tell the condition from this photo, so it has no grade. Try a closer or clearer photo, or log it by hand.'); no.ungraded = true; throw no; }
+        var r = readAnswer(raw);
         r.model_used = prov + '/' + (META[prov] || META.anthropic).model;
         r.captured_at = new Date().toISOString();
-        r.part = partName;
+        r.part = part;
         result = r; showResult(r);
       })
       .catch(function (err) {
         if (mine !== run) return;
         stage('photo');
-        if (err.ungraded) {
-          $('err3').innerHTML = esc(err.message).replace('log it by hand', '<button type="button" class="linkish" id="handLog">log it by hand</button>');
-          $('err3').hidden = false;
-          dockFor('Try another photo'); ungraded = true;
-          $('handLog').onclick = function () { openSheet('log', partName); };
-          return;
-        }
-        $('err3').innerHTML = esc(err.message) + ' <button type="button" class="linkish" id="retry">Try again</button> or <button type="button" class="linkish" id="fixKey">check your AI key</button>.';
+        next = err.next || 'again';
+        dockFor(next === 'photo' ? 'Try another photo' : 'Try again');
+        /* only an error from the AI service itself can be about the key */
+        $('err3').innerHTML = esc(err.message).replace('log it by hand', '<button type="button" class="linkish" id="handLog">log it by hand</button>') +
+          (err.next ? '' : ' Try again, or <button type="button" class="linkish" id="fixKey">check your AI key</button>.');
         $('err3').hidden = false;
-        $('retry').onclick = runCheck; $('fixKey').onclick = function () { openSheet('key'); };
+        if ($('handLog')) $('handLog').onclick = function () { openSheet('log', part); };
+        if ($('fixKey')) $('fixKey').onclick = function () { openSheet('key'); };
       });
   }
   function showResult(r) {
@@ -382,10 +402,11 @@
   /* ---------- downloads ---------- */
   function download(name, type, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   function exportCSV() {
-    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    /* a leading ' stops a spreadsheet reading a note such as "- loose tile" as a sum */
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"'; };
     var rows = [['Part', 'Condition', 'Date', 'Source', 'Note', 'Issues', 'Suggested action']].concat(
-      lbLoad().entries.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (e) { return [e.part, e.condition, e.date.slice(0, 10), e.source, e.note, (e.issues || []).join('; '), e.action]; }));
-    download('stewrd-logbook-' + today() + '.csv', 'text/csv', rows.map(function (r) { return r.map(q).join(','); }).join('\n'));
+      lbLoad().entries.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (e) { return [e.part, e.condition, day(new Date(e.date)), e.source, e.note, (e.issues || []).join('; '), e.action]; }));
+    download('stewrd-logbook-' + today() + '.csv', 'text/csv', '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\n'));
   }
   function exportJSON() { download('stewrd-logbook-' + today() + '.json', 'application/json', JSON.stringify(lbLoad(), null, 2)); }
 
@@ -454,7 +475,7 @@
   $('asks').addEventListener('change', function () { $('errQ').hidden = true; });
   $('part').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); toAsks(); } });
   $('part').addEventListener('input', function () { $('err2').hidden = true; $('part').removeAttribute('aria-invalid'); document.querySelectorAll('input[name="recentPart"]').forEach(function (r) { r.checked = pKey(r.value) === pKey($('part').value); }); lastHint(); });
-  $('mainBtn').addEventListener('click', function () { if (step === NAME) toAsks(); else if (step === ASK) runCheck(); else if (ungraded) startCheck(partName); else if (step === LAST) saveResult(); });
+  $('mainBtn').addEventListener('click', function () { if (step === NAME) toAsks(); else if (step === ASK) runCheck(); else if (next === 'photo') startCheck(partName); else if (next) runCheck(); else if (step === LAST) saveResult(); });
   $('backBtn').addEventListener('click', goBack);
   $('againBtn').addEventListener('click', function () { closeSheet(true); startCheck(); });
   $('copyBtn').addEventListener('click', function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText($('reportText').value).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy as text'; }, 1800); }); });
@@ -481,7 +502,7 @@
     if (k.length > 8) store.set(keyName(), k);
     if (!savedKey()) { $('keyState').textContent = 'Paste a key first.'; $('apiKey').focus(); return; }
     closeSheet(true);
-    if (!$('view-check').hidden && step === ASK && file) runCheck(); else toast('Key saved in this browser.');
+    if (!$('view-check').hidden && (step === ASK || next === 'again') && file) runCheck(); else toast('Key saved in this browser.');
   });
   $('keyToLog').addEventListener('click', function () { var pn = $('part') ? $('part').value.trim() : ''; openSheet('log', pn); });
   $('keyForget').addEventListener('click', function () { store.del(keyName()); keyHint(); toast('Key removed from this browser.'); });
