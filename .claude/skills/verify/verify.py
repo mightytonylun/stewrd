@@ -55,7 +55,7 @@ def watch(ctx, base, ai=None, sent=None):
         host = urllib.parse.urlparse(url).hostname
         if host in FONTS: return r.fulfill(status=200, content_type="text/css", body="")
         seen.append(host)
-        if ai is not None and host == "api.anthropic.com":
+        if ai is not None and host in ("api.anthropic.com", "api.openai.com"):
             if sent is not None and r.request.method == "POST": sent.append(json.loads(r.request.post_data))
             if ai == [None]: return r.abort()
             if isinstance(ai, list): return ai.append(r)
@@ -110,22 +110,29 @@ def log(pg, part, cond, note=""):
     pg.fill("#mPart", part); pg.locator(f"#logForm label:has(i.{cond})").click(); pg.fill("#mNote", note)
     pg.click("#logForm button[type=submit]")
 
-def photo_check(b, base, answer, sent=None, real=False, pic=None):
+CHECKS = "leaning loose rust collapsed crack wet decay plants surface wear".split()
+def saw(summary="Test", seen=(), clear="yes", **over):
+    """The AI's answers to the checks: everything "no" unless said otherwise."""
+    return json.dumps({"checks": {"clear": clear, **{c: over.get(c, "no") for c in CHECKS}}, "seen": list(seen), "summary": summary})
+GRADES = {"Good": {}, "Fair": {"wear": "yes"}, "Poor": {"crack": "yes"}, "Critical": {"loose": "yes"}}
+
+def photo_check(b, base, answer, sent=None, real=False, pic=None, ai="anthropic", say=None, before=None):
     """One photo check with a faked AI answer. Returns the page, the hosts it contacted and its context."""
     ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     seen, pg = watch(ctx, base, ai=answer, sent=sent), ctx.new_page()
     pg.on("pageerror", lambda e: check(False, "photo check: no script errors", str(e)))
     pg.goto(base + "agent-1/")
-    pg.evaluate("localStorage.setItem('stewrd_api_key_anthropic', 'not-a-real-key')")
+    pg.evaluate("ai => { localStorage.setItem('stewrd_provider', ai); localStorage.setItem('stewrd_api_key_' + ai, 'not-a-real-key'); }", ai)
+    if before: pg.evaluate("e => localStorage.setItem('stewrd_logbook_v1', JSON.stringify({entries: e}))", before)
     pg.reload()
     pg.locator("[data-go=check]:visible").first.click()
     pic = pic or {"name": "ceiling.jpg", "mimeType": "image/jpeg", "buffer": phone_photo(pg)} if real or pic else {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG}
     pg.set_input_files("#fileIn", pic)
     pg.fill("#part", "Kitchen ceiling"); pg.click("#mainBtn")
     pg.click("#mainBtn"); check(not seen and pg.locator("#errQ").is_visible(), "photo check: nothing is sent until the four questions are answered")
-    for q in ("worse", "fall", "damp", "moved"): pg.click(f"label[for=ask-{q}-no]")
+    for q in ("worse", "fall", "damp", "moved"): pg.click(f"label[for=ask-{q}-{(say or {}).get(q, 'no')}]")
     pg.click("#mainBtn")
-    if answer != []: pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden])", timeout=8000)
+    if answer != []: pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden]), #skipSecond:not([hidden])", timeout=8000)
     return pg, seen, ctx
 
 def tools(b, base):
@@ -146,14 +153,15 @@ def tools(b, base):
     ctx.close()
 
     # Check a photo, with a good answer
-    good = json.dumps({"condition": "Critical", "confidence": "high", "summary": "Plaster is coming away",
-                       "detected_issues": ["Loose plaster"], "suggested_action": "Keep people out of the room", "reasoning": "Visible gap"})
+    good = saw("Plaster is coming away", ["Loose plaster"], loose="yes")
     sent = []; pg, seen, ctx = photo_check(b, base, good, sent, real=True)
     img = sent[0]["messages"][0]["content"][0]["source"]; raw = base64.b64decode(img["data"])
     size = pg.evaluate("async s => { const i = new Image(); i.src = s; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }", "data:image/jpeg;base64," + img["data"])
     check(b"Exif" not in raw and img["media_type"] == "image/jpeg", "photo check: location and phone details are removed before sending")
     check(size == [1932, 2576], "photo check: the photo is sent the right way up, no larger than 2576px", str(size))
-    check("Unclear" in sent[0]["system"], "photo check: the AI is allowed to say it can't tell")
+    check("cant_tell" in sent[0]["system"], "photo check: the AI is allowed to say it can't tell")
+    check(not any(g in sent[0]["system"] for g in GRADES), "photo check: the AI is never asked for a grade")
+    check(pg.inner_text("#s3-h").startswith("Critical, because "), "photo check: the result gives its reason", pg.inner_text("#s3-h"))
     check("Critical" in pg.inner_text("#resGrade") and "specialist" in pg.inner_text("#who"), "photo check: a Critical result says a specialist should act")
     check(set(seen) == {"api.anthropic.com"}, "photo check: the photo goes only to the chosen AI service", ", ".join(seen))
     pg.click("#mainBtn")
@@ -161,23 +169,60 @@ def tools(b, base):
 
     # The one-photo caution goes with Good and Fair only, on screen and in the copied text
     for grade in ("Good", "Fair", "Poor", "Critical"):
-        pg, seen, ctx = photo_check(b, base, json.dumps({"condition": grade, "summary": "Test"}))
+        pg, seen, ctx = photo_check(b, base, saw(**GRADES[grade]))
         on = (pg.locator("#onePhoto").is_visible(), "from one photo" in pg.input_value("#reportText"))
         want = grade in ("Good", "Fair")
         check(on == (want, want), f"photo check: the one-photo caution is {'shown' if want else 'left out'} for {grade}", str(on)); ctx.close()
 
-    # An answer with no usable grade must not turn into one
-    pg, seen, ctx = photo_check(b, base, json.dumps({"condition": "Unclear", "summary": "Photo is too dark"}))
+    # A photo that can't be judged asks for one more, once, and must not turn into a grade
+    sent = []; pg, seen, ctx = photo_check(b, base, saw(clear="no"), sent, say={"fall": "unsure"})
+    check(pg.inner_text("#s1-h") == "One more photo would help" and not pg.locator("#result").is_visible(), "photo check: an unclear photo asks for one more")
+    pg.set_input_files("#fileIn", {"name": "b.png", "mimeType": "image/png", "buffer": PNG}); pg.wait_for_selector("#err3:not([hidden])")
+    check(len(sent) == 2 and "Ask a professional" in pg.inner_text("#err3") and "Keep clear" in pg.inner_text("#err3"), "photo check: after two, it says it can't tell and to ask someone", pg.inner_text("#err3"))
     shown = pg.inner_text("#resGrade") if pg.locator("#result").is_visible() else ""
     check(not any(g in shown for g in ("Good", "Fair", "Poor", "Critical")), "photo check: an ungraded answer is not given a grade", f"shown as {shown.strip()}")
     check(len(logbook(pg)) == 0 and pg.inner_text("#mainBtn") == "Try another photo", "photo check: an ungraded photo offers another photo")
     pg.click("#handLog"); check(pg.input_value("#mPart") == "Kitchen ceiling", "photo check: an ungraded photo can be logged by hand, part name kept")
     ctx.close()
 
+    # Carrying on with one photo, and Back from the second, both work
+    pg, seen, ctx = photo_check(b, base, saw(wet="cant_tell"))
+    pg.click("#skipSecond")
+    check("Fair" in pg.inner_text("#resGrade") and "damp" in pg.inner_text("#unchecked") and len(seen) >= 1, "photo check: carrying on with one photo says what it couldn't check"); ctx.close()
+    pg, seen, ctx = photo_check(b, base, saw(wet="cant_tell"))
+    pg.click("#backBtn"); check(pg.locator("#step3").is_visible() and not pg.locator("#skipSecond").is_visible() and pg.get_attribute("#backBtn", "aria-label") == "Back", "photo check: Back from the second photo returns to the questions"); ctx.close()
+    held = []; pg, seen, ctx = photo_check(b, base, held)
+    while not held: pg.wait_for_timeout(50)
+    reply(held[0], saw(wet="cant_tell", wear="yes")); pg.wait_for_selector("#skipSecond:not([hidden])")
+    pg.set_input_files("#fileIn", {"name": "b.png", "mimeType": "image/png", "buffer": PNG})
+    while len(held) < 2: pg.wait_for_timeout(50)
+    reply(held[1], saw(wet="yes")); pg.wait_for_selector("#result:not([hidden])")
+    check("Poor" in pg.inner_text("#resGrade"), "photo check: the second photo is added to the first"); ctx.close()
+
+    # What the person says counts, whatever the photo shows
+    for say, want in (({"fall": "yes"}, "Critical"), ({"damp": "yes"}, "Poor"), ({"moved": "yes"}, "Poor"), ({"worse": "yes"}, "Fair")):
+        pg, seen, ctx = photo_check(b, base, saw(), say=say)
+        check(want in pg.inner_text("#resGrade") and pg.locator("#closer").is_visible() == ("worse" in say), f"photo check: a clean photo with {say} is {want}"); ctx.close()
+    pg, seen, ctx = photo_check(b, base, saw(), say={"fall": "unsure"})
+    check(pg.locator("#keepClear").is_visible(), "photo check: not sure if it could fall says to keep clear"); ctx.close()
+
+    # A grade from the old method is not called a change; one logged by hand still is
+    for source, says in (("photo check", "Can’t compare"), ("manual", "Got worse")):
+        pg, seen, ctx = photo_check(b, base, saw(crack="yes"), before=[{"id": "a", "part": "Kitchen ceiling", "condition": "Good", "date": "2026-11-01T00:00:00.000Z", "source": source}])
+        got = pg.inner_text("#changeNow"); pg.click("#mainBtn")
+        check(got == says and pg.locator("#changedSec").is_visible() == (source == "manual") and logbook(pg)[1]["method"], f"photo check: an earlier {source} shows {says}", got); ctx.close()
+
     # Answers that come back in an untidy shape are still read
-    messy = 'Here is my answer: {"condition": "FAIR", "confidence": 0.9, "detected_issues": "Peeling paint", "summary": "Paint is peeling"} Hope that helps.'
+    messy = 'Here is my answer: {"checks": {"clear": "Yes", "leaning": "NO", "loose": false, "rust": "no", "collapsed": "no", "crack": "no", "wet": "no", "decay": "no", "plants": "no", "surface": "no", "wear": true}, "seen": ["Peeling paint"]} Hope that helps.'
     pg, seen, ctx = photo_check(b, base, messy)
     check("Fair" in pg.inner_text("#resGrade") and "Peeling paint" in pg.text_content("#issues"), "photo check: an untidy answer is still read"); ctx.close()
+
+    # ChatGPT takes the same photo in its own request format
+    sent = []; pg, seen, ctx = photo_check(b, base, {"choices": [{"message": {"content": good}, "finish_reason": "stop"}]}, sent, ai="openai")
+    ask = sent[0]
+    check("Critical" in pg.inner_text("#resGrade") and set(seen) == {"api.openai.com"}, "photo check: works with ChatGPT")
+    check(ask["messages"][0]["role"] == "developer" and "max_completion_tokens" in ask and "max_tokens" not in ask
+          and ask["messages"][1]["content"][0]["image_url"]["url"].startswith("data:image/jpeg"), "photo check: ChatGPT is asked in the form its current models accept"); ctx.close()
 
     # When something goes wrong, say what, and offer the right next step
     for what, answer, pic, says, button in (
@@ -199,7 +244,7 @@ def tools(b, base):
     check(pg.locator("#step3").is_visible() and pg.inner_text("#mainBtn") == "Check this photo", "photo check: a late answer is dropped after Back")
     pg.click("#mainBtn")
     while len(held) < 2: pg.wait_for_timeout(50)
-    reply(held[1], json.dumps({"condition": "Good", "summary": "Sound"})); pg.wait_for_selector("#result:not([hidden])"); pg.click("#mainBtn")
+    reply(held[1], saw("Sound")); pg.wait_for_selector("#result:not([hidden])"); pg.click("#mainBtn")
     check([(e["part"], e["condition"]) for e in logbook(pg)] == [("Front door", "Good")], "photo check: the next check saves its own part and grade"); ctx.close()
 
     # The spreadsheet uses the person's own date, opens cleanly, and any part name works

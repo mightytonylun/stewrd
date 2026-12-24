@@ -82,7 +82,7 @@
     return { checks: checks, seen: a.seen.concat(b.seen.filter(function (s) { return a.seen.indexOf(s) < 0; })), summary: b.summary || a.summary };
   }
 
-  function list(items) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1]; }
+  function list(items) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + (items.length > 2 ? ', and ' : ' and ') + items[items.length - 1]; }
 
   /* ai: from read() or combine(). person: { worse, fall, damp, moved }, each yes, no or not_sure. photos: how many have been checked.
      Returns { status: 'graded' | 'more_photo' | 'cant_tell', condition, reason, unchecked: [], keepClear, closerPhoto }. */

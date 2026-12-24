@@ -1,8 +1,9 @@
 /* STEWRD Check a photo. Home is the logbook; a check is four steps (photo, which part, four questions, result).
-   Saved data is unchanged: logbook in localStorage 'stewrd_logbook_v1' ({entries:[{id,part,condition,date,note,source,issues,action,model,thumb}]}),
+   Saved data is unchanged: logbook in localStorage 'stewrd_logbook_v1' ({entries:[{id,part,condition,date,note,source,issues,action,model,method,thumb}]}); method says how a photo check was graded, and older checks have none,
    AI keys in 'stewrd_api_key_<provider>', chosen provider in 'stewrd_provider'. */
 (function () {
   'use strict';
+  var G = window.STEWRD_GRADING; /* the checks, questions and rules: grading.js */
   var $ = function (id) { return document.getElementById(id); };
   var LB_KEY = 'stewrd_logbook_v1';
   var CONDS = ['Good', 'Fair', 'Poor', 'Critical'];
@@ -16,6 +17,7 @@
   };
   /* shown with Good and Fair only: the other grades already send people to someone */
   var ONE_PHOTO = 'This is from one photo, and it can miss things. If it’s getting worse or you’re worried, ask a professional.';
+  function caution(r) { return r.photos > 1 ? ONE_PHOTO.replace('one photo', 'two photos') : ONE_PHOTO; }
   function mild(c) { return c === 'Good' || c === 'Fair'; }
   var DUE_DAYS = 180;
   var store = {
@@ -47,12 +49,16 @@
     }).sort(function (a, b) { return b.latest.date.localeCompare(a.latest.date); });
   }
   function partFor(name) { var k = pKey(name); var ps = parts(); for (var i = 0; i < ps.length; i++) if (pKey(ps[i].name) === k) return ps[i]; return null; }
-  function changed(p) { return p.prev && p.prev.condition !== p.latest.condition; }
+  /* photo checks graded in different ways can't show a change: the difference may only be the method */
+  function alike(a, b) { return !(a.source === 'photo check' && b.source === 'photo check' && (a.method || '') !== (b.method || '')); }
+  function changed(p) { return p.prev && alike(p.prev, p.latest) && p.prev.condition !== p.latest.condition; }
   function daysSince(iso) { return Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); }
-  function changeWords(prev, now) {
+  function changeWords(prev, entry) {
+    var now = entry.condition;
     if (!prev) return 'First check of this part. Next time, STEWRD will tell you what changed.';
     var d = CONDS.indexOf(now) - CONDS.indexOf(prev.condition);
     var was = 'Was ' + prev.condition + ' on ' + fmtDate(prev.date);
+    if (!alike(prev, entry)) return was + ', now ' + now + '. The two were graded in different ways, so this may not be a real change.';
     if (d > 0) return was + ', now ' + now + '. It has got worse.';
     if (d < 0) return was + ', now ' + now + '. It has improved.';
     return was + '. No change in condition.';
@@ -85,7 +91,7 @@
       : 'No parts logged yet. Check a photo, or log something by hand, and each part becomes one tile.';
 
     var cols = Math.max(3, Math.ceil(Math.sqrt(ps.length * 1.5))), cells = Math.max(cols * 2, Math.ceil(ps.length / cols) * cols);
-    var worse = ps.filter(function (p) { return p.prev && CONDS.indexOf(p.latest.condition) > CONDS.indexOf(p.prev.condition); });
+    var worse = ps.filter(function (p) { return changed(p) && CONDS.indexOf(p.latest.condition) > CONDS.indexOf(p.prev.condition); });
     $('floor').style.setProperty('--cols', cols);
     $('floor').innerHTML = ps.map(function (p) {
       var c = p.latest.condition, pin = c === 'Poor' || c === 'Critical' || changed(p) || (c === 'Fair' && daysSince(p.latest.date) >= DUE_DAYS);
@@ -141,12 +147,8 @@
   /* ---------- check flow ---------- */
   var STEPS = ['step1', 'step2', 'step3', 'step4'], NAME = 2, ASK = 3, LAST = STEPS.length;
   /* what only someone on site can say; answered before the photo is sent */
-  var ASKS = [
-    ['worse', 'Has it got worse since you last looked?'],
-    ['fall', 'Could anything fall on someone?'],
-    ['damp', 'Does it feel damp, or get wet when it rains?'],
-    ['moved', 'Has anything nearby moved, such as a door sticking or a gap opening?']
-  ];
+  var ASKS = G.QUESTIONS.map(function (q) { return [q.id, q.ask]; });
+  $('sq-h').textContent = G.QUESTIONS_TITLE;
   $('asks').innerHTML = ASKS.map(function (q) {
     return '<fieldset class="ask"><legend>' + q[1] + '</legend><div class="seg">' + [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']].map(function (a) {
       return '<input type="radio" name="ask-' + q[0] + '" id="ask-' + q[0] + '-' + a[0] + '" value="' + a[0] + '"/><label for="ask-' + q[0] + '-' + a[0] + '">' + a[1] + '</label>';
@@ -154,11 +156,14 @@
   }).join('');
   /* { worse: 'yes' | 'no' | 'unsure', fall: ..., damp: ..., moved: ... }; a question left blank is missing */
   function answers() { var o = {}; document.querySelectorAll('#asks input:checked').forEach(function (i) { o[i.name.slice(4)] = i.value; }); return o; }
-  var SHOT_H = $('s1-h').textContent, SHOT_SUB = $('s1-sub').textContent, second = null;
+  var SHOT_H = $('s1-h').textContent, SHOT_SUB = $('s1-sub').textContent, second = null, first = null; /* first: what the AI saw in the first photo, while a second is wanted */
   /* the photo screen again, for one more photo of the same part; then(file) gets it */
   function askSecond(then) {
-    setStep(1); second = then; $('ck').dataset.dir = 'on';
-    $('s1-h').textContent = 'One more photo would help'; $('s1-sub').textContent = 'Get closer to the damage, or step back to show the whole part.';
+    var saw = first;
+    setStep(1); first = saw; second = then; $('ck').dataset.dir = 'on';
+    var t = G.TEXT.morePhoto, i = t.indexOf('. ');
+    $('s1-h').textContent = t.slice(0, i); $('s1-sub').textContent = t.slice(i + 2); $('skipSecond').hidden = false;
+    $('ck').dataset.second = ''; $('backBtn').setAttribute('aria-label', 'Back');
   }
   /* run goes up whenever a check is left, so a late answer can't land on another screen */
   var file = null, step = 1, result = null, partName = '', run = 0, next = null; /* next: what the main button does after a check with no grade: 'photo' or 'again' */
@@ -173,7 +178,8 @@
   function setStep(n) {
     $('ck').dataset.dir = n < step ? 'back' : 'on';
     step = n; next = null; run++;
-    if (n < LAST) result = null;
+    if (n < LAST) { result = null; first = null; }
+    $('skipSecond').hidden = true; delete $('ck').dataset.second;
     $('ck').dataset.at = n; second = null;
     if (n === 1) { $('s1-h').textContent = SHOT_H; $('s1-sub').textContent = SHOT_SUB; }
     STEPS.forEach(function (id, i) { $(id).hidden = i + 1 !== n; });
@@ -188,7 +194,7 @@
     window.scrollTo(0, 0);
     var h = $('step' + n).querySelector('h2'); if (h && n !== LAST) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
-  function goBack() { if (step > 1) setStep(step - 1); else show('home'); }
+  function goBack() { if (second) setStep(ASK); else if (step > 1) setStep(step - 1); else show('home'); }
   function startCheck(name) {
     file = null; result = null; partName = name || '';
     $('part').value = partName; $('context').value = ''; $('noteBox').open = false;
@@ -200,12 +206,15 @@
   function takeFile(f) {
     if (!f) return;
     if (second) { var then = second; second = null; then(f); return; }
+    usePhoto(f);
+    renderRecent();
+    setStep(2);
+  }
+  function usePhoto(f) {
     file = f;
     var rd = new FileReader();
     rd.onload = function (e) { $('previewImg').src = e.target.result; };
     rd.readAsDataURL(f);
-    renderRecent();
-    setStep(2);
   }
   function renderRecent() {
     var ps = parts().slice(0, 6);
@@ -226,7 +235,7 @@
   /* ---------- AI ---------- */
   var META = {
     anthropic: { model: 'claude-opus-5-5', href: 'https://platform.claude.com/', name: 'Claude' },
-    openai: { model: 'gpt-4o', href: 'https://platform.openai.com/api-keys', name: 'ChatGPT' },
+    openai: { model: 'gpt-6-luna', href: 'https://platform.openai.com/api-keys', name: 'ChatGPT' },
     google: { model: 'gemini-3.8-flash', href: 'https://aistudio.google.com/apikey', name: 'Gemini' },
     grok: { model: 'grok-4.7', href: 'https://console.x.ai/', name: 'Grok' },
     mistral: { model: 'mistral-medium-latest', href: 'https://console.mistral.ai/api-keys', name: 'Mistral' }
@@ -243,8 +252,6 @@
     $('keyForget').hidden = !k;
   }
 
-  var SYSTEM = 'You are an AI assistant helping non-professional heritage property custodians understand the condition of their buildings. Your audience has no conservation training.\n\nAnalyse the photo and classify the overall condition using these definitions:\nGOOD: No visible defects, or only very minor surface marks or dust. No active deterioration. No immediate action needed. Examples: clean plaster, sound paintwork, intact masonry with no visible cracking, timber elements intact with no rot, windows and doors operating correctly.\nFAIR: Minor to moderate defects present but deterioration appears stable or slow. Routine maintenance by an owner or standard tradesperson is likely sufficient — no heritage specialist needed yet. Review within 12 months. Examples: paintwork weathered/faded/peeling (timber beneath is sound), window putty cracked/missing, superficial staining or soiling, hairline cracks under 1mm, slight efflorescence, small areas of missing mortar, minor biological growth not penetrating joints, gutters with minor debris buildup.\nPOOR: Significant defects affecting the building fabric that go beyond repainting, cleaning or minor sealing. A tradesperson with heritage experience is needed within 3–6 months. Do not attempt DIY repairs. Examples: timber repair needed (damaged sills/rails/frames), corroded or failing metal elements causing movement, widespread paint failure exposing bare timber/metal, active water ingress, large cracks wider than 2mm, spalling plaster, biological growth penetrating mortar joints, evidence of structural movement (doors/windows out of square).\nCRITICAL: Severe defects threatening structural integrity, occupant safety, or irreversible loss of heritage fabric. Seek specialist heritage professional advice urgently — do not attempt DIY repairs. Examples: major structural cracking/bulging/leaning walls, iron or steel structural elements severely corroded and causing masonry to move, active subsidence, roof or floor failure, significant biological invasion destroying historic surfaces, major water ingress into structural timber, parapet or chimney instability posing a fall risk.\n\nWhen uncertain between two levels, choose the more severe one.\n\nIf the photo does not show enough to judge (too dark, blurred, too far away, or not a building element), answer UNCLEAR instead of guessing. If anything you can see looks unsafe, grade it rather than answering UNCLEAR.\n\nRespond with ONLY a valid JSON object — no markdown, no code fences:\n{"condition":"Good|Fair|Poor|Critical|Unclear","confidence":"low|medium|high","summary":"One plain-English sentence, under 20 words, saying what you see.","detected_issues":["plain-English issue 1","issue 2"],"suggested_action":"One or two plain-English sentences ending with a verb.","reasoning":"One sentence explaining your rating."}';
-  function prompt(ctx) { return 'Assess the condition of the heritage element shown.' + (ctx ? '\n\nAssessor context: ' + ctx : ''); }
   var MAX_TOKENS = 16000; /* covers the model's thinking as well as its answer */
   function fail(msg, next) { var e = new Error(msg); e.next = next; return e; }
   function post(url, headers, body, who) {
@@ -261,13 +268,16 @@
     return text;
   }
   function chat(url, who, model, key, b64, mime, ctx) {
-    return post(url, { Authorization: 'Bearer ' + key }, { model: model, max_tokens: MAX_TOKENS, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }, { type: 'text', text: prompt(ctx) }] }] }, who)
+    /* OpenAI's current models have their own names for the instructions and the answer limit */
+    var openai = who === 'ChatGPT', body = { model: model, messages: [{ role: openai ? 'developer' : 'system', content: G.SYSTEM }, { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }, { type: 'text', text: G.prompt(ctx) }] }] };
+    body[openai ? 'max_completion_tokens' : 'max_tokens'] = MAX_TOKENS;
+    return post(url, { Authorization: 'Bearer ' + key }, body, who)
       .then(function (d) { var c = (d.choices || [])[0] || {}, m = c.message || {}; return answer(typeof m.content === 'string' ? m.content : words(m.content), m.refusal ? 'refusal' : c.finish_reason); });
   }
   var CALL = {
     anthropic: function (b64, mime, key, ctx) {
       return post('https://api.anthropic.com/v1/messages', { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        { model: META.anthropic.model, max_tokens: MAX_TOKENS, system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: prompt(ctx) }] }] }, 'Claude')
+        { model: META.anthropic.model, max_tokens: MAX_TOKENS, system: G.SYSTEM, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: G.prompt(ctx) }] }] }, 'Claude')
         .then(function (d) { return answer(words(d.content), d.stop_reason); });
     },
     openai: function (b, m, k, c) { return chat('https://api.openai.com/v1/chat/completions', 'ChatGPT', META.openai.model, k, b, m, c); },
@@ -275,19 +285,15 @@
     mistral: function (b, m, k, c) { return chat('https://api.mistral.ai/v1/chat/completions', 'Mistral', META.mistral.model, k, b, m, c); },
     google: function (b64, mime, key, ctx) {
       return post('https://generativelanguage.googleapis.com/v1beta/models/' + META.google.model + ':generateContent?key=' + encodeURIComponent(key), {},
-        { systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: prompt(ctx) }] }], generationConfig: { maxOutputTokens: MAX_TOKENS } }, 'Gemini')
+        { systemInstruction: { parts: [{ text: G.SYSTEM }] }, contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: G.prompt(ctx) }] }], generationConfig: { maxOutputTokens: MAX_TOKENS } }, 'Gemini')
         .then(function (d) { var c = (d.candidates || [])[0] || {}; return answer(words((c.content || {}).parts), d.promptFeedback && d.promptFeedback.blockReason ? 'refusal' : c.finishReason); });
     }
   };
-  /* The AI's JSON, tidied: it may come wrapped in other words, with "FAIR" for "Fair", or with one issue instead of a list. */
+  /* The AI's answers to the checks. The JSON may come wrapped in other words. */
   function readAnswer(raw) {
-    var r = null; try { r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch (e) {}
+    var r = null; try { r = G.read(JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1))); } catch (e) {}
     if (!r) throw fail('The AI gave an answer STEWRD could not read. Please try again.', 'again');
-    var low = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); }, text = function (v) { return typeof v === 'string' ? v.trim() : ''; };
-    var c = CONDS.filter(function (g) { return low(g) === low(r.condition); })[0];
-    if (!c) throw fail('The AI couldn’t tell the condition from this photo, so it has no grade. Try a closer or clearer photo, or log it by hand.', 'photo');
-    return { condition: c, confidence: /^(high|medium|low)$/.test(low(r.confidence)) ? low(r.confidence) : 'low', summary: text(r.summary), detected_issues: [].concat(r.detected_issues || []).map(text).filter(Boolean),
-      suggested_action: text(r.suggested_action), reasoning: text(r.reasoning) };
+    return r;
   }
 
   /* Redraw the photo before it is sent. The new copy holds only the picture: no location, date or phone details.
@@ -323,7 +329,7 @@
     $('errQ').hidden = true;
     if (!savedKey()) { openSheet('key'); return; }
     if (navigator.onLine === false) {
-      if (step === LAST) setStep(ASK);
+      if (step !== ASK) setStep(ASK);
       $('errQ').innerHTML = 'You are offline, so the AI cannot look at the photo now. <button type="button" class="linkish" id="offLog">Log it by hand instead</button>, or try again when you have signal.';
       $('errQ').hidden = false; $('offLog').onclick = function () { openSheet('log', partName); }; return;
     }
@@ -334,24 +340,36 @@
     cleanCopy(file).then(function (b64) { return (CALL[prov] || CALL.anthropic)(b64, 'image/jpeg', savedKey(), ctx); })
       .then(function (raw) {
         if (mine !== run) return;
-        var r = readAnswer(raw);
-        r.model_used = prov + '/' + (META[prov] || META.anthropic).model;
-        r.captured_at = new Date().toISOString();
-        r.part = part;
-        result = r; showResult(r);
+        var two = !!first;
+        first = G.combine(first, readAnswer(raw));
+        finish(first, got, two ? 2 : 1, { model_used: prov + '/' + (META[prov] || META.anthropic).model, part: part, photos: two ? 2 : 1 });
       })
-      .catch(function (err) {
-        if (mine !== run) return;
-        stage('photo');
-        next = err.next || 'again';
-        dockFor(next === 'photo' ? 'Try another photo' : 'Try again');
-        /* only an error from the AI service itself can be about the key */
-        $('err3').innerHTML = esc(err.message).replace('log it by hand', '<button type="button" class="linkish" id="handLog">log it by hand</button>') +
-          (err.next ? '' : ' Try again, or <button type="button" class="linkish" id="fixKey">check your AI key</button>.');
-        $('err3').hidden = false;
-        if ($('handLog')) $('handLog').onclick = function () { openSheet('log', part); };
-        if ($('fixKey')) $('fixKey').onclick = function () { openSheet('key'); };
-      });
+      .catch(function (err) { if (mine === run) noGrade(err, part); });
+  }
+  function noGrade(err, part) {
+    stage('photo'); $('result').hidden = true;
+    next = err.next || 'again';
+    dockFor(next === 'photo' ? 'Try another photo' : 'Try again');
+    /* only an error from the AI service itself can be about the key */
+    $('err3').innerHTML = esc(err.message).replace('log it by hand', '<button type="button" class="linkish" id="handLog">log it by hand</button>') +
+      (err.next ? '' : ' Try again, or <button type="button" class="linkish" id="fixKey">check your AI key</button>.');
+    $('err3').hidden = false;
+    if ($('handLog')) $('handLog').onclick = function () { openSheet('log', part); };
+    if ($('fixKey')) $('fixKey').onclick = function () { openSheet('key'); };
+  }
+  /* The rules turn what the AI saw and what the person said into a grade, a second photo, or an honest "can't tell" */
+  function finish(saw, got, photos, about) {
+    var g = G.grade(saw, got, photos);
+    if (g.status === 'more_photo') {
+      askSecond(function (f) { usePhoto(f); runCheck(); });
+      $('skipSecond').onclick = function () { setStep(LAST); try { finish(saw, got, 2, about); } catch (e) { noGrade(e, about.part); } };
+      return;
+    }
+    if (g.status === 'cant_tell') throw fail(G.TEXT.cantTell + (g.keepClear ? ' ' + G.TEXT.keepClear : ''), 'photo');
+    result = { part: about.part, photos: about.photos, condition: g.condition, reason: g.reason, summary: saw.summary, detected_issues: saw.seen,
+      suggested_action: WHO[g.condition].join('. ') + '.', unchecked: g.unchecked, keep_clear: g.keepClear, closer_photo: g.closerPhoto,
+      checks: saw.checks, answers: got, method: G.METHOD, model_used: about.model_used, captured_at: new Date().toISOString() };
+    showResult(result);
   }
   function showResult(r) {
     var p = partFor(r.part);
@@ -359,30 +377,35 @@
     $('resPart').textContent = r.part;
     $('resGrade').innerHTML = mark(r.condition);
     $('resScale').innerHTML = CONDS.map(function (c) { return '<i' + (c === r.condition ? ' class="' + c + '"' : '') + '></i>'; }).join('');
-    $('s3-h').textContent = r.reason || r.summary || (r.detected_issues && r.detected_issues[0]) || r.reasoning || r.condition;
+    $('err3').hidden = true;
+    $('s3-h').textContent = r.reason;
+    var now = { condition: r.condition, source: 'photo check', method: r.method }, like = !p || alike(p.latest, now);
     var d = p ? CONDS.indexOf(r.condition) - CONDS.indexOf(p.latest.condition) : 0;
-    $('changeNow').textContent = !p ? 'First check' : d > 0 ? 'Got worse' : d < 0 ? 'Improved' : 'No change';
-    $('changeSub').textContent = p ? 'Was ' + p.latest.condition + ', ' + fmtDate(p.latest.date) : 'Next time you’ll see what changed';
+    $('changeNow').textContent = !p ? 'First check' : !like ? 'Can’t compare' : d > 0 ? 'Got worse' : d < 0 ? 'Improved' : 'No change';
+    $('changeSub').textContent = p ? 'Was ' + p.latest.condition + ', ' + fmtDate(p.latest.date) + (like ? '' : '. Graded a different way') : 'Next time you’ll see what changed';
     $('who').textContent = WHO[r.condition][0]; $('when').textContent = WHO[r.condition][1];
     $('keepClear').hidden = !r.keep_clear;
     var un = r.unchecked || []; $('unchecked').hidden = !un.length;
     $('uncheckedList').innerHTML = un.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('');
-    $('onePhoto').textContent = ONE_PHOTO; $('onePhoto').hidden = !mild(r.condition);
+    $('closer').textContent = G.TEXT.morePhoto; $('closer').hidden = !r.closer_photo;
+    $('onePhoto').textContent = caution(r); $('onePhoto').hidden = !mild(r.condition);
     $('issues').innerHTML = (r.detected_issues || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('');
-    $('reasoning').textContent = r.reasoning || '';
+    $('reasoning').textContent = r.summary;
     $('model').textContent = 'Checked by ' + r.model_used + ' on ' + fmtDate(r.captured_at) + '.';
     $('reportText').value = reportText(r);
     dockFor('Save to logbook');
     var h = $('s3-h'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
   }
   function reportText(r) {
-    var cap = new Date(r.captured_at), div = '─'.repeat(46), conf = r.confidence || '';
-    var L = ['STEWRD: Check a photo', div, 'Part:        ' + r.part, 'Condition:   ' + r.condition, 'Confidence:  ' + (conf.charAt(0).toUpperCase() + conf.slice(1)), ''];
+    var cap = new Date(r.captured_at), div = '─'.repeat(46);
+    var L = ['STEWRD: Check a photo', div, 'Part:        ' + r.part, 'Condition:   ' + r.condition, '', r.reason, ''];
     if (r.summary) L.push(r.summary, '');
-    if (r.detected_issues && r.detected_issues.length) { L.push('Issues identified:'); r.detected_issues.forEach(function (i) { L.push('  • ' + i); }); L.push(''); }
-    if (r.suggested_action) L.push('Suggested action:', '  ' + r.suggested_action, '');
-    if (mild(r.condition)) L.push(ONE_PHOTO, '');
-    if (r.reasoning) L.push('Reasoning: ' + r.reasoning, '');
+    if (r.detected_issues.length) { L.push('What the AI saw:'); r.detected_issues.forEach(function (i) { L.push('  • ' + i); }); L.push(''); }
+    L.push('What to do next:', '  ' + r.suggested_action, '');
+    if (r.keep_clear) L.push(G.TEXT.keepClear, '');
+    if (r.unchecked.length) L.push('Couldn’t check: ' + r.unchecked.join(', '), '');
+    if (r.closer_photo) L.push(G.TEXT.morePhoto, '');
+    if (mild(r.condition)) L.push(caution(r), '');
     L.push('Model:    ' + r.model_used, 'Assessed: ' + cap.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + cap.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
     return L.join('\n');
   }
@@ -394,9 +417,9 @@
   function saveResult() {
     if (!result) return;
     var prev = partFor(result.part);
-    var ok = addEntry({ part: result.part, condition: result.condition, note: $('context').value.trim() || result.summary || '', source: 'photo check',
-      issues: result.detected_issues || [], action: result.suggested_action || '', model: result.model_used || '', thumb: thumb() });
-    if (ok) { show('home'); toast('Saved to your logbook. ' + changeWords(prev && prev.latest, result.condition)); result = null; }
+    var ok = addEntry({ part: result.part, condition: result.condition, note: $('context').value.trim() || result.reason, source: 'photo check',
+      issues: result.detected_issues || [], action: result.suggested_action || '', model: result.model_used || '', method: result.method, thumb: thumb() });
+    if (ok) { show('home'); toast('Saved to your logbook. ' + changeWords(prev && prev.latest, { condition: result.condition, source: 'photo check', method: result.method })); result = null; }
   }
 
   /* ---------- downloads ---------- */
@@ -494,7 +517,7 @@
     var part = $('mPart').value.trim(), sel = document.querySelector('input[name="mCond"]:checked');
     if (!part || !sel) { $('mErr').textContent = 'Add the name of the part and pick how it is.'; $('mErr').hidden = false; return; }
     var prev = partFor(part);
-    if (addEntry({ part: part, condition: sel.value, note: $('mNote').value.trim(), source: 'manual' })) { closeSheet(); show('home'); toast('Logged. ' + changeWords(prev && prev.latest, sel.value)); }
+    if (addEntry({ part: part, condition: sel.value, note: $('mNote').value.trim(), source: 'manual' })) { closeSheet(); show('home'); toast('Logged. ' + changeWords(prev && prev.latest, { condition: sel.value, source: 'manual' })); }
   });
   $('provider').addEventListener('change', function () { store.set('stewrd_provider', provider()); keyHint(); });
   $('keySave').addEventListener('click', function () {

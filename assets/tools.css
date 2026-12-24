@@ -537,7 +537,7 @@ footer.foot a { font-weight: 700; }
 .ckbar-b{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:inherit;display:grid;place-items:center;cursor:pointer}
 .ckbar-b svg{width:24px;height:24px}
 .ckbar-b[hidden]{display:grid!important;visibility:hidden}
-.ck .i-back,.ck[data-at="1"] .i-close{display:inline}.ck .i-close,.ck[data-at="1"] .i-back{display:none}
+.ck .i-back,.ck[data-at="1"] .i-close{display:inline}.ck .i-close,.ck[data-at="1"] .i-back{display:none}.ck[data-at="1"][data-second] .i-back{display:inline}.ck[data-at="1"][data-second] .i-close{display:none}
 .ckbar-t{flex:1;min-width:0;display:grid;gap:7px;justify-items:center}
 .ckbar h1{font-size:18px;line-height:1.1;letter-spacing:0}
 .ck-steps{display:flex;gap:5px;width:min(132px,100%)}
