@@ -26,3 +26,6 @@ npm-debug.log
 # Local development
 .env
 .env.local
+
+# Python
+__pycache__/

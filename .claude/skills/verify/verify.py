@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Open STEWRD in a real browser and use it the way a custodian would.
+
+    python3 .claude/skills/verify/verify.py            everything
+    python3 .claude/skills/verify/verify.py pages      every page, phone and laptop
+    python3 .claude/skills/verify/verify.py tools      the logbook, a photo check, the report form
+    ... --shots DIR                                    also save a screenshot of each page
+
+Needs Python's playwright and a Chrome or Chromium. The AI service is always faked:
+no key is used and no photo leaves the machine. Exits 1 if anything fails.
+"""
+import base64, functools, http.server, json, os, pathlib, shutil, sys, threading, urllib.parse
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+PAGES = ["", "tools.html", "research.html", "roadmap.html", "404.html", "agent-1/", "agent-2/", "demo/"]
+SIZES = {"phone": (390, 844), "laptop": (1366, 850)}
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+FONTS = ("fonts.googleapis.com", "fonts.gstatic.com")
+fails = []
+
+def check(ok, what, detail=""):
+    print(("ok    " if ok else "FAIL  ") + what + (f": {detail}" if detail and not ok else ""))
+    if not ok: fails.append(what)
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):  # the live site sits under /stewrd/, and 404.html relies on that
+        return super().translate_path(path[7:] if path.startswith("/stewrd/") else "/outside-the-site")
+    def log_message(self, *a): pass
+
+def serve():
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{s.server_port}/stewrd/"
+
+def watch(ctx, base, ai=None):
+    """Block the outside world. Record anything a page tries to reach, and answer the AI call with `ai`."""
+    seen = []
+    def route(r):
+        url = r.request.url
+        if url.startswith(base) or url.startswith(("data:", "blob:")): return r.continue_()
+        host = urllib.parse.urlparse(url).hostname
+        if host in FONTS: return r.fulfill(status=200, content_type="text/css", body="")
+        seen.append(host)
+        if ai is not None and host == "api.anthropic.com":
+            return r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+                             body=json.dumps({"content": [{"type": "text", "text": ai}]}))
+        return r.abort()
+    ctx.route("**/*", route)
+    return seen
+
+def pages(b, base, shots):
+    for size, (w, h) in SIZES.items():
+        for p in PAGES:
+            ctx = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            seen, errs = watch(ctx, base), []
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("response", lambda r: errs.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+            pg.goto(base + p, wait_until="load"); pg.wait_for_timeout(600)
+            name = f"{size} {p or 'index.html'}"
+            check(not errs, f"{name}: no script errors or missing files", "; ".join(errs[:3]))
+            over = pg.evaluate("document.documentElement.scrollWidth - innerWidth")
+            check(over <= 1, f"{name}: no sideways scroll", f"{over}px too wide")
+            check(not seen, f"{name}: contacts nobody but Google Fonts", ", ".join(sorted(set(seen))))
+            noalt = pg.evaluate("[...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src)")
+            check(not noalt, f"{name}: every image has alt text", ", ".join(noalt[:3]))
+            if size == "phone":
+                for bad in broken_links(pg, base): check(False, f"{name}: link works", bad)
+            if shots:
+                pg.screenshot(path=str(shots / f"{size}-{(p or 'index').strip('/').replace('.html', '')}.png"))
+            ctx.close()
+
+def broken_links(pg, base):
+    here = pg.url.split("#")[0]
+    for href in sorted(set(pg.evaluate("[...document.querySelectorAll('a[href]')].map(a => a.href)"))):
+        for prefix in (base, "https://mightytonylun.github.io/stewrd/"):
+            if not href.startswith(prefix): continue
+            path, _, frag = href[len(prefix):].partition("#")
+            f = ROOT / urllib.parse.unquote(path.split("?")[0])
+            if f.is_dir(): f = f / "index.html"
+            if not f.exists(): yield href
+            elif frag and f.suffix == ".html" and base + path != here and f'id="{frag}"' not in f.read_text("utf8") \
+                    and not path.startswith(("agent-", "demo")): yield href
+
+def logbook(pg): return pg.evaluate("(JSON.parse(localStorage.getItem('stewrd_logbook_v1')) || {entries: []}).entries")
+
+def log(pg, part, cond, note=""):
+    pg.locator("[data-open=log]:visible").first.click()
+    pg.fill("#mPart", part); pg.locator(f"#logForm label:has(i.{cond})").click(); pg.fill("#mNote", note)
+    pg.click("#logForm button[type=submit]")
+
+def photo_check(b, base, answer):
+    """One photo check with a faked AI answer. Returns the page, the hosts it contacted and its context."""
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    seen, pg = watch(ctx, base, ai=answer), ctx.new_page()
+    pg.goto(base + "agent-1/")
+    pg.evaluate("localStorage.setItem('stewrd_api_key_anthropic', 'not-a-real-key')")
+    pg.reload()
+    pg.locator("[data-go=check]:visible").first.click()
+    pg.set_input_files("#fileIn", {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG})
+    pg.fill("#part", "Kitchen ceiling"); pg.click("#mainBtn")
+    pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden])", timeout=8000)
+    return pg, seen, ctx
+
+def tools(b, base):
+    # Log something by hand: no photo, no key, still there next time
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    seen, pg = watch(ctx, base), ctx.new_page()
+    hits = []; pg.on("dialog", lambda d: (hits.append(d.message), d.dismiss()))
+    pg.goto(base + "agent-1/")
+    log(pg, "Front steps", "Fair", "Loose tread"); log(pg, "Front steps", "Poor", "Tread has split")
+    pg.reload()
+    check([e["condition"] for e in logbook(pg)] in (["Fair", "Poor"], ["Poor", "Fair"]), "logbook: two entries kept after a reload")
+    check(pg.locator("#changedSec").is_visible(), "logbook: Fair to Poor shows under Changed since last time")
+    log(pg, '<img src=x onerror=alert(1)>', "Good", '<script>alert(2)</script>'); pg.reload(); pg.wait_for_timeout(300)
+    check(not hits and pg.locator("img[src=x]").count() == 0, "logbook: typed text is never run as code")
+    with pg.expect_download() as d: pg.click("#jsonBtn")
+    check(len(json.loads(pathlib.Path(d.value.path()).read_text("utf8"))["entries"]) == 3, "logbook: full copy (JSON) holds every entry")
+    check(not seen, "logbook: logging by hand sends nothing anywhere", ", ".join(seen))
+    ctx.close()
+
+    # Check a photo, with a good answer
+    good = json.dumps({"condition": "Critical", "confidence": "high", "summary": "Plaster is coming away",
+                       "detected_issues": ["Loose plaster"], "suggested_action": "Keep people out of the room", "reasoning": "Visible gap"})
+    pg, seen, ctx = photo_check(b, base, good)
+    check("Critical" in pg.inner_text("#resGrade") and "specialist" in pg.inner_text("#who"), "photo check: a Critical result says a specialist should act")
+    check(set(seen) == {"api.anthropic.com"}, "photo check: the photo goes only to the chosen AI service", ", ".join(seen))
+    pg.click("#mainBtn")
+    check(len(logbook(pg)) == 1, "photo check: saves to the logbook"); ctx.close()
+
+    # An answer with no usable grade must not turn into one
+    pg, seen, ctx = photo_check(b, base, json.dumps({"condition": "Unclear", "summary": "Photo is too dark"}))
+    shown = pg.inner_text("#resGrade") if pg.locator("#result").is_visible() else ""
+    check(not any(g in shown for g in ("Good", "Fair", "Poor", "Critical")), "photo check: an ungraded answer is not given a grade", f"shown as {shown.strip()}")
+    ctx.close()
+
+    # The report form opens, and opens again with no signal
+    ctx = b.new_context(viewport={"width": 820, "height": 1180}, reduced_motion="reduce")
+    pg = ctx.new_page(); pg.goto(base + "agent-2/")
+    pg.locator("[data-act=sample]:visible").first.click()
+    try: pg.wait_for_selector("#view-report:not([hidden])", timeout=5000); ok = True
+    except Exception: ok = False
+    check(ok, "report form: the sample opens")
+    pg.goto(base + "agent-2/")
+    pg.evaluate("navigator.serviceWorker.ready.then(() => 1)"); pg.wait_for_timeout(800)
+    pg.reload(); ctx.set_offline(True)
+    try: pg.reload(timeout=8000); ok = pg.locator("[data-act=new]:visible").count() > 0
+    except Exception: ok = False
+    check(ok, "report form: opens with no signal"); ctx.close()
+
+def main():
+    args = sys.argv[1:]; shots = None
+    if "--shots" in args:
+        i = args.index("--shots"); shots = pathlib.Path(args[i + 1]); shots.mkdir(parents=True, exist_ok=True); del args[i:i + 2]
+    want = args or ["pages", "tools"]
+    exe = os.environ.get("CHROME") or next((p for p in map(shutil.which, ("google-chrome", "chromium", "chromium-browser")) if p), None)
+    base = serve()
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        if "pages" in want: pages(b, base, shots)
+        if "tools" in want: tools(b, base)
+        b.close()
+    print(f"\n{len(fails)} failed" if fails else "\nall passed")
+    sys.exit(bool(fails))
+
+if __name__ == "__main__": main()
