@@ -26,7 +26,7 @@
   var QUESTIONS = [
     { id: 'worse', ask: 'Has it got worse since you last looked?', because: 'you said it’s getting worse' },
     { id: 'fall', ask: 'Could anything fall on someone?', because: 'you said something could fall' },
-    { id: 'damp', ask: 'Does it feel damp, or get wet when it rains?', because: 'you said it’s damp' },
+    { id: 'damp', ask: 'Does it feel damp when it should be dry, or does rain get in?', because: 'you said it’s damp' },
     { id: 'moved', ask: 'Has anything nearby moved, such as a door sticking or a gap opening?', because: 'you said something nearby has moved' }
   ];
 
@@ -70,13 +70,13 @@
     };
   }
 
-  /* Two photos of the same part: a yes in either counts, and a clear no beats a can't tell. */
+  /* Two photos of the same part: a yes in either counts, and a no from a clear photo beats a can't tell. */
   function combine(a, b) {
     if (!a) return b;
     if (!b) return a;
-    var checks = {};
+    var checks = {}, from = function (p, id) { return p.checks[id] === 'no' && p.checks.clear !== 'yes' ? 'cant_tell' : p.checks[id]; };
     CHECKS.forEach(function (c) {
-      var x = a.checks[c.id], y = b.checks[c.id];
+      var x = from(a, c.id), y = from(b, c.id);
       checks[c.id] = x === 'yes' || y === 'yes' ? 'yes' : (x === 'no' || y === 'no' ? 'no' : 'cant_tell');
     });
     return { checks: checks, seen: a.seen.concat(b.seen.filter(function (s) { return a.seen.indexOf(s) < 0; })), summary: b.summary || a.summary };
@@ -115,9 +115,11 @@
       if ((photos || 1) < 2) { out.status = 'more_photo'; return out; }
       if (unclear || noUrgent.length) { out.status = 'cant_tell'; return out; }
     }
-    /* 5: small wear, or a serious check that still can't be answered */
-    if (small.length || noSerious.length) {
-      var why = small.length ? small.map(because) : ['some checks couldn’t be answered from the photos'];
+    /* 5: small wear, something else the AI saw, or a serious check that still can't be answered */
+    /* a problem the checks don't cover, such as insect holes, unless the AI only wrote that there is none */
+    var other = ai.seen.some(function (s) { return !/^(no|none|nothing)\b/i.test(s.trim()); });
+    if (small.length || noSerious.length || other) {
+      var why = small.length ? small.map(because) : other ? ['the AI saw something the checks don’t cover'] : ['some checks couldn’t be answered from the photos'];
       return done(said('worse') ? 'Poor' : 'Fair', why.concat(told(['worse']).map(because)));
     }
     /* 6: nothing found */

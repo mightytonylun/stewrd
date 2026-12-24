@@ -15,6 +15,12 @@
     Poor: ['A tradesperson with heritage experience', 'Within three to six months'],
     Critical: ['A heritage specialist', 'Now. Keep people safe in the meantime']
   };
+  /* who and when, except that a possible fall is looked at first, so "no one yet" never sits beside "keep clear" */
+  function todo(c, keepClear) {
+    if (!keepClear || c === 'Critical') return WHO[c];
+    var low = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
+    return ['Someone to check nothing can fall', 'Before anyone goes near. Then ' + (c === 'Good' ? low(WHO[c][1]) : low(WHO[c][0]) + ', ' + low(WHO[c][1]))];
+  }
   /* shown with Good and Fair only: the other grades already send people to someone */
   var ONE_PHOTO = 'This is from one photo, and it can miss things. If it’s getting worse or you’re worried, ask a professional.';
   function caution(r) { return r.photos > 1 ? ONE_PHOTO.replace('one photo', 'two photos') : ONE_PHOTO; }
@@ -52,6 +58,7 @@
   /* photo checks graded in different ways can't show a change: the difference may only be the method */
   function alike(a, b) { return !(a.source === 'photo check' && b.source === 'photo check' && (a.method || '') !== (b.method || '')); }
   function changed(p) { return p.prev && alike(p.prev, p.latest) && p.prev.condition !== p.latest.condition; }
+  function unlike(p) { return p.prev && !alike(p.prev, p.latest) && p.prev.condition !== p.latest.condition; } /* a different grade from a different method */
   function daysSince(iso) { return Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); }
   function changeWords(prev, entry) {
     var now = entry.condition;
@@ -80,13 +87,14 @@
   }
   function render() {
     var ps = parts();
-    var ch = ps.filter(changed);
+    var ch = ps.filter(changed), un = ps.filter(unlike).length;
+    var changes = [ch.length ? ch.length + ' changed since last time' : '', un ? un + ' can’t be compared with last time' : ''].filter(Boolean).join(', ') || 'Nothing changed since last time';
     var due = ps.filter(function (p) { return daysSince(p.latest.date) >= DUE_DAYS || p.latest.condition === 'Critical'; })
       .sort(function (a, b) { return CONDS.indexOf(b.latest.condition) - CONDS.indexOf(a.latest.condition) || a.latest.date.localeCompare(b.latest.date); });
     var old = ps.filter(function (p) { return daysSince(p.latest.date) >= DUE_DAYS; }).length;
 
     $('summary').textContent = ps.length
-      ? ps.length + (ps.length === 1 ? ' part' : ' parts') + ' logged. ' + (ch.length ? ch.length + ' changed since last time' : 'Nothing changed since last time') +
+      ? ps.length + (ps.length === 1 ? ' part' : ' parts') + ' logged. ' + changes +
         (old ? ', and ' + old + (old === 1 ? ' has' : ' have') + ' not been looked at for six months.' : '.')
       : 'No parts logged yet. Check a photo, or log something by hand, and each part becomes one tile.';
 
@@ -104,8 +112,9 @@
     var li = [];
     worse.slice(0, 3).forEach(function (p) { li.push('<li>' + mark(p.latest.condition) + '<span><button class="linkish" type="button" data-part="' + esc(p.name) + '" style="min-height:0;padding:0">' + esc(p.name) + '</button>, worse since the last visit</span></li>'); });
     if (worse.length > 3) li.push('<li>And ' + (worse.length - 3) + ' more got worse</li>');
-    if (bad.length) li.push('<li>' + mark(bad.length === 1 ? bad[0].latest.condition : 'Poor') + '<span>' + (bad.length === 1 ? esc(bad[0].name) + ', still needs repair' : bad.length + ' parts still need repair') + '</span></li>');
+    if (bad.length) li.push('<li>' + mark(bad.length === 1 ? bad[0].latest.condition : 'Poor') + '<span>' + (bad.length === 1 ? esc(bad[0].name) + (unlike(bad[0]) ? ', needs repair' : ', still needs repair') : bad.length + ' parts still need repair') + '</span></li>');
     if (fair.length) li.push('<li>' + mark('Fair') + '<span>' + (fair.length === 1 ? 'One part to watch' : fair.length + ' parts to watch') + '</span></li>');
+    if (un) li.push('<li>' + un + (un === 1 ? ' part' : ' parts') + ' graded a different way, so can’t be compared</li>');
     li.push('<li>' + (steady > 0 ? (li.length ? 'Everything else steady' : 'Everything steady') : (li.length ? '' : 'Nothing logged yet')) + '</li>');
     $('whatChanged').innerHTML = '<p class="k">What changed</p><ul>' + li.filter(function (x) { return x !== '<li></li>'; }).join('') + '</ul>';
     $('floor').closest('.pn').hidden = !ps.length;
@@ -198,7 +207,7 @@
   function startCheck(name) {
     file = null; result = null; partName = name || '';
     $('part').value = partName; $('context').value = ''; $('noteBox').open = false;
-    document.querySelectorAll('#asks input').forEach(function (i) { i.checked = false; }); $('errQ').hidden = true;
+    clearAsks(); askedFor = ''; $('errQ').hidden = true;
     $('err2').hidden = true; $('err3').hidden = true;
     show('check'); setStep(1);
     if (location.hash !== '#check') history.pushState(null, '', '#check');
@@ -318,9 +327,12 @@
     });
   }
 
+  var askedFor = '';
+  function clearAsks() { document.querySelectorAll('#asks input').forEach(function (i) { i.checked = false; }); }
   function toAsks() {
     partName = chosenPart();
     if (!partName) { $('err2').textContent = 'Pick a part, or type its name, so the check can go in your logbook.'; $('err2').hidden = false; $('part').setAttribute('aria-invalid', 'true'); $('part').focus(); return; }
+    if (pKey(partName) !== askedFor) { clearAsks(); askedFor = pKey(partName); } /* answers about one part must not grade another */
     $('err2').hidden = true; setStep(ASK);
   }
   function runCheck() {
@@ -329,7 +341,8 @@
     $('errQ').hidden = true;
     if (!savedKey()) { openSheet('key'); return; }
     if (navigator.onLine === false) {
-      if (step !== ASK) setStep(ASK);
+      /* during a second photo, stay here so what the first one showed is kept */
+      if (step !== ASK) { setStep(LAST); noGrade(fail('You are offline, so the AI cannot look at the photo now. Try again when you have signal, or log it by hand.', 'again'), partName); return; }
       $('errQ').innerHTML = 'You are offline, so the AI cannot look at the photo now. <button type="button" class="linkish" id="offLog">Log it by hand instead</button>, or try again when you have signal.';
       $('errQ').hidden = false; $('offLog').onclick = function () { openSheet('log', partName); }; return;
     }
@@ -367,7 +380,7 @@
     }
     if (g.status === 'cant_tell') throw fail(G.TEXT.cantTell + (g.keepClear ? ' ' + G.TEXT.keepClear : ''), 'photo');
     result = { part: about.part, photos: about.photos, condition: g.condition, reason: g.reason, summary: saw.summary, detected_issues: saw.seen,
-      suggested_action: WHO[g.condition].join('. ') + '.', unchecked: g.unchecked, keep_clear: g.keepClear, closer_photo: g.closerPhoto,
+      suggested_action: todo(g.condition, g.keepClear).join('. ') + '.', unchecked: g.unchecked, keep_clear: g.keepClear, closer_photo: g.closerPhoto,
       checks: saw.checks, answers: got, method: G.METHOD, model_used: about.model_used, captured_at: new Date().toISOString() };
     showResult(result);
   }
@@ -383,7 +396,7 @@
     var d = p ? CONDS.indexOf(r.condition) - CONDS.indexOf(p.latest.condition) : 0;
     $('changeNow').textContent = !p ? 'First check' : !like ? 'Can’t compare' : d > 0 ? 'Got worse' : d < 0 ? 'Improved' : 'No change';
     $('changeSub').textContent = p ? 'Was ' + p.latest.condition + ', ' + fmtDate(p.latest.date) + (like ? '' : '. Graded a different way') : 'Next time you’ll see what changed';
-    $('who').textContent = WHO[r.condition][0]; $('when').textContent = WHO[r.condition][1];
+    var who = todo(r.condition, r.keep_clear); $('who').textContent = who[0]; $('when').textContent = who[1];
     $('keepClear').hidden = !r.keep_clear;
     var un = r.unchecked || []; $('unchecked').hidden = !un.length;
     $('uncheckedList').innerHTML = un.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('');
@@ -416,9 +429,11 @@
   }
   function saveResult() {
     if (!result) return;
+    /* the next step carries the warning and the gaps, so whoever opens the record later sees them too */
+    var act = [result.suggested_action]; if (result.keep_clear) act.push(G.TEXT.keepClear); if (result.unchecked.length) act.push('Couldn’t check: ' + result.unchecked.join(', ') + '.');
     var prev = partFor(result.part);
     var ok = addEntry({ part: result.part, condition: result.condition, note: $('context').value.trim() || result.reason, source: 'photo check',
-      issues: result.detected_issues || [], action: result.suggested_action || '', model: result.model_used || '', method: result.method, thumb: thumb() });
+      issues: result.detected_issues || [], action: act.join(' '), model: result.model_used || '', method: result.method, thumb: thumb() });
     if (ok) { show('home'); toast('Saved to your logbook. ' + changeWords(prev && prev.latest, { condition: result.condition, source: 'photo check', method: result.method })); result = null; }
   }
 
@@ -491,9 +506,9 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheet(); });
   ['camIn', 'fileIn'].forEach(function (id) { $(id).addEventListener('change', function () { takeFile(this.files[0]); this.value = ''; }); });
   var dz = $('dropZone');
-  dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragover', function (e) { e.preventDefault(); if (step === 1) dz.classList.add('over'); });
   dz.addEventListener('dragleave', function () { dz.classList.remove('over'); });
-  dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); takeFile(e.dataTransfer.files[0]); });
+  dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); if (step === 1) takeFile(e.dataTransfer.files[0]); });
   $('recent').addEventListener('change', function (e) { if (e.target.name === 'recentPart') { $('part').value = e.target.value; lastHint(); } });
   $('asks').addEventListener('change', function () { $('errQ').hidden = true; });
   $('part').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); toAsks(); } });
@@ -535,7 +550,7 @@
     var inCheck = !$('view-check').hidden;
     if (location.hash === '#check') { if (!inCheck) startCheck(); return; }
     if (!inCheck) return;
-    if (openId || step > 1) { history.pushState(null, '', '#check'); if (openId) closeSheet(); else goBack(); }
+    if (openId || step > 1 || second) { history.pushState(null, '', '#check'); if (openId) closeSheet(); else goBack(); }
     else show('home');
   });
   /* on a phone, a sheet can be pulled down to close it */

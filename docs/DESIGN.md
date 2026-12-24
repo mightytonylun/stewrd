@@ -21,6 +21,7 @@ needs a look.
 9. **Nothing sits on top of the words**, and no black sidebars.
 10. **Label demo content honestly.** "Illustrative" for grades a report didn't give, "prepared in advance" for AI
     results that aren't live.
+11. **A check is an app screen.** On a phone it fills the screen, and a result is short blocks, not paragraphs.
 
 Colours, type sizes and spacing live at the top of `assets/landing.css` and `assets/tools.css`. Use those
 values rather than new ones. Both have a dark theme: check it.

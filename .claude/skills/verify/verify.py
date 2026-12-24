@@ -191,6 +191,19 @@ def tools(b, base):
     check("Fair" in pg.inner_text("#resGrade") and "damp" in pg.inner_text("#unchecked") and len(seen) >= 1, "photo check: carrying on with one photo says what it couldn't check"); ctx.close()
     pg, seen, ctx = photo_check(b, base, saw(wet="cant_tell"))
     pg.click("#backBtn"); check(pg.locator("#step3").is_visible() and not pg.locator("#skipSecond").is_visible() and pg.get_attribute("#backBtn", "aria-label") == "Back", "photo check: Back from the second photo returns to the questions"); ctx.close()
+    pg, seen, ctx = photo_check(b, base, saw(wet="cant_tell"))
+    pg.go_back(); pg.wait_for_timeout(200)
+    check(pg.locator("#step3").is_visible(), "photo check: the phone's own Back does the same"); ctx.close()
+    # Losing signal at the second photo must not lose what the first one showed
+    held = []; pg, seen, ctx = photo_check(b, base, held)
+    while not held: pg.wait_for_timeout(50)
+    reply(held[0], saw(wet="cant_tell", wear="yes")); pg.wait_for_selector("#skipSecond:not([hidden])")
+    ctx.set_offline(True); pg.set_input_files("#fileIn", {"name": "b.png", "mimeType": "image/png", "buffer": PNG})
+    check("offline" in pg.inner_text("#err3"), "photo check: no signal at the second photo is explained")
+    ctx.set_offline(False); pg.click("#mainBtn")
+    while len(held) < 2: pg.wait_for_timeout(50)
+    reply(held[1], saw()); pg.wait_for_selector("#result:not([hidden])")
+    check("Fair" in pg.inner_text("#resGrade") and "two photos" in pg.inner_text("#onePhoto"), "photo check: the first photo still counts once the signal is back"); ctx.close()
     held = []; pg, seen, ctx = photo_check(b, base, held)
     while not held: pg.wait_for_timeout(50)
     reply(held[0], saw(wet="cant_tell", wear="yes")); pg.wait_for_selector("#skipSecond:not([hidden])")
@@ -204,13 +217,23 @@ def tools(b, base):
         pg, seen, ctx = photo_check(b, base, saw(), say=say)
         check(want in pg.inner_text("#resGrade") and pg.locator("#closer").is_visible() == ("worse" in say), f"photo check: a clean photo with {say} is {want}"); ctx.close()
     pg, seen, ctx = photo_check(b, base, saw(), say={"fall": "unsure"})
-    check(pg.locator("#keepClear").is_visible(), "photo check: not sure if it could fall says to keep clear"); ctx.close()
+    check(pg.locator("#keepClear").is_visible() and "No one yet" not in pg.inner_text("#result"), "photo check: not sure if it could fall says to keep clear, and who should look")
+    pg.evaluate("""() => { const d = new DataTransfer(); d.items.add(new File(['x'], 'x.png', {type: 'image/png'})); document.getElementById('dropZone').dispatchEvent(new DragEvent('drop', {dataTransfer: d, bubbles: true})); }""")
+    check(pg.locator("#result").is_visible(), "photo check: a photo dropped on a result doesn't throw it away")
+    pg.click("#mainBtn"); check("Keep clear" in logbook(pg)[0]["action"], "photo check: the keep clear warning is saved with the record"); ctx.close()
+
+    # Answers about one part must not grade another
+    pg, seen, ctx = photo_check(b, base, [None], say={"fall": "yes"})
+    pg.click("#backBtn"); kept = pg.locator("#asks input:checked").count()
+    pg.click("#backBtn"); pg.fill("#part", "Front door"); pg.click("#mainBtn")
+    check(kept == 4 and pg.locator("#asks input:checked").count() == 0, "photo check: a new part name starts with fresh questions"); ctx.close()
 
     # A grade from the old method is not called a change; one logged by hand still is
     for source, says in (("photo check", "Can’t compare"), ("manual", "Got worse")):
         pg, seen, ctx = photo_check(b, base, saw(crack="yes"), before=[{"id": "a", "part": "Kitchen ceiling", "condition": "Good", "date": "2026-11-01T00:00:00.000Z", "source": source}])
         got = pg.inner_text("#changeNow"); pg.click("#mainBtn")
-        check(got == says and pg.locator("#changedSec").is_visible() == (source == "manual") and logbook(pg)[1]["method"], f"photo check: an earlier {source} shows {says}", got); ctx.close()
+        check(got == says and pg.locator("#changedSec").is_visible() == (source == "manual") and logbook(pg)[1]["method"]
+              and ("compared" in pg.inner_text("#summary")) == (source == "photo check"), f"photo check: an earlier {source} shows {says}", got); ctx.close()
 
     # Answers that come back in an untidy shape are still read
     messy = 'Here is my answer: {"checks": {"clear": "Yes", "leaning": "NO", "loose": false, "rust": "no", "collapsed": "no", "crack": "no", "wet": "no", "decay": "no", "plants": "no", "surface": "no", "wear": true}, "seen": ["Peeling paint"]} Hope that helps.'
@@ -242,6 +265,7 @@ def tools(b, base):
     while not held: pg.wait_for_timeout(50)
     pg.click("#backBtn"); pg.click("#backBtn"); pg.fill("#part", "Front door"); pg.click("#mainBtn"); reply(held[0], good); pg.wait_for_timeout(400)
     check(pg.locator("#step3").is_visible() and pg.inner_text("#mainBtn") == "Check this photo", "photo check: a late answer is dropped after Back")
+    for q in ("worse", "fall", "damp", "moved"): pg.click(f"label[for=ask-{q}-no]")
     pg.click("#mainBtn")
     while len(held) < 2: pg.wait_for_timeout(50)
     reply(held[1], saw("Sound")); pg.wait_for_selector("#result:not([hidden])"); pg.click("#mainBtn")

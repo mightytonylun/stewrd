@@ -78,6 +78,16 @@ test('two photos: a yes in either counts, and a no beats can’t tell', () => {
   assert.equal(c.leaning, 'no'); assert.equal(c.loose, 'yes'); assert.equal(c.rust, 'cant_tell');
 });
 
+test('a no from an unclear photo doesn’t clear a check the second photo couldn’t answer', () => {
+  const r = G.grade(G.combine(ai({ clear: 'no' }), ai({ loose: 'cant_tell' })), NO, 2);
+  assert.equal(r.status, 'cant_tell');
+});
+
+test('a problem outside the checks is never Good', () => {
+  const saw = (s) => G.grade(Object.assign(ai(), { seen: [s] }), NO, 1).condition;
+  assert.equal(saw('Small round holes in the skirting'), 'Fair'); assert.equal(saw('No visible damage'), 'Good');
+});
+
 test('the reason reads as a sentence', () => {
   assert.equal(G.grade(ai({ crack: 'yes' }), me({ worse: 'yes' }), 1).reason, 'Poor, because there’s a wide or long crack and you said it’s getting worse.');
 });
