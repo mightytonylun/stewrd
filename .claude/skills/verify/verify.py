@@ -55,7 +55,7 @@ def watch(ctx, base, ai=None, sent=None):
         host = urllib.parse.urlparse(url).hostname
         if host in FONTS: return r.fulfill(status=200, content_type="text/css", body="")
         seen.append(host)
-        if ai is not None and host == "api.anthropic.com":
+        if ai is not None and host in ("api.anthropic.com", "api.openai.com"):
             if sent is not None and r.request.method == "POST": sent.append(json.loads(r.request.post_data))
             if ai == [None]: return r.abort()
             if isinstance(ai, list): return ai.append(r)
@@ -110,13 +110,13 @@ def log(pg, part, cond, note=""):
     pg.fill("#mPart", part); pg.locator(f"#logForm label:has(i.{cond})").click(); pg.fill("#mNote", note)
     pg.click("#logForm button[type=submit]")
 
-def photo_check(b, base, answer, sent=None, real=False, pic=None):
+def photo_check(b, base, answer, sent=None, real=False, pic=None, ai="anthropic"):
     """One photo check with a faked AI answer. Returns the page, the hosts it contacted and its context."""
     ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     seen, pg = watch(ctx, base, ai=answer, sent=sent), ctx.new_page()
     pg.on("pageerror", lambda e: check(False, "photo check: no script errors", str(e)))
     pg.goto(base + "agent-1/")
-    pg.evaluate("localStorage.setItem('stewrd_api_key_anthropic', 'not-a-real-key')")
+    pg.evaluate("ai => { localStorage.setItem('stewrd_provider', ai); localStorage.setItem('stewrd_api_key_' + ai, 'not-a-real-key'); }", ai)
     pg.reload()
     pg.locator("[data-go=check]:visible").first.click()
     pic = pic or {"name": "ceiling.jpg", "mimeType": "image/jpeg", "buffer": phone_photo(pg)} if real or pic else {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG}
@@ -175,6 +175,13 @@ def tools(b, base):
     messy = 'Here is my answer: {"condition": "FAIR", "confidence": 0.9, "detected_issues": "Peeling paint", "summary": "Paint is peeling"} Hope that helps.'
     pg, seen, ctx = photo_check(b, base, messy)
     check("Fair" in pg.inner_text("#resGrade") and "Peeling paint" in pg.text_content("#issues"), "photo check: an untidy answer is still read"); ctx.close()
+
+    # ChatGPT takes the same photo in its own request format
+    sent = []; pg, seen, ctx = photo_check(b, base, {"choices": [{"message": {"content": good}, "finish_reason": "stop"}]}, sent, ai="openai")
+    ask = sent[0]
+    check("Critical" in pg.inner_text("#resGrade") and set(seen) == {"api.openai.com"}, "photo check: works with ChatGPT")
+    check(ask["messages"][0]["role"] == "developer" and "max_completion_tokens" in ask and "max_tokens" not in ask
+          and ask["messages"][1]["content"][0]["image_url"]["url"].startswith("data:image/jpeg"), "photo check: ChatGPT is asked in the form its current models accept"); ctx.close()
 
     # When something goes wrong, say what, and offer the right next step
     for what, answer, pic, says, button in (
