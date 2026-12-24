@@ -122,6 +122,9 @@ def photo_check(b, base, answer, sent=None, real=False, pic=None):
     pic = pic or {"name": "ceiling.jpg", "mimeType": "image/jpeg", "buffer": phone_photo(pg)} if real or pic else {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG}
     pg.set_input_files("#fileIn", pic)
     pg.fill("#part", "Kitchen ceiling"); pg.click("#mainBtn")
+    pg.click("#mainBtn"); check(not seen and pg.locator("#errQ").is_visible(), "photo check: nothing is sent until the four questions are answered")
+    for q in ("worse", "fall", "damp", "moved"): pg.click(f"label[for=ask-{q}-no]")
+    pg.click("#mainBtn")
     if answer != []: pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden])", timeout=8000)
     return pg, seen, ctx
 
@@ -192,8 +195,8 @@ def tools(b, base):
     # Going back while the AI is still looking must not put its answer on the next check
     held = []; pg, seen, ctx = photo_check(b, base, held)
     while not held: pg.wait_for_timeout(50)
-    pg.click("#backBtn"); pg.fill("#part", "Front door"); reply(held[0], good); pg.wait_for_timeout(400)
-    check(pg.locator("#step2").is_visible() and pg.inner_text("#mainBtn") == "Check this photo", "photo check: a late answer is dropped after Back")
+    pg.click("#backBtn"); pg.click("#backBtn"); pg.fill("#part", "Front door"); pg.click("#mainBtn"); reply(held[0], good); pg.wait_for_timeout(400)
+    check(pg.locator("#step3").is_visible() and pg.inner_text("#mainBtn") == "Check this photo", "photo check: a late answer is dropped after Back")
     pg.click("#mainBtn")
     while len(held) < 2: pg.wait_for_timeout(50)
     reply(held[1], json.dumps({"condition": "Good", "summary": "Sound"})); pg.wait_for_selector("#result:not([hidden])"); pg.click("#mainBtn")
