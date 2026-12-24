@@ -10,7 +10,7 @@ the list of things that can go wrong is short. Judge changes against this list r
 | The visitor's AI key | It can spend their money | Kept in `localStorage`, sent only to the AI service they chose. Never logged, exported, put in a page address of ours, or shown again in full |
 | Photos | They can show the inside of someone's home | Sent only to the chosen AI service, only when the person asks for a check, and redrawn first so location and phone details are left behind. If a photo can't be redrawn, it isn't sent. The logbook keeps a small thumbnail on the device |
 | The logbook and reports | Often the only record a place has | Never lost to an update. Clearing needs a second tap. Exports stay complete |
-| Trust in a grade | A wrong "Fair" could leave someone under a loose ceiling | Never invent or default a grade |
+| Trust in a grade | A wrong "Fair" could leave someone under a loose ceiling | Never invent or default a grade. The AI only answers small checks; the fixed rules in `agent-1/grading.js` set the grade, and `node --test agent-1/grading.test.js` must pass before they change |
 
 ## What could realistically go wrong
 
