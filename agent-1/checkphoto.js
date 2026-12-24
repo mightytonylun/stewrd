@@ -9,6 +9,9 @@
   var SYM = { Good: '●', Fair: '▲', Poor: '■', Critical: '✖' };
   var WHO = { Good: 'no one yet; keep an eye on it at the next walk round.', Fair: 'you or a handyperson, within the year.', Poor: 'a tradesperson with heritage experience, within three to six months.', Critical: 'a heritage specialist, now. Keep people safe in the meantime.' };
   var SURE = { high: 'quite sure.', medium: 'fairly sure.', low: 'not very sure; take a closer look.' };
+  /* shown with Good and Fair only: the other grades already send people to someone */
+  var ONE_PHOTO = 'This is from one photo, and it can miss things. If it’s getting worse or you’re worried, ask a professional.';
+  function mild(c) { return c === 'Good' || c === 'Fair'; }
   var DUE_DAYS = 180;
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -291,6 +294,7 @@
     $('action').textContent = r.suggested_action || '';
     $('who').textContent = WHO[r.condition];
     $('sure').textContent = SURE[(r.confidence || 'low').toLowerCase()] || SURE.low;
+    $('onePhoto').textContent = ONE_PHOTO; $('onePhoto').hidden = !mild(r.condition);
     $('issues').innerHTML = (r.detected_issues || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('');
     $('reasoning').textContent = r.reasoning || '';
     $('model').textContent = 'Checked by ' + r.model_used + ' on ' + fmtDate(r.captured_at) + '. Preliminary suggestions, not professional advice.';
@@ -304,6 +308,7 @@
     if (r.summary) L.push(r.summary, '');
     if (r.detected_issues && r.detected_issues.length) { L.push('Issues identified:'); r.detected_issues.forEach(function (i) { L.push('  • ' + i); }); L.push(''); }
     if (r.suggested_action) L.push('Suggested action:', '  ' + r.suggested_action, '');
+    if (mild(r.condition)) L.push(ONE_PHOTO, '');
     if (r.reasoning) L.push('Reasoning: ' + r.reasoning, '');
     L.push('Model:    ' + r.model_used, 'Assessed: ' + cap.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + cap.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
     return L.join('\n');

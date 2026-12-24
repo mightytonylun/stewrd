@@ -148,6 +148,13 @@ def tools(b, base):
     pg.click("#mainBtn")
     check(len(logbook(pg)) == 1, "photo check: saves to the logbook"); ctx.close()
 
+    # The one-photo caution goes with Good and Fair only, on screen and in the copied text
+    for grade in ("Good", "Fair", "Poor", "Critical"):
+        pg, seen, ctx = photo_check(b, base, json.dumps({"condition": grade, "summary": "Test"}))
+        on = (pg.locator("#onePhoto").is_visible(), "from one photo" in pg.input_value("#reportText"))
+        want = grade in ("Good", "Fair")
+        check(on == (want, want), f"photo check: the one-photo caution is {'shown' if want else 'left out'} for {grade}", str(on)); ctx.close()
+
     # An answer with no usable grade must not turn into one
     pg, seen, ctx = photo_check(b, base, json.dumps({"condition": "Unclear", "summary": "Photo is too dark"}))
     shown = pg.inner_text("#resGrade") if pg.locator("#result").is_visible() else ""
