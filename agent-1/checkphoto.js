@@ -226,7 +226,7 @@
   /* ---------- AI ---------- */
   var META = {
     anthropic: { model: 'claude-opus-5-5', href: 'https://platform.claude.com/', name: 'Claude' },
-    openai: { model: 'gpt-4o', href: 'https://platform.openai.com/api-keys', name: 'ChatGPT' },
+    openai: { model: 'gpt-6-luna', href: 'https://platform.openai.com/api-keys', name: 'ChatGPT' },
     google: { model: 'gemini-3.8-flash', href: 'https://aistudio.google.com/apikey', name: 'Gemini' },
     grok: { model: 'grok-4.7', href: 'https://console.x.ai/', name: 'Grok' },
     mistral: { model: 'mistral-medium-latest', href: 'https://console.mistral.ai/api-keys', name: 'Mistral' }
@@ -261,7 +261,10 @@
     return text;
   }
   function chat(url, who, model, key, b64, mime, ctx) {
-    return post(url, { Authorization: 'Bearer ' + key }, { model: model, max_tokens: MAX_TOKENS, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }, { type: 'text', text: prompt(ctx) }] }] }, who)
+    /* OpenAI's current models have their own names for the instructions and the answer limit */
+    var openai = who === 'ChatGPT', body = { model: model, messages: [{ role: openai ? 'developer' : 'system', content: SYSTEM }, { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }, { type: 'text', text: prompt(ctx) }] }] };
+    body[openai ? 'max_completion_tokens' : 'max_tokens'] = MAX_TOKENS;
+    return post(url, { Authorization: 'Bearer ' + key }, body, who)
       .then(function (d) { var c = (d.choices || [])[0] || {}, m = c.message || {}; return answer(typeof m.content === 'string' ? m.content : words(m.content), m.refusal ? 'refusal' : c.finish_reason); });
   }
   var CALL = {
