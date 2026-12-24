@@ -9,7 +9,7 @@
 Needs Python's playwright and a Chrome or Chromium. The AI service is always faked:
 no key is used and no photo leaves the machine. Exits 1 if anything fails.
 """
-import base64, functools, http.server, json, os, pathlib, shutil, sys, threading, urllib.parse
+import base64, functools, http.server, json, os, pathlib, shutil, struct, sys, threading, urllib.parse
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -33,7 +33,19 @@ def serve():
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{s.server_port}/stewrd/"
 
-def watch(ctx, base, ai=None):
+def phone_photo(pg):
+    """A large sideways photo with a GPS position and phone name in it, as a phone would save it."""
+    jpg = base64.b64decode(pg.evaluate("""() => { const c = document.createElement('canvas'); c.width = 4000; c.height = 3000;
+        c.getContext('2d').fillRect(0, 0, 4000, 3000); return c.toDataURL('image/jpeg').split(',')[1]; }"""))
+    e = lambda tag, kind, n, val: struct.pack("<HHI4s", tag, kind, n, val)
+    gps_at = 8 + 2 + 3 * 12 + 4; deg_at = gps_at + 2 + 2 * 12 + 4
+    tiff = (struct.pack("<2sHIH", b"II", 42, 8, 3) + e(0x0110, 2, 4, b"Pho\0") + e(0x0112, 3, 1, struct.pack("<HH", 6, 0))
+            + e(0x8825, 4, 1, struct.pack("<I", gps_at)) + bytes(4)
+            + struct.pack("<H", 2) + e(1, 2, 2, b"S\0\0\0") + e(2, 5, 3, struct.pack("<I", deg_at)) + bytes(4) + struct.pack("<6I", 37, 1, 46, 1, 0, 1))
+    app1 = b"Exif\0\0" + tiff
+    return jpg[:2] + b"\xff\xe1" + struct.pack(">H", len(app1) + 2) + app1 + jpg[2:]
+
+def watch(ctx, base, ai=None, sent=None):
     """Block the outside world. Record anything a page tries to reach, and answer the AI call with `ai`."""
     seen = []
     def route(r):
@@ -43,6 +55,7 @@ def watch(ctx, base, ai=None):
         if host in FONTS: return r.fulfill(status=200, content_type="text/css", body="")
         seen.append(host)
         if ai is not None and host == "api.anthropic.com":
+            if sent is not None and r.request.method == "POST": sent.append(json.loads(r.request.post_data))
             return r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
                              body=json.dumps({"content": [{"type": "text", "text": ai}]}))
         return r.abort()
@@ -90,15 +103,16 @@ def log(pg, part, cond, note=""):
     pg.fill("#mPart", part); pg.locator(f"#logForm label:has(i.{cond})").click(); pg.fill("#mNote", note)
     pg.click("#logForm button[type=submit]")
 
-def photo_check(b, base, answer):
+def photo_check(b, base, answer, sent=None, real=False):
     """One photo check with a faked AI answer. Returns the page, the hosts it contacted and its context."""
     ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
-    seen, pg = watch(ctx, base, ai=answer), ctx.new_page()
+    seen, pg = watch(ctx, base, ai=answer, sent=sent), ctx.new_page()
     pg.goto(base + "agent-1/")
     pg.evaluate("localStorage.setItem('stewrd_api_key_anthropic', 'not-a-real-key')")
     pg.reload()
     pg.locator("[data-go=check]:visible").first.click()
-    pg.set_input_files("#fileIn", {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG})
+    pic = {"name": "ceiling.jpg", "mimeType": "image/jpeg", "buffer": phone_photo(pg)} if real else {"name": "ceiling.png", "mimeType": "image/png", "buffer": PNG}
+    pg.set_input_files("#fileIn", pic)
     pg.fill("#part", "Kitchen ceiling"); pg.click("#mainBtn")
     pg.wait_for_selector("#result:not([hidden]), #err3:not([hidden])", timeout=8000)
     return pg, seen, ctx
@@ -123,7 +137,12 @@ def tools(b, base):
     # Check a photo, with a good answer
     good = json.dumps({"condition": "Critical", "confidence": "high", "summary": "Plaster is coming away",
                        "detected_issues": ["Loose plaster"], "suggested_action": "Keep people out of the room", "reasoning": "Visible gap"})
-    pg, seen, ctx = photo_check(b, base, good)
+    sent = []; pg, seen, ctx = photo_check(b, base, good, sent, real=True)
+    img = sent[0]["messages"][0]["content"][0]["source"]; raw = base64.b64decode(img["data"])
+    size = pg.evaluate("async s => { const i = new Image(); i.src = s; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }", "data:image/jpeg;base64," + img["data"])
+    check(b"Exif" not in raw and img["media_type"] == "image/jpeg", "photo check: location and phone details are removed before sending")
+    check(size == [1932, 2576], "photo check: the photo is sent the right way up, no larger than 2576px", str(size))
+    check("Unclear" in sent[0]["system"], "photo check: the AI is allowed to say it can't tell")
     check("Critical" in pg.inner_text("#resGrade") and "specialist" in pg.inner_text("#who"), "photo check: a Critical result says a specialist should act")
     check(set(seen) == {"api.anthropic.com"}, "photo check: the photo goes only to the chosen AI service", ", ".join(seen))
     pg.click("#mainBtn")
@@ -133,6 +152,8 @@ def tools(b, base):
     pg, seen, ctx = photo_check(b, base, json.dumps({"condition": "Unclear", "summary": "Photo is too dark"}))
     shown = pg.inner_text("#resGrade") if pg.locator("#result").is_visible() else ""
     check(not any(g in shown for g in ("Good", "Fair", "Poor", "Critical")), "photo check: an ungraded answer is not given a grade", f"shown as {shown.strip()}")
+    check(len(logbook(pg)) == 0 and pg.inner_text("#mainBtn") == "Try another photo", "photo check: an ungraded photo offers another photo")
+    pg.click("#handLog"); check(pg.input_value("#mPart") == "Kitchen ceiling", "photo check: an ungraded photo can be logged by hand, part name kept")
     ctx.close()
 
     # The report form opens, and opens again with no signal

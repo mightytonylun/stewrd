@@ -8,7 +8,7 @@ the list of things that can go wrong is short. Judge changes against this list r
 | What | Why | Rule |
 |---|---|---|
 | The visitor's AI key | It can spend their money | Kept in `localStorage`, sent only to the AI service they chose. Never logged, exported, put in a page address of ours, or shown again in full |
-| Photos | They can show the inside of someone's home | Sent only to the chosen AI service, only when the person asks for a check. The logbook keeps a small thumbnail on the device |
+| Photos | They can show the inside of someone's home | Sent only to the chosen AI service, only when the person asks for a check, and redrawn first so location and phone details are left behind. If a photo can't be redrawn, it isn't sent. The logbook keeps a small thumbnail on the device |
 | The logbook and reports | Often the only record a place has | Never lost to an update. Clearing needs a second tap. Exports stay complete |
 | Trust in a grade | A wrong "Fair" could leave someone under a loose ceiling | Never invent or default a grade |
 
@@ -26,7 +26,6 @@ the list of things that can go wrong is short. Judge changes against this list r
 
 - The key sits unencrypted in the browser, so anyone using that unlocked device could use it. The visitor
   can remove it with "Forget this key".
-- Photos are sent as they were taken, which can include the location stored in the file.
 - Google Gemini takes its key in the request address. That is how its service works.
 
 ## Not worth guarding against here

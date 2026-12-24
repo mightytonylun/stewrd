@@ -11,7 +11,7 @@ Read before changing things:
 ## Working here
 - Yilun is a heritage consultant, not a software engineer. Explain changes in plain words, by what a custodian
   would notice.
-- Work on a branch and open one pull request for him to review. Never push to `main` or merge.
+- Work on a branch and open one pull request for Yilun to review. Never push to `main` or merge.
 - Run the `verify` skill before every commit that touches a page, tool, style or script. Before opening the
   pull request, run `/code-review medium` and fix what it finds.
 - When you change a shared style or script, bump its `?v=` on every page that loads it. When you change a file

@@ -96,7 +96,7 @@
 <!-- ============ CHECK: three steps ============ -->
 <div id="view-check" hidden>
   <div class="flow">
-    <header class="ph"><div class="crumbs"><a href="#home" data-nav="home">Your logbook</a><span aria-hidden="true">/</span><span>Check a photo</span></div><div class="ph-row"><div class="ph-t"><span class="ph-tile"><svg class="tile" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#t-cd"/></svg></span><div><h1>Check a photo</h1><p class="ph-sub">Three steps. Nothing leaves this device except the photo, to the AI you choose.</p></div></div></div></header>
+    <header class="ph"><div class="crumbs"><a href="#home" data-nav="home">Your logbook</a><span aria-hidden="true">/</span><span>Check a photo</span></div><div class="ph-row"><div class="ph-t"><span class="ph-tile"><svg class="tile" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#t-cd"/></svg></span><div><h1>Check a photo</h1><p class="ph-sub">Three steps. Only the photo and your note go to the AI you choose. Location data is removed first.</p></div></div></div></header>
     <ol class="stepper" id="stepper" aria-label="Steps"><li>Photo</li><li>Which part</li><li>Result</li></ol>
     <section id="step1" aria-labelledby="s1-h">
             <h2 id="s1-h" class="flow-h">Take a photo of the part</h2>
@@ -109,7 +109,7 @@
         </div>
         <p class="mute drop-note">Or drop a photo here.</p>
       </div>
-      <p class="mute" style="margin-top:18px;font-size:16px">The photo stays on this device. Only the AI service you choose sees it.</p>
+      <p class="mute" style="margin-top:18px;font-size:16px">Your logbook keeps a small copy on this device. The AI service you choose sees the photo only when you ask for a check.</p>
     </section>
 
     <section id="step2" aria-labelledby="s2-h" hidden>
@@ -211,7 +211,7 @@
 
 <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="checkphoto.js?v=20261224a"></script>
+<script src="checkphoto.js?v=20261224b"></script>
 <script src="../assets/glass.js" defer></script>
 </body>
 </html>

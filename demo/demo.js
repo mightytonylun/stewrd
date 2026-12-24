@@ -20,7 +20,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (x
 function applyLog() { EL.forEach(function (e) { e.condition = e.base; e.changed = false; });
   S.log.forEach(function (l) { var e = byRef[l.ref]; if (!e) return; if (e.condition !== l.c) e.changed = true; e.condition = l.c; }); }
 applyLog();
-function hist(e) { var h = e.base ? [{ d: '20 Nov 2025', c: e.base, n: 'From the condition report: ' + e.defect + '.' }] : [];
+function hist(e) { var h = e.base ? [{ d: '20 Nov 2025', c: e.base, n: 'Illustrative grade. The condition report notes: ' + e.defect + '.' }] : [];
   S.log.forEach(function (l) { if (l.ref === e.ref) h.push({ d: l.d, c: l.c, n: l.src + ': ' + l.n }); }); return h; }
 function todayStr() { return new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }); }
 

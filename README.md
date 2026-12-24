@@ -218,7 +218,8 @@ in any modern browser. Each tool is one web page, with no account, no build step
 - **Call a professional.** For significant fabric, safety or structural concerns, or anything that
   may need a heritage permit, consult a qualified heritage practitioner before acting.
 - **Your data stays with you.** Records and API keys are stored in your own browser. Photos you
-  assess are sent only to the AI provider you choose, under that provider's terms.
+  check are sent only to the AI provider you choose, with location data removed first, and under
+  that provider's terms.
 - **No warranty.** The tools are provided as is, and you use them at your own risk.
 
 ## Research

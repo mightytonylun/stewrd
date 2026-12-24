@@ -129,9 +129,9 @@
   }
 
   /* ---------- check flow ---------- */
-  var file = null, step = 1, result = null, partName = '';
+  var file = null, step = 1, result = null, partName = '', ungraded = false;
   function setStep(n) {
-    step = n;
+    step = n; ungraded = false;
     ['step1', 'step2', 'step3'].forEach(function (id, i) { $(id).hidden = i + 1 !== n; });
     $('dock').hidden = n === 1; document.body.classList.toggle('docked', n !== 1);
     $('backBtn').hidden = n === 3 && !!result;
@@ -150,13 +150,6 @@
     $('err2').hidden = true; $('err3').hidden = true;
     show('check'); setStep(1);
     if (location.hash !== '#check') history.pushState(null, '', '#check');
-  }
-  function normalizeMime(f) {
-    var raw = (f.type || '').toLowerCase();
-    if (raw === 'image/jpg') return 'image/jpeg';
-    if (['image/jpeg', 'image/png', 'image/gif', 'image/webp'].indexOf(raw) >= 0) return raw;
-    var ext = (f.name || '').split('.').pop().toLowerCase();
-    return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' }[ext] || 'image/jpeg';
   }
   function takeFile(f) {
     if (!f) return;
@@ -203,7 +196,7 @@
     $('keyForget').hidden = !k;
   }
 
-  var SYSTEM = 'You are an AI assistant helping non-professional heritage property custodians understand the condition of their buildings. Your audience has no conservation training.\n\nAnalyse the photo and classify the overall condition using these definitions:\nGOOD: No visible defects, or only very minor surface marks or dust. No active deterioration. No immediate action needed. Examples: clean plaster, sound paintwork, intact masonry with no visible cracking, timber elements intact with no rot, windows and doors operating correctly.\nFAIR: Minor to moderate defects present but deterioration appears stable or slow. Routine maintenance by an owner or standard tradesperson is likely sufficient — no heritage specialist needed yet. Review within 12 months. Examples: paintwork weathered/faded/peeling (timber beneath is sound), window putty cracked/missing, superficial staining or soiling, hairline cracks under 1mm, slight efflorescence, small areas of missing mortar, minor biological growth not penetrating joints, gutters with minor debris buildup.\nPOOR: Significant defects affecting the building fabric that go beyond repainting, cleaning or minor sealing. A tradesperson with heritage experience is needed within 3–6 months. Do not attempt DIY repairs. Examples: timber repair needed (damaged sills/rails/frames), corroded or failing metal elements causing movement, widespread paint failure exposing bare timber/metal, active water ingress, large cracks wider than 2mm, spalling plaster, biological growth penetrating mortar joints, evidence of structural movement (doors/windows out of square).\nCRITICAL: Severe defects threatening structural integrity, occupant safety, or irreversible loss of heritage fabric. Seek specialist heritage professional advice urgently — do not attempt DIY repairs. Examples: major structural cracking/bulging/leaning walls, iron or steel structural elements severely corroded and causing masonry to move, active subsidence, roof or floor failure, significant biological invasion destroying historic surfaces, major water ingress into structural timber, parapet or chimney instability posing a fall risk.\n\nWhen uncertain between two levels, choose the more severe one.\n\nRespond with ONLY a valid JSON object — no markdown, no code fences:\n{"condition":"Good|Fair|Poor|Critical","confidence":"low|medium|high","summary":"One plain-English sentence, under 20 words, saying what you see.","detected_issues":["plain-English issue 1","issue 2"],"suggested_action":"One or two plain-English sentences ending with a verb.","reasoning":"One sentence explaining your rating."}';
+  var SYSTEM = 'You are an AI assistant helping non-professional heritage property custodians understand the condition of their buildings. Your audience has no conservation training.\n\nAnalyse the photo and classify the overall condition using these definitions:\nGOOD: No visible defects, or only very minor surface marks or dust. No active deterioration. No immediate action needed. Examples: clean plaster, sound paintwork, intact masonry with no visible cracking, timber elements intact with no rot, windows and doors operating correctly.\nFAIR: Minor to moderate defects present but deterioration appears stable or slow. Routine maintenance by an owner or standard tradesperson is likely sufficient — no heritage specialist needed yet. Review within 12 months. Examples: paintwork weathered/faded/peeling (timber beneath is sound), window putty cracked/missing, superficial staining or soiling, hairline cracks under 1mm, slight efflorescence, small areas of missing mortar, minor biological growth not penetrating joints, gutters with minor debris buildup.\nPOOR: Significant defects affecting the building fabric that go beyond repainting, cleaning or minor sealing. A tradesperson with heritage experience is needed within 3–6 months. Do not attempt DIY repairs. Examples: timber repair needed (damaged sills/rails/frames), corroded or failing metal elements causing movement, widespread paint failure exposing bare timber/metal, active water ingress, large cracks wider than 2mm, spalling plaster, biological growth penetrating mortar joints, evidence of structural movement (doors/windows out of square).\nCRITICAL: Severe defects threatening structural integrity, occupant safety, or irreversible loss of heritage fabric. Seek specialist heritage professional advice urgently — do not attempt DIY repairs. Examples: major structural cracking/bulging/leaning walls, iron or steel structural elements severely corroded and causing masonry to move, active subsidence, roof or floor failure, significant biological invasion destroying historic surfaces, major water ingress into structural timber, parapet or chimney instability posing a fall risk.\n\nWhen uncertain between two levels, choose the more severe one.\n\nIf the photo does not show enough to judge (too dark, blurred, too far away, or not a building element), answer UNCLEAR instead of guessing. If anything you can see looks unsafe, grade it rather than answering UNCLEAR.\n\nRespond with ONLY a valid JSON object — no markdown, no code fences:\n{"condition":"Good|Fair|Poor|Critical|Unclear","confidence":"low|medium|high","summary":"One plain-English sentence, under 20 words, saying what you see.","detected_issues":["plain-English issue 1","issue 2"],"suggested_action":"One or two plain-English sentences ending with a verb.","reasoning":"One sentence explaining your rating."}';
   function prompt(ctx) { return 'Assess the condition of the heritage element shown.' + (ctx ? '\n\nAssessor context: ' + ctx : ''); }
   function strip(raw) { raw = (raw || '').trim(); if (raw.indexOf('```') === 0) { raw = raw.split('```')[1] || ''; if (raw.indexOf('json') === 0) raw = raw.slice(4); } return raw.trim(); }
   function chat(url, model, key, b64, mime, ctx) {
@@ -230,7 +223,27 @@
         .then(function (d) { return strip(((((d.candidates || [])[0] || {}).content || {}).parts || [{}])[0].text); });
     }
   };
-  function toB64(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function (e) { res(e.target.result.split(',')[1]); }; r.onerror = rej; r.readAsDataURL(f); }); }
+  /* Redraw the photo before it is sent. The new copy holds only the picture: no location, date or phone details.
+     2576px is the most the current Claude models look at. If a photo can't be redrawn, it isn't sent. */
+  var SEND_MAX = 2576;
+  function cleanCopy(f) {
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(f);
+      var fail = function () { URL.revokeObjectURL(url); rej(new Error('This photo could not be opened, so it was not sent. Try a JPEG or PNG photo.')); };
+      img.onerror = fail;
+      img.onload = function () {
+        try {
+          var k = Math.min(1, SEND_MAX / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'), x = c.getContext('2d');
+          c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          var d = c.toDataURL('image/jpeg', 0.9);
+          if (d.indexOf('data:image/jpeg;base64,') !== 0) return fail();
+          URL.revokeObjectURL(url); res(d.split(',')[1]);
+        } catch (e) { fail(); }
+      };
+      img.src = url;
+    });
+  }
 
   function runCheck() {
     partName = chosenPart();
@@ -245,10 +258,10 @@
     setStep(3);
     $('waiting').hidden = false; $('result').hidden = true; $('err3').hidden = true; $('backBtn').hidden = false;
     var prov = provider(), ctx = $('context').value.trim();
-    toB64(file).then(function (b64) { return (CALL[prov] || CALL.anthropic)(b64, normalizeMime(file), savedKey(), ctx); })
+    cleanCopy(file).then(function (b64) { return (CALL[prov] || CALL.anthropic)(b64, 'image/jpeg', savedKey(), ctx); })
       .then(function (raw) {
         var r; try { r = JSON.parse(raw); } catch (e) { throw new Error('The AI gave an answer STEWRD could not read. Please try again.'); }
-        if (!r || CONDS.indexOf(r.condition) < 0) throw new Error('The AI could not grade this photo, so nothing has been saved. Try a clearer photo, or log it by hand.');
+        if (!r || CONDS.indexOf(r.condition) < 0) { var no = new Error('The AI couldn’t tell the condition from this photo, so it has no grade. Try a closer or clearer photo, or log it by hand.'); no.ungraded = true; throw no; }
         r.model_used = prov + '/' + (META[prov] || META.anthropic).model;
         r.captured_at = new Date().toISOString();
         r.part = partName;
@@ -256,6 +269,13 @@
       })
       .catch(function (err) {
         $('waiting').hidden = true;
+        if (err.ungraded) {
+          $('err3').innerHTML = esc(err.message).replace('log it by hand', '<button type="button" class="linkish" id="handLog">log it by hand</button>');
+          $('err3').hidden = false;
+          $('mainBtn').textContent = 'Try another photo'; $('mainBtn').disabled = false; ungraded = true;
+          $('handLog').onclick = function () { openSheet('log', partName); };
+          return;
+        }
         $('err3').innerHTML = esc(err.message) + ' <button type="button" class="linkish" id="retry">Try again</button> or <button type="button" class="linkish" id="fixKey">check your AI key</button>.';
         $('err3').hidden = false;
         $('retry').onclick = runCheck; $('fixKey').onclick = function () { openSheet('key'); };
@@ -374,7 +394,7 @@
   dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); takeFile(e.dataTransfer.files[0]); });
   $('recent').addEventListener('change', function (e) { if (e.target.name === 'recentPart') { $('part').value = e.target.value; lastHint(); } });
   $('part').addEventListener('input', function () { $('err2').hidden = true; $('part').removeAttribute('aria-invalid'); document.querySelectorAll('input[name="recentPart"]').forEach(function (r) { r.checked = pKey(r.value) === pKey($('part').value); }); lastHint(); });
-  $('mainBtn').addEventListener('click', function () { if (step === 2) runCheck(); else if (step === 3) saveResult(); });
+  $('mainBtn').addEventListener('click', function () { if (step === 2) runCheck(); else if (ungraded) startCheck(partName); else if (step === 3) saveResult(); });
   $('backBtn').addEventListener('click', function () { if (step > 1) setStep(step - 1); });
   $('againBtn').addEventListener('click', function () { startCheck(); });
   $('copyBtn').addEventListener('click', function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText($('reportText').value).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy as text'; }, 1800); }); });
